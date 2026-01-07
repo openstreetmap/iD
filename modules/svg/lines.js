@@ -180,6 +180,7 @@ export function svgLines(projection, context) {
                         base.entities[d.id] &&
                         !deepEqual(graph.entities[d.id].tags, base.entities[d.id].tags);
                 })
+                .classed('oneway-priority', (d) => !!d.priorityDirection())
                 .call(svgTagClasses())
                 .merge(lines)
                 .sort(waystack)
@@ -257,11 +258,19 @@ export function svgLines(projection, context) {
         Object.keys(pathdata).forEach(function(k) {
             var v = pathdata[k];
             var onewayArr = v.filter(function(d) { return d.isOneWay(); });
-            var onewaySegments = svgMarkerSegments(
+            const normalSegments = svgMarkerSegments(
                 projection, graph, 36,
                 entity => entity.isOneWayBackwards(),
                 entity => entity.isBiDirectional(),
             );
+            const prioritySegments = svgMarkerSegments(
+                projection,
+                graph,
+                54,
+                entity => entity.priorityDirection() === 'backward',
+            );
+            const onewaySegments = (way) => way.priorityDirection() ? prioritySegments(way) : normalSegments(way);
+
             onewaydata[k] = utilArrayFlatten(onewayArr.map(onewaySegments));
 
             var sidedArr = v.filter(function(d) { return d.isSided(); });
@@ -310,8 +319,11 @@ export function svgLines(projection, context) {
                 .call(drawLineGroup, 'stroke', true);
 
             addMarkers(layergroup, 'oneway', 'onewaygroup', onewaydata, (d) => {
-                const category = onewayArrowColour(graph.entity(d.id).tags);
-                return `url(#ideditor-oneway-marker-${category})`;
+                const way = graph.entity(d.id);
+                const category = onewayArrowColour(way.tags);
+                const variant = way.priorityDirection() ? 'priority' : 'normal';
+
+                return `url(#ideditor-oneway-marker-${category}-${variant})`;
             });
             addMarkers(layergroup, 'sided', 'sidedgroup', sideddata,
                 function marker(d) {
