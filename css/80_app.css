@@ -918,6 +918,10 @@ summary.hide-toggle::-webkit-details-marker {
     height: 100%;
     flex: 1 1 100%;
 }
+/* Allow tooltips to overflow the inspector body */
+.inspector-body .popover {
+    overflow: visible;
+}
 .entity-editor {
     padding: 20px;
 }
@@ -1296,176 +1300,37 @@ button.preset-reset .label.flash-bg {
     width: 32px;
     flex: 0 0 auto;
 }
-.preset-list-button-wrap button.tag-reference-button:not(:hover):not(:active):not(:focus) {
+.preset-list-button-wrap .accessory-buttons > button.tag-reference-button:not(:hover):not(:active):not(:focus) {
     background: var(--bg-color-2);
 }
-.ideditor[dir='ltr'] .preset-list-button-wrap button.tag-reference-button {
-    border-left: 1px solid var(--border-color);
-}
-.ideditor[dir='rtl'] .preset-list-button-wrap button.tag-reference-button {
-    border-right: 1px solid var(--border-color);
-}
-.ideditor[dir='ltr'] .preset-list-button-wrap:not(.category) button:last-child {
-    border-radius: 0 4px 4px 0;
-}
-.ideditor[dir='rtl'] .preset-list-button-wrap:not(.category) button:last-child {
-    border-radius: 4px 0 0 4px;
-}
-.preset-list-button-wrap button.tag-reference-button .icon {
+.preset-list-button-wrap .accessory-buttons > button.tag-reference-button .icon {
     opacity: .5;
 }
 .preset-list-button-wrap .accessory-buttons {
     display: flex;
 }
 
-/* Preset Shortcuts - Inline Editor */
-.shortcut-editor {
-    margin-top: 8px;
-    padding: 8px 12px;
-    background-color: #f8f9fa;
-    border: 1px solid #e9ecef;
-    border-radius: 4px;
-    font-size: 12px;
+.ideditor[dir='ltr'] .preset-list-button-wrap .accessory-buttons > button {
+    border-left: 1px solid var(--border-color);
 }
 
+.ideditor[dir='rtl'] .preset-list-button-wrap .accessory-buttons > button {
+    border-right: 1px solid var(--border-color);
+}
+
+.ideditor[dir='ltr'] .preset-list-button-wrap:not(.category) .accessory-buttons > button:last-child {
+    border-radius: 0 4px 4px 0;
+}
+
+.ideditor[dir='rtl'] .preset-list-button-wrap:not(.category) .accessory-buttons > button:last-child {
+    border-radius: 4px 0 0 4px;
+}
+
+/* shortcut-row is used in shortcuts modal (modules/ui/shortcuts.js) */
 .shortcut-row {
     display: flex;
     align-items: center;
     gap: 8px;
-}
-
-.shortcut-label {
-    font-weight: 500;
-    color: #666;
-    min-width: 55px;
-}
-
-.shortcut-value {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.shortcut-display {
-    background-color: #e3f2fd;
-    color: #1976d2;
-    padding: 2px 6px;
-    border-radius: 3px;
-    font-weight: 500;
-    font-family: monospace;
-}
-
-.shortcut-none {
-    color: #999;
-    font-style: italic;
-}
-
-.shortcut-input {
-    width: 60px;
-    padding: 2px 6px;
-    border: 1px solid #ccc;
-    border-radius: 3px;
-    font-size: 12px;
-    text-align: center;
-}
-
-.shortcut-input:focus {
-    border-color: #7092ff;
-    outline: 0;
-    box-shadow: 0 0 0 1px rgba(112, 146, 255, 0.3);
-}
-
-.shortcut-input.error {
-    border-color: #d73027;
-    background-color: #ffe6e6;
-}
-
-.shortcut-error-message {
-    color: #d73027;
-    font-size: 11px;
-    margin-top: 4px;
-    line-height: 1.3;
-}
-
-.shortcut-buttons {
-    display: flex;
-    gap: 2px;
-}
-
-.shortcut-buttons button {
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border: 1px solid #ccc;
-    border-radius: 3px;
-    background: white;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.shortcut-buttons button:hover {
-    background-color: #f0f0f0;
-}
-
-.shortcut-buttons button .icon {
-    width: 12px;
-    height: 12px;
-}
-
-.shortcut-save {
-    border-color: #28a745 !important;
-    color: #28a745;
-}
-
-.shortcut-save:hover {
-    background-color: #28a745 !important;
-    color: white !important;
-}
-
-.shortcut-cancel {
-    border-color: #6c757d !important;
-    color: #6c757d;
-}
-
-.shortcut-cancel:hover {
-    background-color: #6c757d !important;
-    color: white !important;
-}
-
-.shortcut-remove {
-    border-color: #dc3545 !important;
-    color: #dc3545;
-}
-
-.shortcut-remove:hover {
-    background-color: #dc3545 !important;
-    color: white !important;
-}
-
-.shortcut-edit-btn {
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border: 1px solid #ccc;
-    border-radius: 3px;
-    background: white;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.shortcut-edit-btn:hover {
-    background-color: #f0f0f0;
-}
-
-.shortcut-edit-btn .icon {
-    width: 12px;
-    height: 12px;
-    opacity: 0.7;
 }
 
 
@@ -4586,7 +4451,7 @@ li.issue-fix-item button:not(.actionable) .fix-icon {
 
 /* hide and remove from layout */
 .inspector-hidden,
-.inspector-hover .preset-list-button-wrap .tag-reference-button,
+.inspector-hover .preset-list-button-wrap .accessory-buttons .tag-reference-button,
 .inspector-hover label input[type="checkbox"],
 .inspector-hover label input[type="radio"],
 .inspector-hover .form-field-input-multicombo .input-wrap,
@@ -5578,6 +5443,217 @@ img.tile-debug {
     display: none;
 }
 
+.section-preferences-favorite-presets {
+    margin-top: 20px;
+}
+
+.favorite-presets-empty {
+    padding: 20px;
+    text-align: center;
+    color: var(--text-color-secondary);
+}
+
+.favorite-presets-list {
+    margin-top: 10px;
+    gap: 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.favorite-presets-item {
+    display: flex;
+    align-items: center;
+    padding: 6px 10px;
+    background-color: var(--bg-color-2);
+    border-radius: 4px;
+    cursor: grab;
+    position: relative;
+    gap: 2px;
+}
+
+.favorite-presets-item.dragging {
+    opacity: 0.75;
+    z-index: 3000;
+    cursor: grabbing;
+}
+
+.favorite-presets-item .drag-indicator {
+    opacity: 0.5;
+    flex: 0 0 auto;
+    cursor: move;
+    display: flex;
+    align-items: center;
+}
+
+.favorite-presets-item .drag-indicator svg.icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+
+.favorite-presets-item .preset-icon-wrapper {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.favorite-presets-item .preset-icon-wrapper .preset-icon-container {
+    width: 40px;
+    height: 40px;
+}
+
+.favorite-presets-item .preset-name {
+    flex: 1 1 auto;
+    display: block;
+    line-height: 125%;
+    padding: 0;
+}
+
+.favorite-presets-item .preset-right-group {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.favorite-presets-item .preset-right-group .preset-geometries {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-wrap: wrap;
+}
+
+.favorite-presets-item .preset-right-group .preset-geometries svg.icon {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.6;
+    width: 14px;
+    height: 14px;
+}
+
+.favorite-presets-item .preset-right-group .shortcut-display {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.favorite-presets-item .preset-right-group .shortcut-display kbd {
+    margin: 0;
+    font-size: 11px;
+}
+
+.favorite-presets-item .preset-right-group .favorite-remove {
+    flex: 0 0 auto;
+    padding: 4px;
+    background-color: var(--bg-color);;
+}
+
+.favorite-presets-item .preset-right-group .favorite-remove:hover {
+    background-color: var(--bg-color-3);;
+}
+
+.favorite-presets-explanation {
+    margin-top: 12px;
+    padding: 0;
+    font-size: 12px;
+    color: var(--text-color-secondary);
+    line-height: 1.5;
+}
+
+.favorite-presets-explanation p {
+    margin: 0;
+    padding: 0;
+}
+
+.preset-list-button-wrap button.favorite-heart-button {
+    width: 32px;
+    flex: 0 0 auto;
+    position: relative;
+    padding: 0;
+    background: var(--bg-color-2);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+}
+
+.preset-list-button-wrap button.favorite-heart-button:not(:hover):not(:active):not(:focus) {
+    background: var(--bg-color-2);
+}
+
+.preset-list-button-wrap button.favorite-heart-button {
+    border-radius: 0;
+}
+
+.preset-list-button-wrap button.favorite-heart-button:hover,
+.preset-list-button-wrap button.favorite-heart-button:active,
+.preset-list-button-wrap button.favorite-heart-button:focus {
+    background: var(--bg-color-3);
+}
+
+.preset-list-button-wrap button.favorite-heart-button .heart-icon-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.preset-list-button-wrap button.favorite-heart-button .heart-icon-container svg.icon {
+    width: 16px;
+    height: 16px;
+    color: var(--text-color);
+    opacity: 0.6;
+    fill: currentColor;
+}
+
+.preset-list-button-wrap button.favorite-heart-button:hover .heart-icon-container svg.icon,
+.preset-list-button-wrap button.favorite-heart-button.active .heart-icon-container svg.icon {
+    opacity: 1;
+}
+
+.preset-list-button-wrap button.favorite-heart-button.active .heart-icon-container svg.icon {
+    color: var(--link-color);
+    fill: var(--link-color);
+}
+
+.preset-list-button-wrap button.favorite-heart-button .heart-icon-container .shortcut-badge {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 2px 5px;
+    white-space: nowrap;
+    zoom: 0.85; /* quick way to make the element smaller as a whole */
+}
+
+.preset-list-item.preset-favorites .preset-list-button-wrap.category {
+    background-color: var(--bg-color-2);
+}
+
+.preset-list-item.preset-favorites .preset-list-button-wrap.category .preset-icon-container .preset-icon svg.icon use {
+    fill: var(--link-color);
+}
+
+.preset-list-button-wrap .shortcut-display {
+    margin-right: 12px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.preset-list-button-wrap .shortcut-display kbd {
+    margin: 0;
+    font-size: 11px;
+}
+
 
 /* Shortcuts Modal
 ------------------------------------------------------- */
@@ -5973,6 +6049,7 @@ button.conflicts-button {
     padding: 10px;
     margin: 10px -10px -10px -10px;
     border-radius: 0 0 3px 3px;
+    border-top: 1px solid var(--border-color);
 }
 .popover-inner .shortcut {
     font-weight: bold;
