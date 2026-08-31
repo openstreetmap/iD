@@ -37,6 +37,8 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 
 # Unreleased (2.44.0-dev)
 
+#### :mega: Release Highlights
+* Fix the merge-conflict resolution UI getting stuck in an infinite loop ([#12814], thanks [@k-yle])
 #### :sparkles: Usability & Accessibility
 * Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
 #### :scissors: Operations
@@ -50,6 +52,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :mortar_board: Walkthrough / Help
 #### :hammer: Development
 
+[#12814]: https://github.com/openstreetmap/iD/pull/12814
 [#13095]: https://github.com/openstreetmap/iD/pull/13095
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
 [#13355]: https://github.com/openstreetmap/iD/pull/13355
