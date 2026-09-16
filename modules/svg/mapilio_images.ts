@@ -173,7 +173,6 @@ export function svgMapilioImages(projection: Projection, context: coreContext, d
         images = await filterImages(images);
         sequences = await filterSequences(sequences);
 
-        // @ts-expect-error -- genuine bug, fixed in the next PR
         const activeImage = service.getActiveImage?.();
         const activeImageId = activeImage ? activeImage.id : null;
 

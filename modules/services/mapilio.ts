@@ -186,11 +186,11 @@ function loadTileDataToCache(data: ArrayBuffer, tile: Tile) {
             let sourceHeight = Math.min(resolutionArr[0] ,resolutionArr[1]);
             let isPano = sourceWidth % sourceHeight === 0;
 
-            // @ts-expect-error -- genuine bug, fixed in the next PR
             const d: MapilioImage = {
                 service: 'photo',
                 loc: loc,
                 capture_time: feature.properties.capture_time,
+                capture_time_parsed: new Date(feature.properties.capture_time),
                 created_by_id: feature.properties.created_by_id,
                 id: feature.properties.id,
                 sequence_id: feature.properties.sequence_uuid,
@@ -349,6 +349,11 @@ export default new class {
         }
     }
 
+    // Get the currently visible image
+    getActiveImage() {
+        return _activeImage;
+    }
+
 
     // Update the currently highlighted sequence and selected bubble.
     setStyles(context: coreContext, hovered?: MapilioImage | null) {
@@ -393,14 +398,14 @@ export default new class {
 
         this.setActiveImage(d);
 
-        patchHash({ photo: 'mapilio/' + d.id });
-
         let viewer = context.container().select('.photoviewer');
         if (!viewer.empty()) viewer.datum(d);
 
         this.setStyles(context, null);
 
         if (!d || !id) return this;
+
+        patchHash({ photo: 'mapilio/' + d.id });
 
         let wrap = context.container().select<HTMLDivElement>('.photoviewer .mapilio-wrapper');
         let attribution = wrap.selectAll('.photo-attribution').text('\u00A0');
@@ -646,9 +651,8 @@ export default new class {
                 const imageId = _activeImage.id;
 
                 const nextIndex = imageId + stepBy;
-                if (!nextIndex) return;
-
                 const nextImage = _cache.images.forImageId[nextIndex];
+                if (!nextImage) return;
 
                 context.map().centerEase(nextImage.loc);
 
