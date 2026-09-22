@@ -112,7 +112,7 @@ export const validationOutdatedTags: CreateValidator = () => {
         severity: 'warning',
         message: (context) => {
           const currEntity = context.hasEntity(entity.id);
-          if (!currEntity) return '';
+          if (!currEntity) return null;
 
           const feature = utilDisplayLabel(currEntity, context.graph(), /* verbose */ true);
 
@@ -148,7 +148,7 @@ export const validationOutdatedTags: CreateValidator = () => {
         severity: 'warning',
         message: (context) => {
           const currEntity = context.hasEntity(entity.id);
-          if (!currEntity) return '';
+          if (!currEntity) return null;
 
           const feature = utilDisplayLabel(currEntity, context.graph(), /* verbose */ true);
 

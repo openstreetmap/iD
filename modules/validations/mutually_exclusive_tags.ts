@@ -53,7 +53,7 @@ export const validationMutuallyExclusiveTags: CreateValidator = () => {
                         feature: utilDisplayLabel(entity, context.graph()),
                         tag1: pair[0],
                         tag2: pair[1]
-                    }) : '';
+                    }) : null;
                 },
                 reference: (selection) => showReference(selection, pair, subtype),
                 entityIds: [entity.id],

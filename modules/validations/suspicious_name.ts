@@ -71,7 +71,7 @@ export const validationSuspiciousName: CreateValidator = (context) => {
       severity: 'warning',
       message: function(context) {
         let entity = context.hasEntity(this.entityIds[0]);
-        if (!entity) return '';
+        if (!entity) return null;
         let preset = presetManager.match(entity, context.graph());
         let langName = langCode && localizer.languageName(langCode);
         return t.append('issues.generic_name.message' + (langName ? '_language' : ''),

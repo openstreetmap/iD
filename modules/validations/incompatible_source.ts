@@ -53,7 +53,7 @@ export const validationIncompatibleSource: CreateValidator = () => {
             return entity ? t.append('issues.incompatible_source.feature.message', {
               feature: utilDisplayLabel(entity, context.graph(), true /* verbose */),
               value: source
-            }) : '';
+            }) : null;
           },
           reference: getReference(matchRule.id),
           entityIds: [entityID],

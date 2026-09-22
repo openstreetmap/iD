@@ -448,7 +448,7 @@ export const validationCrossingWays: CreateValidator = (context) => {
                 return (entity1 && entity2) ? t.append('issues.crossing_ways.message', {
                     feature: utilDisplayLabel(entity1, graph, featureType1 === 'building'),
                     feature2: utilDisplayLabel(entity2, graph, featureType2 === 'building')
-                }) : '';
+                }) : null;
             },
             reference: showReference,
             entityIds: entities.map(function(entity) {
