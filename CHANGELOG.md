@@ -38,6 +38,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 # Unreleased (2.44.0-dev)
 
 #### :sparkles: Usability & Accessibility
+* Use translated labels for relation roles ([#12768], thanks [@k-yle])
 * Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
 * Add loading indicators to buttons that call network API ([#13392], thanks [@k-yle])
 * Allow to open external link on `opening_hours` field even when the tag is still empty ([#13385], thanks [@maxwellward])
@@ -54,6 +55,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :hammer: Development
 * Replace loading animation GIFs with animated SVGs ([#12787], thanks [@hlfan])
 
+[#12768]: https://github.com/openstreetmap/iD/pull/12768
 [#12787]: https://github.com/openstreetmap/iD/pull/12787
 [#13095]: https://github.com/openstreetmap/iD/pull/13095
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
