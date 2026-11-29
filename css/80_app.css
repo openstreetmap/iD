@@ -4916,7 +4916,7 @@ img.tile-debug {
     pointer-events: none;
 }
 
-.attribution-wrap > :not(:empty) {
+.attribution-wrap > :has(.attribution-text:not(:empty), .source-image, .copyright-notice:not(:empty)) {
     background-color: rgba(0, 0, 0, 0.75);
     border-radius: 4px;
     padding: 3px;
@@ -4952,6 +4952,7 @@ img.tile-debug {
 
 .attribution-wrap .attribution .source-image {
     height: 20px;
+    filter: drop-shadow(0 0 1px #fff);
     vertical-align: middle;
     border-radius: 3px;
 }
