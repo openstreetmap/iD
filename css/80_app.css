@@ -4916,7 +4916,10 @@ img.tile-debug {
     pointer-events: none;
 }
 
-.attribution-wrap > * {
+.attribution-wrap > :not(:empty) {
+    background-color: rgba(0, 0, 0, 0.75);
+    border-radius: 4px;
+    padding: 3px;
     pointer-events: auto;
 }
 
@@ -4954,10 +4957,7 @@ img.tile-debug {
 }
 
 .attribution-wrap .attribution .attribution-text {
-    background-color: rgba(0,0,0,0.33);
-    border-radius: 4px;
     margin: 0 3px;
-    padding: 3px 6px;
     vertical-align: middle;
 }
 
