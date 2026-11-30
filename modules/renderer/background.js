@@ -338,6 +338,19 @@ export function rendererBackground(context) {
     }
 
     baseLayer.source(!fail ? d : background.findSource('none'));
+    if (d.id === 'custom' && !fail) {
+      const customOffset = prefs('background-custom-offset');
+      if (customOffset) {
+        try {
+          const offset = JSON.parse(customOffset);
+          if (Array.isArray(offset) && offset.length === 2 && offset.every(Number.isFinite)) {
+            d.offset(offset);
+          }
+        } catch {
+          // Ignore invalid saved offsets.
+        }
+      }
+    }
     dispatch.call('change');
     background.updateImagery();
     return background;
@@ -417,6 +430,9 @@ export function rendererBackground(context) {
     }
     if (currSource) {
       currSource.offset(d);
+      if (currSource.id === 'custom') {
+        prefs('background-custom-offset', JSON.stringify(d));
+      }
       dispatch.call('change');
       background.updateImagery();
     }
