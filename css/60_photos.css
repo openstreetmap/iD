@@ -625,18 +625,10 @@ label.streetside-hires {
 }
 .layer-local-photos .viewfield-group * {
     fill: #ed00d9;
-}
-.layer-local-photos .viewfield-group:not(.hovered):not(.currentView) circle {
     stroke: #fff;
     stroke-width: 1.5;
     stroke-opacity: 0.9;
     fill-opacity: 0.85;
-}
-.layer-local-photos .viewfield-group:not(.hovered):not(.currentView) .viewfield {
-    stroke: #fff;
-    stroke-width: 1;
-    stroke-opacity: 0.9;
-    fill-opacity: 0.7;
 }
 .local-photos {
     display: flex;
