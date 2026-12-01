@@ -1,12 +1,10 @@
 import { select as d3_select } from 'd3-selection';
-import { escape } from 'es-toolkit/compat';
 
 import { fileFetcher } from './file_fetcher';
 import { utilDetect } from '../util/detect';
 import { utilExpandLocaleCode, utilStringQs } from '../util';
 import { utilArrayUniq } from '../util/array';
 import { presetsCdnUrl } from '../../config/id.js';
-import { utilSanitizeHTML } from '../util/sanitize';
 
 export type LanguagesJSON = {
     [localeCode: string]: {
@@ -66,11 +64,6 @@ type ReplacementsSimpleMulti = {
     [key: string]: number | string | string[] | undefined
 } & {
     default?: string[]
-};
-type ReplacementsHTML = {
-    [key: string]: string | { html: string}
-} & {
-    default?: string
 };
 
 //
@@ -494,38 +487,6 @@ export class coreLocalizer {
             return [];
         }
         return infos.map(tInfo => tInfo.texts.join(''));
-    };
-
-    // Returns the localized text wrapped in an HTML element encoding the locale info
-    /**
-     * @deprecated This method is considered deprecated. Instead, use the direct DOM manipulating
-     *             method `t_append`.
-     */
-    t_html(stringId: string, replacements?: ReplacementsHTML, locale?: string) {
-        // replacement string might be html unsafe, so we need to escape it except if it is explicitly marked as html code
-        replacements = Object.assign({}, replacements);
-        for (var k in replacements) {
-            const replacementValue = replacements[k];
-            if (typeof replacementValue === 'string') {
-                replacements[k] = escape(replacementValue);
-            }
-            if (typeof replacementValue === 'object' && typeof replacementValue.html === 'string') {
-                replacements[k] = replacementValue.html;
-            }
-        }
-
-        const info = this.tInfo(stringId, replacements as ReplacementsSimple, locale);
-        if (Array.isArray(info)) {
-            console.error(`${stringId} is unexpectedly an array of texts`);
-            return '';
-        }
-        // text may be empty or undefined if `replacements.default` is
-        const text = info.texts.join('');
-        if (text) {
-            return utilSanitizeHTML(`<span class="localized-text" lang="${info.locale || 'und'}">${text}</span>`);
-        } else {
-            return '';
-        }
     };
 
     // Adds localized text wrapped as an HTML span element with locale info to the DOM
