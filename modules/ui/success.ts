@@ -227,7 +227,7 @@ export function uiSuccess(context: coreContext) {
                 if (!area) return false;
 
                 // Resolve strings
-                const _localizer = (stringID: string) => localizer.t_html(`community.${stringID}`);
+                const _localizer = (stringID: string) => t(`community.${stringID}`);
 
                 return {
                     area: area,
