@@ -86,8 +86,7 @@ export function svgLines(projection, context) {
             .attr('d', getPath)
             .attr('class', function(d) {
                 return 'way line target target-allowed ' + targetClass + d.id;
-            })
-            .classed('segment-edited', segmentWasEdited);
+            });
 
         // NOPE
         var nopeData = data.nopes.filter(getPath);
@@ -106,8 +105,23 @@ export function svgLines(projection, context) {
             .attr('d', getPath)
             .attr('class', function(d) {
                 return 'way line target target-nope ' + nopeClass + d.id;
-            })
-            .classed('segment-edited', segmentWasEdited);
+            });
+
+        var editedData = targetData.concat(nopeData).filter(segmentWasEdited);
+        var edited = selection.selectAll('.line.segment-edited')
+            .filter(function(d) { return filter(d.properties.entity); })
+            .data(editedData, function key(d) { return d.id; });
+
+        edited.exit()
+            .remove();
+
+        edited.enter()
+            .append('path')
+            .merge(edited)
+            .attr('d', getPath)
+            .attr('class', function(d) {
+                return 'way line segment-edited ' + d.id;
+            });
     }
 
 
