@@ -544,25 +544,23 @@ export default new class Vegbilder implements IStreetSide {
 
   showViewer(context: coreContext) {
     const viewer = context.container().select('.photoviewer');
-    const isHidden = viewer.selectAll('.photo-wrapper.vegbilder-wrapper.hide').size();
+    const hiddenWrapper = viewer.selectAll('.photo-wrapper.vegbilder-wrapper.hide');
+    if (hiddenWrapper.empty()) return this;
 
-    if (isHidden) {
-      for (const service of Object.values(services)) {
-        if (service === this) continue;
-        if (service && 'hideViewer' in service && typeof service.hideViewer === 'function') {
-          service.hideViewer(context);
-        }
+    for (const service of Object.values(services)) {
+      if (service === this) continue;
+      if (service && 'hideViewer' in service && typeof service.hideViewer === 'function') {
+        service.hideViewer(context);
       }
-      viewer
-        .classed('hide', false)
-        .selectAll('.photo-wrapper.vegbilder-wrapper')
-        .classed('hide', false);
-
-      // The photo frame was initialized while the viewer was hidden, so it
-      // measured a zero size. Now that the viewer is visible, trigger a resize
-      // so the image is rendered at the correct dimensions (#13221).
-      context.ui().photoviewer.onMapResize();
     }
+
+    viewer
+      .classed('hide', false)
+      .selectAll('.photo-wrapper.vegbilder-wrapper')
+      .classed('hide', false);
+
+    // Recalculate the photo frame size after showing the viewer.
+    context.ui().photoviewer.onMapResize();
     return this;
   }
 
