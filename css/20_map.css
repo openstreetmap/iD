@@ -432,11 +432,17 @@ g.auxiliary path.preview {
 - segments are rendered on top of the ways for convenience and to differentiate
   them from entire line diffs, so make them thin
 */
+g.lines > path.line.segment-edited,
+g.areas > path.area.segment-edited {
+    fill: none;
+    stroke: none;
+    pointer-events: none;
+}
 .highlight-edited g.lines > path.line.segment-edited,
 .highlight-edited g.areas > path.area.segment-edited {
     stroke: rgb(255, 126, 46);
     stroke-dasharray: 10, 3;
-    stroke-width: 1.5 !important;
+    stroke-width: 1.5;
     stroke-opacity: 1;
 }
 
