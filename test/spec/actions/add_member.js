@@ -10,6 +10,67 @@ describe('iD.actionAddMember', function() {
             return graph.entity('r').members.map(function (m) { return m.id; });
         }
 
+        it.each([
+            ['complete', true],
+            ['partially loaded', false]
+        ])('preserves a %s bus loop when adding its first way again', function(_, complete) {
+            // The last road returns to the start, where the bus takes w1 a second time.
+            const entities = ['n1', 'n2', 'n3', 'n4'].map(id => new iD.osmNode({ id, loc: [0, 0] }));
+            entities.push(
+                new iD.osmWay({ id: 'w1', nodes: ['n1', 'n2'] }),
+                new iD.osmWay({ id: 'w2', nodes: ['n2', 'n3'] }),
+                new iD.osmWay({ id: 'w4', nodes: ['n4', 'n1'] })
+            );
+            if (complete) entities.push(new iD.osmWay({ id: 'w3', nodes: ['n3', 'n4'] }));
+
+            const route = new iD.osmRelation({
+                id: 'r', tags: { type: 'route', route: 'bus' },
+                members: ['w1', 'w2', 'w3', 'w4'].map(id => ({ id, type: 'way', role: '' }))
+            });
+            const graph = new iD.coreGraph([...entities, route]);
+            const result = iD.actionAddMember('r', { id: 'w1', type: 'way', role: '' })(graph);
+            expect(members(result)).toEqual(['w1', 'w2', 'w3', 'w4', 'w1']);
+        });
+
+        it('fills a gap in a route and keeps the surrounding stops and member roles', function() {
+            const entities = ['n1', 'n2', 'n3', 'n4'].map(id => new iD.osmNode({ id, loc: [0, 0] }));
+            const stop = { id: 'n1', type: 'node', role: 'stop' };
+            const platform = { id: 'w10', type: 'way', role: 'platform' };
+            const first = { id: 'w1', type: 'way', role: 'forward' };
+            const last = { id: 'w3', type: 'way', role: 'backward' };
+            const gap = { id: 'w2', type: 'way', role: '' };
+            const graph = new iD.coreGraph([...entities,
+                new iD.osmWay({ id: 'w1', nodes: ['n1', 'n2'] }),
+                new iD.osmWay({ id: 'w2', nodes: ['n2', 'n3'] }),
+                new iD.osmWay({ id: 'w3', nodes: ['n4', 'n3'] }),
+                new iD.osmRelation({
+                    id: 'r', tags: { type: 'route', route: 'bus' },
+                    members: [stop, platform, first, last]
+                })
+            ]);
+
+            const result = iD.actionAddMember('r', gap)(graph);
+            expect(result.entity('r').members).toEqual([stop, platform, first, gap, last]);
+        });
+
+        it('keeps both visits to the same road in order when adding a disconnected way', function() {
+            const outbound = { id: 'w1', type: 'way', role: 'forward' };
+            const missing = { id: 'w2', type: 'way', role: '' };
+            const inbound = { id: 'w1', type: 'way', role: 'backward' };
+            const added = { id: 'w3', type: 'way', role: '' };
+            const graph = new iD.coreGraph([
+                ...['n1', 'n2', 'n3', 'n4'].map(id => new iD.osmNode({ id, loc: [0, 0] })),
+                new iD.osmWay({ id: 'w1', nodes: ['n1', 'n2'] }),
+                new iD.osmWay({ id: 'w3', nodes: ['n3', 'n4'] }),
+                new iD.osmRelation({
+                    id: 'r', tags: { type: 'route', route: 'bus' }, members: [outbound, missing, inbound]
+                })
+            ]);
+
+            const result = iD.actionAddMember('r', added)(graph);
+            expect(result.entity('r').members).toEqual([outbound, missing, inbound, added]);
+        });
+
         it('handles incomplete relations', function () {
             var graph = new iD.coreGraph([
                 new iD.osmNode({id: 'a', loc: [0, 0]}),
