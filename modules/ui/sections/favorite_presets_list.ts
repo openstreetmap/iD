@@ -158,8 +158,7 @@ export function renderFavoritesList(
 
         const icon = item.select('.preset-icon-wrapper');
         icon.selectAll('*').remove();
-        const name = item.select<HTMLElement>('.preset-name');
-        name.selectAll('*').remove();
+        const name = item.select<HTMLElement>('.preset-name').text('');
         const geometries = item.select('.preset-geometries');
         geometries.selectAll('*').remove();
 

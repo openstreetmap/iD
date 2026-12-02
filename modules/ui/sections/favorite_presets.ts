@@ -1,4 +1,5 @@
 import { presetFavorites } from '../../core/preset_favorites';
+import { presetManager } from '../../presets';
 import { t } from '../../core/localizer';
 import { uiSection } from '../section';
 import { renderEmptyState } from './favorite_presets_empty';
@@ -44,6 +45,10 @@ export function uiSectionFavoritePresets(context: iD.Context) {
 
     presetFavorites.on('favoriteAdded.preferences', () => section.reRender());
     presetFavorites.on('favoriteRemoved.preferences', () => section.reRender());
+    // brand presets are merged after the section is rendered: their names and icons appear then
+    presetManager.on('merge.preferences-favorites', () => {
+        if (section.selection()) section.reRender();
+    });
 
     return section;
 }
