@@ -626,9 +626,9 @@ label.streetside-hires {
 .layer-local-photos .viewfield-group * {
     fill: #ed00d9;
     stroke: #fff;
-    stroke-width: 1.5;
-    stroke-opacity: 0.9;
-    fill-opacity: 0.85;
+    stroke-width: 1;
+    stroke-opacity: 0.6;
+    fill-opacity: 0.65;
 }
 .local-photos {
     display: flex;
