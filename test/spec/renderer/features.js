@@ -210,6 +210,8 @@ describe('iD.rendererFeatures', function() {
 
             // Rail
             new iD.osmWay({id: 'railway', tags: {railway: 'rail'}, version: 1}),
+            new iD.osmWay({id: 'railway_etcs', tags: {railway: 'rail', 'construction:railway:etcs': '2'}, version: 1}),
+            new iD.osmWay({id: 'railway_construction_prefix', tags: {'construction:railway': 'rail'}, version: 1}),
             new iD.osmWay({id: 'rail_landuse', tags: {area: 'yes', landuse: 'railway'}, version: 1}),
             new iD.osmWay({id: 'rail_disused', tags: {railway: 'disused'}, version: 1}),
             new iD.osmWay({id: 'rail_streetcar', tags: {railway: 'tram', highway: 'residential'}, version: 1}),
@@ -478,7 +480,7 @@ describe('iD.rendererFeatures', function() {
             features.gatherStats(all, graph, dimensions);
 
             doMatch('rail', [
-                'point_rail_station', 'railway', 'rail_landuse'
+                'point_rail_station', 'railway', 'railway_etcs', 'rail_landuse'
             ]);
 
             dontMatch('rail', [
@@ -511,13 +513,15 @@ describe('iD.rendererFeatures', function() {
 
             doMatch('past_future', [
                 'building_construction', 'point_old_rail_station', 'rail_disused',
-                'motorway_construction', 'cycleway_proposed', 'landuse_construction'
+                'motorway_construction', 'cycleway_proposed', 'landuse_construction',
+                'railway_construction_prefix'
             ]);
 
             dontMatch('past_future', [
                 'rail_trail',  // because rail also used as highway
                 'point_bar', 'motorway', 'service', 'path', 'building_yes',
-                'forest', 'boundary', 'boundary_member', 'water', 'railway', 'power_line', 'fence'
+                'forest', 'boundary', 'boundary_member', 'water', 'railway', 'railway_etcs',
+                'power_line', 'fence'
             ]);
         });
 
