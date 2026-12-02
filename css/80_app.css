@@ -5473,20 +5473,12 @@ img.tile-debug {
 
 .favorite-presets-item .preset-icon-wrapper {
     flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.favorite-presets-item .preset-icon-wrapper .preset-icon-container {
-    width: 40px;
-    height: 40px;
+    margin: 0;
 }
 
 .favorite-presets-item .preset-name {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    min-width: 0;
     display: block;
     line-height: 125%;
     padding: 0;
