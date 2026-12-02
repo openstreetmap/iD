@@ -1,254 +1,187 @@
 import { select as d3_select } from 'd3-selection';
-import { drag as d3_drag } from 'd3-drag';
 
 import { presetManager } from '../../presets';
-import { presetFavorites } from '../../core/preset_favorites';
+import { isValidPresetShortcut, presetFavorites } from '../../core/preset_favorites';
 import { t } from '../../core/localizer';
 import { uiTooltip } from '../tooltip';
 import { svgIcon } from '../../svg/icon';
 import { uiPresetIcon } from '../preset_icon';
 
 
-function renderGeometryIcons(container: d3.Selection<any>, geometries: string[]) {
-    const geometryIcons: Record<string, string> = {
-        'point': '#iD-icon-point',
-        'line': '#iD-icon-line',
-        'area': '#iD-icon-area',
-        'vertex': '#iD-icon-vertex',
-        'relation': '#iD-icon-relation'
-    };
+const GEOMETRY_ICONS: Record<string, string> = {
+    point: '#iD-icon-point',
+    line: '#iD-icon-line',
+    area: '#iD-icon-area',
+    vertex: '#iD-icon-vertex',
+    relation: '#iD-icon-relation'
+};
 
-    geometries.forEach((geom: string) => {
-        const iconId = geometryIcons[geom];
-        if (iconId) {
-            container
-                .append('li')
-                .call(svgIcon(iconId));
-        }
-    });
+function presetName(presetId: string) {
+    const preset = presetManager.item(presetId);
+    return preset ? preset.name() : presetId;
 }
 
+/**
+ * Renders the shortcut field of a favorite. A changed shortcut is saved when it is
+ * valid and free. When another preset has it, a "Replace" button moves it to this
+ * preset; the button disappears as soon as the value is edited again.
+ */
+function renderShortcutField(item: d3.Selection<any>, presetId: string) {
+    const input = item.select('.favorite-shortcut-input');
+    const error = item.select('.favorite-shortcut-error');
+    const message = error.select('.favorite-shortcut-error-message');
+    const replaceButton = error.select('.favorite-shortcut-replace');
+
+    function value() {
+        return String(input.property('value')).trim();
+    }
+
+    function hideError() {
+        error.classed('hide', true);
+    }
+
+    function showError(text: string, canReplace: boolean) {
+        message.text(text);
+        replaceButton.classed('hide', !canReplace);
+        error.classed('hide', false);
+    }
+
+    input
+        .property('value', presetFavorites.getShortcut(presetId) || '')
+        .attr('aria-label', t('preferences.favorite_presets.shortcut_label', { preset: presetName(presetId) }))
+        .on('input', hideError)
+        .on('keydown', function(d3_event: KeyboardEvent) {
+            if (d3_event.key !== 'Escape') return;
+            input.property('value', presetFavorites.getShortcut(presetId) || '');
+            hideError();
+        })
+        .on('change', function() {
+            const shortcut = value();
+            if (shortcut === presetFavorites.getShortcut(presetId)) {
+                hideError();
+                return;
+            }
+            if (!isValidPresetShortcut(shortcut)) {
+                showError(t('preferences.favorite_presets.error_invalid'), false);
+                return;
+            }
+            const otherPresetId = presetFavorites.getPreset(shortcut);
+            if (otherPresetId) {
+                showError(t('preferences.favorite_presets.error_conflict', {
+                    shortcut: shortcut,
+                    preset: presetName(otherPresetId)
+                }), true);
+                return;
+            }
+            presetFavorites.setShortcut(presetId, shortcut);
+        });
+
+    replaceButton
+        .on('click', function() {
+            presetFavorites.setShortcut(presetId, value());
+        });
+}
+
+/**
+ * Renders the favorites, sorted by shortcut: preset icon and name, geometries,
+ * an editable shortcut and a remove button.
+ * @param container - the `ol` of the list
+ * @param favorites - the favorite preset ids, in display order
+ * @param onRemove - called with the preset id when its remove button is clicked
+ */
 export function renderFavoritesList(
     container: d3.Selection<HTMLOListElement>,
     favorites: string[],
-    onReorder: (newOrder: string[]) => void,
     onRemove: (presetId: string) => void
 ) {
-    const list = container
-        .selectAll('.favorite-presets-item')
-        // @ts-expect-error - data key function types are compatible at runtime
+    let items = container
+        .selectAll<HTMLLIElement, string>('.favorite-presets-item')
         .data(favorites, (d: string) => d);
 
-    list.exit().remove();
+    items.exit().remove();
 
-    const listEnter = list.enter()
+    const itemsEnter = items.enter()
         .append('li')
         .attr('class', 'favorite-presets-item');
 
-    // Drag indicator
-    listEnter
-        .append('nav')
-        .attr('class', 'drag-indicator')
-        .call(svgIcon('#iD-operation-move', 'inline operation'));
-
-    // Preset icon
-    listEnter
+    itemsEnter
         .append('figure')
-        .attr('class', 'preset-icon-wrapper')
-        .each(function(presetId: string) {
-            const preset = presetManager.item(presetId);
-            if (preset) {
-                const geometries = preset.geometry || [];
-                const primaryGeometry = geometries.length > 0 ? geometries[0] : null;
-                d3_select(this)
-                    .call(uiPresetIcon()
-                        .geometry(primaryGeometry)
-                        .preset(preset));
-            }
-        });
+        .attr('class', 'preset-icon-wrapper');
 
-    // Preset name
-    listEnter
+    itemsEnter
         .append('h4')
-        .attr('class', 'preset-name')
-        .each(function(presetId: string) {
-            const preset = presetManager.item(presetId);
-            if (preset) {
-                preset.nameLabel()(d3_select(this));
-            }
-        });
+        .attr('class', 'preset-name');
 
-    // Right-side group: geometry icons, shortcut, delete button
-    const rightGroup = listEnter
+    const rightGroup = itemsEnter
         .append('div')
         .attr('class', 'preset-right-group');
 
-    // Geometry icons
     rightGroup
         .append('ul')
-        .attr('class', 'preset-geometries')
-        .each(function(presetId: string) {
-            const preset = presetManager.item(presetId);
-            if (preset && preset.geometry) {
-                renderGeometryIcons(d3_select(this), preset.geometry);
-            }
-        });
+        .attr('class', 'preset-geometries');
 
     rightGroup
-        .append('div')
-        .attr('class', 'shortcut-display')
-        .each(function(presetId: string) {
-            const shortcut = presetFavorites.getShortcut(presetId);
-            if (shortcut) {
-                d3_select(this)
-                    .append('kbd')
-                    .attr('class', 'shortcut')
-                    .text(shortcut);
-            }
-        });
+        .append('input')
+        .attr('type', 'text')
+        .attr('class', 'favorite-shortcut-input')
+        .attr('autocomplete', 'off')
+        .attr('spellcheck', 'false');
 
-    // Remove favorite button
     rightGroup
         .append('button')
         .attr('class', 'favorite-remove')
         .call(svgIcon('#iD-operation-delete'))
-        .call(function(selection) {
-            const tooltip = uiTooltip();
-            // @ts-expect-error - title and placement exist on uiTooltip but not in type definition
-            tooltip.title(() => t('preferences.favorite_presets.remove_tooltip'));
-            // @ts-expect-error - placement exists on uiTooltip but not in type definition
-            tooltip.placement('bottom');
-            selection.call(tooltip as any);
-        });
+        .call((uiTooltip() as any)
+            .title(() => t.append('preferences.favorite_presets.remove_tooltip'))
+            .placement('bottom'));
 
-    // Update existing items
-    // @ts-expect-error - merge types are compatible at runtime
-    const items = listEnter.merge(list);
+    const error = itemsEnter
+        .append('div')
+        .attr('class', 'favorite-shortcut-error hide')
+        .attr('role', 'alert');
 
-    items.select('.favorite-remove')
-        .on('click', function(d3_event) {
-            d3_event.stopPropagation();
-            const parent = (this as HTMLElement).parentElement;
-            if (!parent) return;
-            const presetId = d3_select(parent).datum() as string;
-            onRemove(presetId);
-        });
+    error
+        .append('span')
+        .attr('class', 'favorite-shortcut-error-message');
 
-    items.select('.preset-icon-wrapper')
-        .each(function(presetId: string) {
-            const preset = presetManager.item(presetId);
-            if (preset) {
-                const geometries = preset.geometry || [];
-                const primaryGeometry = geometries.length > 0 ? geometries[0] : null;
-                d3_select(this).selectAll('*').remove();
-                d3_select(this)
-                    .call(uiPresetIcon()
-                        .geometry(primaryGeometry)
-                        .preset(preset));
+    error
+        .append('button')
+        .attr('class', 'favorite-shortcut-replace hide')
+        .text(t('preferences.favorite_presets.replace'));
+
+    items = itemsEnter.merge(items)
+        .order();
+
+    items.each(function(presetId: string) {
+        const item = d3_select<HTMLLIElement, string>(this);
+        const preset = presetManager.item(presetId);
+
+        const icon = item.select('.preset-icon-wrapper');
+        icon.selectAll('*').remove();
+        const name = item.select<HTMLElement>('.preset-name');
+        name.selectAll('*').remove();
+        const geometries = item.select('.preset-geometries');
+        geometries.selectAll('*').remove();
+
+        if (preset) {
+            icon.call(uiPresetIcon()
+                .geometry(preset.geometry[0])
+                .preset(preset) as any);
+            preset.nameLabel()(name);
+            for (const geometry of preset.geometry) {
+                if (!GEOMETRY_ICONS[geometry]) continue;
+                geometries.append('li').call(svgIcon(GEOMETRY_ICONS[geometry]));
             }
-        });
+        } else {
+            name.text(presetId);
+        }
 
-    items.select('.preset-name')
-        .each(function(presetId: string) {
-            const preset = presetManager.item(presetId);
-            if (preset) {
-                d3_select(this).selectAll('*').remove();
-                preset.nameLabel()(d3_select(this as HTMLElement));
-            }
-        });
+        renderShortcutField(item, presetId);
 
-    items.select('.preset-right-group .preset-geometries')
-        .each(function(presetId: string) {
-            const preset = presetManager.item(presetId);
-            const container = d3_select(this);
-            container.selectAll('*').remove();
-
-            if (preset && preset.geometry) {
-                renderGeometryIcons(container, preset.geometry);
-            }
-        });
-
-    items.select('.preset-right-group .shortcut-display')
-        .each(function(presetId: string) {
-            const shortcut = presetFavorites.getShortcut(presetId);
-            const container = d3_select(this);
-            container.selectAll('*').remove();
-
-            if (shortcut) {
-                container
-                    .append('kbd')
-                    .attr('class', 'shortcut')
-                    .text(shortcut);
-            }
-        });
-
-    // Drag and drop
-    let dragOrigin: { x: number; y: number } | null = null;
-    let targetIndex: number | null = null;
-
-    // @ts-expect-error - d3_drag types are compatible at runtime
-    items.call(d3_drag()
-        .on('start', function(d3_event) {
-            dragOrigin = {
-                x: d3_event.x,
-                y: d3_event.y
-            };
-            targetIndex = null;
-        })
-        .on('drag', function(d3_event) {
-            if (!dragOrigin) return;
-
-            const x = d3_event.x - dragOrigin.x;
-            const y = d3_event.y - dragOrigin.y;
-
-            if (!d3_select(this).classed('dragging') &&
-                Math.sqrt(Math.pow(x, 2) + Math.pow(y, 2)) <= 5) return;
-
-            const index = (items.nodes() as Element[]).indexOf(this as Element);
-
-            d3_select(this)
-                .classed('dragging', true);
-
-            targetIndex = null;
-
-            items.style('transform', function(d2: string, index2: number) {
-                const node = d3_select(this).node() as HTMLElement;
-                if (index === index2) {
-                    return 'translate(' + x + 'px, ' + y + 'px)';
-                } else if (index2 > index && d3_event.y > node.offsetTop) {
-                    if (targetIndex === null || index2 > targetIndex) {
-                        targetIndex = index2;
-                    }
-                    return 'translateY(-100%)';
-                } else if (index2 < index && d3_event.y < node.offsetTop + node.offsetHeight) {
-                    if (targetIndex === null || index2 < targetIndex) {
-                        targetIndex = index2;
-                    }
-                    return 'translateY(100%)';
-                }
-                return null;
+        item.select('.favorite-remove')
+            .on('click', function(d3_event: MouseEvent) {
+                d3_event.stopPropagation();
+                onRemove(presetId);
             });
-        })
-        .on('end', function() {
-            if (!d3_select(this).classed('dragging')) return;
-
-            const index = (items.nodes() as Element[]).indexOf(this as Element);
-
-            d3_select(this)
-                .classed('dragging', false);
-
-            items.style('transform', null);
-
-            if (targetIndex !== null && targetIndex !== index) {
-                // Reorder favorites
-                const newOrder = [...favorites];
-                const [removed] = newOrder.splice(index, 1);
-                newOrder.splice(targetIndex, 0, removed);
-
-                // Reassign shortcuts sequentially
-                presetFavorites.reorderShortcuts(newOrder);
-                onReorder(newOrder);
-            }
-        })
-    ) as any;
+    });
 }

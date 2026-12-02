@@ -5466,29 +5466,9 @@ img.tile-debug {
     padding: 6px 10px;
     background-color: var(--bg-color-2);
     border-radius: 4px;
-    cursor: grab;
     position: relative;
+    flex-wrap: wrap;
     gap: 2px;
-}
-
-.favorite-presets-item.dragging {
-    opacity: 0.75;
-    z-index: 3000;
-    cursor: grabbing;
-}
-
-.favorite-presets-item .drag-indicator {
-    opacity: 0.5;
-    flex: 0 0 auto;
-    cursor: move;
-    display: flex;
-    align-items: center;
-}
-
-.favorite-presets-item .drag-indicator svg.icon {
-    width: 16px;
-    height: 16px;
-    display: block;
 }
 
 .favorite-presets-item .preset-icon-wrapper {
@@ -5534,16 +5514,34 @@ img.tile-debug {
     height: 14px;
 }
 
-.favorite-presets-item .preset-right-group .shortcut-display {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 2px;
+.favorite-presets-item .preset-right-group .favorite-shortcut-input {
+    width: 4em;
+    height: 26px;
+    padding: 2px 6px;
+    text-align: center;
 }
 
-.favorite-presets-item .preset-right-group .shortcut-display kbd {
-    margin: 0;
-    font-size: 11px;
+.favorite-presets-item .favorite-shortcut-error {
+    flex: 1 0 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background-color: var(--error-bg-color);
+    color: var(--error-text-color);
+}
+
+.favorite-presets-item .favorite-shortcut-error.hide,
+.favorite-presets-item .favorite-shortcut-replace.hide {
+    display: none;
+}
+
+.favorite-presets-item .favorite-shortcut-replace {
+    flex: 0 0 auto;
+    height: 24px;
+    padding: 0 8px;
 }
 
 .favorite-presets-item .preset-right-group .favorite-remove {

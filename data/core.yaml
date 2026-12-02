@@ -1042,7 +1042,11 @@ en:
     favorite_presets:
       title: Favorite Presets & Shortcuts
       empty_message: Click the star on a preset to add it to the favorites. Each favorite has a number shortcut.
-      explanation: Click the star on a preset to add it to the favorites. Each favorite has a number shortcut. You can reassign the shortcuts by reordering this list.
+      explanation: Click the star on a preset to add it to the favorites. Each favorite gets the next free number as its shortcut, which you can change here. On the map, type the shortcut to draw the preset, or to apply it to the selected features.
+      shortcut_label: "Shortcut of {preset}"
+      error_invalid: A shortcut is a number from 8 to 999.
+      error_conflict: "{shortcut} is already the shortcut of {preset}."
+      replace: Replace
       add_tooltip: Add to favorites
       remove_tooltip: Remove from favorites
       config_tooltip: Open preferences to manage favorites

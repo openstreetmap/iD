@@ -111,12 +111,7 @@ export function uiSectionFeatureType(context: iD.Context) {
                         if (isClickFavorite) {
                             presetFavorites.removeShortcut(clickPresetId);
                         } else {
-                            // Find the next available shortcut starting from 8
-                            let nextShortcut = 8;
-                            while (presetFavorites.getPreset(String(nextShortcut))) {
-                                nextShortcut++;
-                            }
-                            presetFavorites.setShortcut(clickPresetId, String(nextShortcut));
+                            presetFavorites.setShortcut(clickPresetId, presetFavorites.nextAvailableShortcut());
                         }
                     })
                     .on('contextmenu', function(d3_event) {
@@ -282,9 +277,6 @@ export function uiSectionFeatureType(context: iD.Context) {
         section.reRender();
     });
     presetFavorites.on('favoriteRemoved.featureType', function() {
-        section.reRender();
-    });
-    presetFavorites.on('favoriteChanged.featureType', function() {
         section.reRender();
     });
 

@@ -6,18 +6,16 @@ import { renderFavoritesList } from './favorite_presets_list';
 import { renderExplanation } from './favorite_presets_explanation';
 
 export function uiSectionFavoritePresets(context: iD.Context) {
-    const section = uiSection('preferences-favorite-presets', context);
-    // @ts-expect-error - label and expandedByDefault exist on uiSection but not in type definition
-    section.label(() => t.append('preferences.favorite_presets.title'));
-    // @ts-expect-error - expandedByDefault exists on uiSection but not in type definition
-    section.expandedByDefault(true);
-    // @ts-expect-error - disclosureContent exists on uiSection but not in type definition
-    section.disclosureContent(renderDisclosureContent);
+    const section = (uiSection('preferences-favorite-presets', context) as any)
+        .label(() => t.append('preferences.favorite_presets.title'))
+        .expandedByDefault(true)
+        .disclosureContent(renderDisclosureContent);
 
     function renderDisclosureContent(selection: d3.Selection) {
         const favorites = presetFavorites.getFavoritesInOrder();
 
         if (favorites.length === 0) {
+            selection.selectAll('.favorite-presets-list').remove();
             renderEmptyState(selection);
             renderExplanation(selection, false);
             return;
@@ -25,47 +23,24 @@ export function uiSectionFavoritePresets(context: iD.Context) {
 
         selection.selectAll('.favorite-presets-empty').remove();
 
-        const listContainer = selection.selectAll('.favorite-presets-list')
+        const list = selection.selectAll<HTMLOListElement, number>('.favorite-presets-list')
             .data([0]);
 
-        listContainer.exit().remove();
-
-        const listContainerEnter = listContainer.enter()
+        const listEnter = list.enter()
             .append('ol')
             .attr('class', 'favorite-presets-list');
 
-        // @ts-expect-error - merge types are compatible at runtime
-        const listContainerMerged = listContainerEnter.merge(listContainer);
-
         renderFavoritesList(
-            listContainerMerged,
+            listEnter.merge(list),
             favorites,
-            function() {
-                // @ts-expect-error - reRender exists on section but not in type definition
-                section.reRender();
-            },
-            function(presetId: string) {
-                presetFavorites.removeShortcut(presetId);
-                // @ts-expect-error - reRender exists on section but not in type definition
-                section.reRender();
-            }
+            presetId => presetFavorites.removeShortcut(presetId)
         );
 
         renderExplanation(selection, true);
     }
 
-    presetFavorites.on('favoriteAdded.preferences', function() {
-        // @ts-expect-error - reRender exists on section but not in type definition
-        section.reRender();
-    });
-    presetFavorites.on('favoriteRemoved.preferences', function() {
-        // @ts-expect-error - reRender exists on section but not in type definition
-        section.reRender();
-    });
-    presetFavorites.on('favoriteChanged.preferences', function() {
-        // @ts-expect-error - reRender exists on section but not in type definition
-        section.reRender();
-    });
+    presetFavorites.on('favoriteAdded.preferences', () => section.reRender());
+    presetFavorites.on('favoriteRemoved.preferences', () => section.reRender());
 
     return section;
 }

@@ -154,9 +154,6 @@ export function uiPresetList(context) {
         presetFavorites.on('favoriteRemoved.presetList', function() {
             if (_currentSelection) presetList(_currentSelection);
         });
-        presetFavorites.on('favoriteChanged.presetList', function() {
-            if (_currentSelection) presetList(_currentSelection);
-        });
     }
 
 
