@@ -5567,6 +5567,34 @@ img.tile-debug {
     padding: 0;
 }
 
+.favorite-presets-backup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.favorite-presets-backup button {
+    padding: 0 10px;
+}
+
+.favorite-presets-backup button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.favorite-presets-import-message {
+    flex: 1 0 100%;
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-color-secondary);
+}
+
+.favorite-presets-import-message.error {
+    color: var(--error-text-color);
+}
+
 .preset-list-button-wrap button.favorite-heart-button {
     width: 32px;
     flex: 0 0 auto;

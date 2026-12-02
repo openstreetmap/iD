@@ -83,6 +83,30 @@ describe('presetFavorites', () => {
         });
     });
 
+    describe('importShortcuts', () => {
+        it('adds the imported favorites and keeps the others', () => {
+            presetFavorites.setShortcut('amenity/cafe', '8');
+            presetFavorites.setShortcut('amenity/bench', '9');
+            const count = presetFavorites.importShortcuts({ '9': 'amenity/bar', '10': 'amenity/cafe' });
+            expect(count).toBe(2);
+            expect(presetFavorites.getAllShortcuts()).toEqual({ '9': 'amenity/bar', '10': 'amenity/cafe' });
+        });
+
+        it('skips invalid entries and stores shortcuts in lowercase', () => {
+            const count = presetFavorites.importShortcuts({ '7': 'amenity/cafe', '8A': 'amenity/bench', '9': 42, '10': '' });
+            expect(count).toBe(1);
+            expect(presetFavorites.getAllShortcuts()).toEqual({ '8a': 'amenity/bench' });
+        });
+
+        it.each([
+            { description: 'null', data: null },
+            { description: 'an array', data: [['8', 'amenity/cafe']] },
+            { description: 'a string', data: '{"8":"amenity/cafe"}' }
+        ])('throws on $description', ({ data }) => {
+            expect(() => presetFavorites.importShortcuts(data)).toThrow();
+        });
+    });
+
     describe('nextAvailableShortcut', () => {
         it('returns the smallest free number from 8', () => {
             expect(presetFavorites.nextAvailableShortcut()).toBe('8');

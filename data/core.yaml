@@ -1036,6 +1036,12 @@ en:
       error_invalid: "A shortcut is a number from 8 to 999, or up to three characters made of digits followed by letters, such as 8a or 42f."
       error_conflict: "{shortcut} is already the shortcut of {preset}."
       replace: Replace
+      export: Export
+      import: Import
+      import_done:
+        one: "Imported {n} favorite."
+        other: "Imported {n} favorites."
+      import_invalid: This file does not contain favorite presets.
       remove_tooltip: Remove from favorites
       heart_tooltip_active: Remove favorite; Right-click to open preferences
       heart_tooltip_inactive: Add favorite; Right-click to open preferences

@@ -4,6 +4,7 @@ import { uiSection } from '../section';
 import { renderEmptyState } from './favorite_presets_empty';
 import { renderFavoritesList } from './favorite_presets_list';
 import { renderExplanation } from './favorite_presets_explanation';
+import { renderFavoritesBackup } from './favorite_presets_backup';
 
 export function uiSectionFavoritePresets(context: iD.Context) {
     const section = (uiSection('preferences-favorite-presets', context) as any)
@@ -18,6 +19,7 @@ export function uiSectionFavoritePresets(context: iD.Context) {
             selection.selectAll('.favorite-presets-list').remove();
             renderEmptyState(selection);
             renderExplanation(selection, false);
+            renderFavoritesBackup(selection, false);
             return;
         }
 
@@ -37,6 +39,7 @@ export function uiSectionFavoritePresets(context: iD.Context) {
         );
 
         renderExplanation(selection, true);
+        renderFavoritesBackup(selection, true);
     }
 
     presetFavorites.on('favoriteAdded.preferences', () => section.reRender());

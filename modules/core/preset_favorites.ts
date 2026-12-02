@@ -122,6 +122,29 @@ function createPresetFavorites() {
             return this;
         },
 
+        /**
+         * Adds the favorites of an exported file (see `getAllShortcuts`). An imported shortcut
+         * replaces the one the preset had and takes the shortcut away from the preset that had
+         * it; the other favorites are kept. Entries with an invalid shortcut or preset id are
+         * skipped; shortcuts in uppercase are stored in lowercase.
+         * @param data - the parsed content of the file, expected as `{ shortcut: presetId }`
+         * @returns the number of imported favorites
+         * @throws when `data` is not an object
+         */
+        importShortcuts: function(data: unknown): number {
+            if (!data || typeof data !== 'object' || Array.isArray(data)) {
+                throw new Error('Favorite presets must be an object of shortcuts and preset ids');
+            }
+            let count = 0;
+            for (const [rawShortcut, presetId] of Object.entries(data)) {
+                const shortcut = rawShortcut.trim().toLowerCase();
+                if (!isValidPresetShortcut(shortcut) || typeof presetId !== 'string' || !presetId) continue;
+                favorites.setShortcut(presetId, shortcut);
+                count++;
+            }
+            return count;
+        },
+
         /** Removes the shortcut of a preset, which is then no longer a favorite. */
         removeShortcut: function(presetId: string) {
             loadShortcuts();
