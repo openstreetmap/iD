@@ -33,7 +33,7 @@ function renderShortcutField(item: d3.Selection<any>, presetId: string) {
     const replaceButton = error.select('.favorite-shortcut-replace');
 
     function value() {
-        return String(input.property('value')).trim();
+        return String(input.property('value')).trim().toLowerCase();
     }
 
     function hideError() {

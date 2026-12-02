@@ -41,11 +41,13 @@ function isTextInput(target: EventTarget | null) {
  * the map starts drawing its preset, or applies the preset to the selected features that
  * have a compatible geometry.
  *
- * A shortcut can have several digits. Keys are captured only while they can still form a
- * shortcut, so the other keyboard shortcuts keep working. A single digit that only starts
- * longer shortcuts (`1` of `12`) is left to the other shortcuts (`1` adds a point); when the
- * next digit completes a shortcut, the drawing mode that the first digit started is left.
- * Any other key, or a pause longer than `NEXT_KEY_DELAY_MS`, ends the sequence.
+ * A shortcut is made of digits, possibly followed by letters (`8a`). Keys are captured only
+ * while they can still form a shortcut, so the other keyboard shortcuts keep working: after
+ * `8`, `m` still moves the selection unless a shortcut starts with `8m`. A single digit that
+ * only starts longer shortcuts (`1` of `12`) is left to the other shortcuts (`1` adds a
+ * point); when the next key completes a shortcut, the drawing mode that the first digit
+ * started is left. Any other key, or a pause longer than `NEXT_KEY_DELAY_MS`, ends the
+ * sequence.
  */
 export function behaviorPresetFavorites(context: iD.Context) {
     let _buffer = '';
@@ -65,11 +67,14 @@ export function behaviorPresetFavorites(context: iD.Context) {
 
     function keydown(d3_event: KeyboardEvent) {
         if (isTextInput(d3_event.target)) return;
-        if (d3_event.ctrlKey || d3_event.metaKey || d3_event.altKey || !/^[0-9]$/.test(d3_event.key)) {
+        const key = d3_event.key.toLowerCase();
+        // a letter only continues a sequence: it never starts one
+        const canExtend = /^[0-9]$/.test(key) || (_buffer !== '' && /^[a-z]$/.test(key));
+        if (d3_event.ctrlKey || d3_event.metaKey || d3_event.altKey || !canExtend) {
             reset();
             return;
         }
-        handleKey(d3_event, d3_event.key);
+        handleKey(d3_event, key);
     }
 
     function handleKey(d3_event: KeyboardEvent, key: string) {
@@ -81,9 +86,9 @@ export function behaviorPresetFavorites(context: iD.Context) {
         );
 
         if (!isShortcut && !startsLongerShortcut) {
-            const restart = _buffer !== '';
+            const restart = _buffer !== '' && /^[0-9]$/.test(key);
             reset();
-            // the key that broke a sequence may start a new one
+            // the digit that broke a sequence may start a new one
             if (restart) handleKey(d3_event, key);
             return;
         }

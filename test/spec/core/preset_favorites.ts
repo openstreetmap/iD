@@ -18,7 +18,15 @@ describe('presetFavorites', () => {
             { shortcut: '08', valid: true },
             { shortcut: '8.5', valid: false },
             { shortcut: '8foo', valid: false },
-            { shortcut: '-8', valid: false }
+            { shortcut: '-8', valid: false },
+            { shortcut: '8a', valid: true },
+            { shortcut: '42f', valid: true },
+            { shortcut: '1ab', valid: true },
+            { shortcut: '1a', valid: true },
+            { shortcut: 'a8', valid: false },
+            { shortcut: '8a9', valid: false },
+            { shortcut: '8A', valid: false },
+            { shortcut: '42fg', valid: false }
         ])('"$shortcut" → $valid', ({ shortcut, valid }) => {
             expect(isValidPresetShortcut(shortcut)).toBe(valid);
         });
@@ -70,7 +78,8 @@ describe('presetFavorites', () => {
             presetFavorites.setShortcut('amenity/bar', '100');
             presetFavorites.setShortcut('amenity/cafe', '9');
             presetFavorites.setShortcut('amenity/bench', '10');
-            expect(presetFavorites.getFavoritesInOrder()).toEqual(['amenity/cafe', 'amenity/bench', 'amenity/bar']);
+            presetFavorites.setShortcut('amenity/pub', '9a');
+            expect(presetFavorites.getFavoritesInOrder()).toEqual(['amenity/cafe', 'amenity/pub', 'amenity/bench', 'amenity/bar']);
         });
     });
 

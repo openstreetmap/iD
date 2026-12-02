@@ -44,6 +44,11 @@ describe('renderFavoritesList', () => {
         expect(presetFavorites.getAllShortcuts()).toEqual({ '42': 'amenity/cafe', '9': 'amenity/bench' });
     });
 
+    it('saves a shortcut with letters in lowercase', () => {
+        changeShortcut('amenity/cafe', '8A');
+        expect(presetFavorites.getShortcut('amenity/cafe')).toBe('8a');
+    });
+
     it('refuses an invalid shortcut without a replace button', () => {
         changeShortcut('amenity/cafe', '7');
         expect(item('amenity/cafe').select('.favorite-shortcut-error').classed('hide')).toBe(false);

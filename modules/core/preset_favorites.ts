@@ -6,18 +6,24 @@ import { utilRebind } from '../util';
 const FIRST_SHORTCUT = 8;
 /** Largest numeric shortcut. */
 const LAST_SHORTCUT = 999;
+/** Longest shortcut, in characters, so that it stays quick to type. */
+const MAX_SHORTCUT_LENGTH = 3;
 
 /**
- * Whether `shortcut` can be assigned to a preset: a whole number from 8 to 999.
- * @param shortcut - the shortcut as typed, without surrounding spaces
+ * Whether `shortcut` can be assigned to a preset: a whole number from 8 to 999, or up to
+ * three characters made of digits followed by lowercase letters (`8a`, `42f`, `1ab`).
+ * A shortcut that ends with letters can start with any digit, since the letters tell it
+ * apart from the other keyboard shortcuts.
+ * @param shortcut - the shortcut as typed, without surrounding spaces, in lowercase
  */
 export function isValidPresetShortcut(shortcut: string): boolean {
-    if (!/^[0-9]+$/.test(shortcut)) return false;
+    if (shortcut.length > MAX_SHORTCUT_LENGTH || !/^[0-9]+[a-z]*$/.test(shortcut)) return false;
+    if (/[a-z]/.test(shortcut)) return true;
     const num = Number(shortcut);
     return num >= FIRST_SHORTCUT && num <= LAST_SHORTCUT;
 }
 
-/** Sorts shortcuts in natural order: `8`, `9`, `10`, `100`. */
+/** Sorts shortcuts in natural order: `8`, `8a`, `9`, `10`, `100`. */
 function compareShortcuts(a: string, b: string) {
     return a.localeCompare(b, undefined, { numeric: true });
 }

@@ -125,6 +125,30 @@ describe('behaviorPresetFavorites', () => {
         expect(enteredModeIDs()).toEqual(['browse', 'add-line']);
     });
 
+    it('runs a shortcut that ends with letters, typed in any case', () => {
+        presetFavorites.setShortcut('amenity/cafe', '8a');
+        press('8');
+        expect(press('A').defaultPrevented).toBe(true);
+        expect(enteredModeIDs()).toEqual(['add-point']);
+    });
+
+    it('leaves a letter that continues no shortcut to the other shortcuts', () => {
+        presetFavorites.setShortcut('amenity/cafe', '8a');
+        presetFavorites.setShortcut('barrier/fence', '89');
+        press('8');
+        expect(press('m').defaultPrevented).toBe(false);
+        vi.runAllTimers();
+        expect(enteredModeIDs()).toEqual([]);
+    });
+
+    it('does not start a sequence with a letter', () => {
+        presetFavorites.setShortcut('amenity/cafe', '8a');
+        expect(press('a').defaultPrevented).toBe(false);
+        press('8');
+        press('a');
+        expect(enteredModeIDs()).toEqual(['add-point']);
+    });
+
     it.each([
         { description: 'typed in a text input', target: () => document.body.appendChild(document.createElement('input')), options: {} },
         { description: 'pressed with a modifier', target: () => document.body, options: { ctrlKey: true } }
