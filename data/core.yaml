@@ -25,6 +25,8 @@ en:
     recent: Recent
     favorites: Favorites
     add_feature: Add Feature
+  presets:
+    favorites: Favorites
   title:
     format:
       context: "{base} – {context}"
@@ -819,6 +821,11 @@ en:
       disable:
         already_set: "This photo is already tagged on the selected map feature"
         too_far: "This photo is too far away from the selected map feature"
+  preset_favorites:
+    drawing: "Drawing {preset} (shortcut {shortcut})"
+    applied:
+      one: "Applied {preset} to {n} feature (shortcut {shortcut})"
+      other: "Applied {preset} to {n} features (shortcut {shortcut})"
   background:
     title: Background
     description: Background Settings
@@ -1021,6 +1028,23 @@ en:
     title: Preferences
     description: Preferences
     key: P
+    favorite_presets:
+      title: Favorite Presets & Shortcuts
+      empty_message: Click the star on a preset to add it to the favorites. Each favorite has a number shortcut.
+      explanation: Click the star on a preset to add it to the favorites. Each favorite gets the next free number as its shortcut, which you can change here. On the map, type the shortcut to draw the preset, or to apply it to the selected features.
+      shortcut_label: "Shortcut of {preset}"
+      error_invalid: "A shortcut is a number from 8 to 999, or up to three characters made of digits followed by letters, such as 8a or 42f."
+      error_conflict: "{shortcut} is already the shortcut of {preset}."
+      replace: Replace
+      export: Export
+      import: Import
+      import_done:
+        one: "Imported {n} favorite."
+        other: "Imported {n} favorites."
+      import_invalid: This file does not contain favorite presets.
+      remove_tooltip: Remove from favorites
+      heart_tooltip_active: Remove favorite; Right-click to open preferences
+      heart_tooltip_inactive: Add favorite; Right-click to open preferences
     privacy:
       title: Privacy
       privacy_link: View the iD privacy policy

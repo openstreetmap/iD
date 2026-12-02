@@ -44,6 +44,19 @@ describe('iD.presetIndex', function () {
     });
 
 
+    describe('#merge', function () {
+        it('dispatches merge after the data are merged', function () {
+            var presets = iD.presetIndex();
+            var onMerge = vi.fn(function () {
+                expect(presets.item('amenity/cafe')).toBeDefined();
+            });
+            presets.on('merge', onMerge);
+            presets.merge({ presets: { 'amenity/cafe': { tags: { amenity: 'cafe' }, geometry: ['point'] } } });
+            expect(onMerge).toHaveBeenCalledTimes(1);
+        });
+    });
+
+
     describe('#match', function () {
         var testPresets = {
             residential: { tags: { highway: 'residential' }, geometry: ['line'] },
