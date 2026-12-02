@@ -88,7 +88,7 @@ export function favoritesCategoryItem(drawList: any, entityGeometries: any, item
       .attr('class', 'namepart')
       .call(svgIcon((localizer.textDirection() === 'rtl' ? '#iD-icon-backward' : '#iD-icon-forward'), 'inline'))
       .append('span')
-      .html(t.html('presets.favorites'))
+      .call(t.append('presets.favorites'))
       .append('span').text('…');
 
     box = selection.append('div')
@@ -107,11 +107,11 @@ export function favoritesCategoryItem(drawList: any, entityGeometries: any, item
     const favoritePresets = favoriteIds
       .map((id: string) => presetManager.item(id))
       .filter((preset: any) => preset && preset.addable() && preset.matchAllGeometry(geometries));
-    
+
     // Create a collection-like object for drawList, pass skipFavorites=true to prevent recursive favorites
     const fakeCollection = { collection: favoritePresets, matchAllGeometry: () => fakeCollection };
     sublist.call(drawList, fakeCollection, false, true);
-    
+
     // Set expanded styles immediately
     shown = true;
     box
@@ -137,7 +137,7 @@ export function favoritesCategoryItem(drawList: any, entityGeometries: any, item
       const favoritePresets = favoriteIds
         .map((id: string) => presetManager.item(id))
         .filter((preset: any) => preset && preset.addable() && preset.matchAllGeometry(geometries));
-      
+
       // Create a collection-like object for drawList, pass skipFavorites=true to prevent recursive favorites
       const fakeCollection = { collection: favoritePresets, matchAllGeometry: () => fakeCollection };
       sublist.call(drawList, fakeCollection, false, true);
@@ -151,6 +151,6 @@ export function favoritesCategoryItem(drawList: any, entityGeometries: any, item
 
   // Fake preset property for compatibility
   item.preset = { id: 'favorites' };
-  
+
   return item;
 }

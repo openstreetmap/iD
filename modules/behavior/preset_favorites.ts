@@ -129,7 +129,7 @@ export function behaviorPresetFavorites(context: iD.Context) {
             setTimeout(() => {
                 try {
                     const presetName = preset.nameLabel();
-                    context.ui().flash
+                    (context.ui().flash as any)
                         .duration(3000)
                         .iconName('#iD-icon-apply')
                         .iconClass('success')
@@ -150,13 +150,11 @@ export function behaviorPresetFavorites(context: iD.Context) {
 
         const entityIDs = context.selectedIDs();
         if (entityIDs.length > 0) {
-            // @ts-expect-error - perform exists on Context but not in type definition
             context.perform(
                 function(graph: iD.Graph) {
                     for (let i = 0; i < entityIDs.length; i++) {
                         const entityID = entityIDs[i];
                         const entity = graph.entity(entityID);
-                        // @ts-expect-error - match exists on presetManager but not in type definition
                         const oldPreset = presetManager.match(entity, graph);
 
                         const entityGeometry = entity.geometry(graph);
@@ -175,7 +173,7 @@ export function behaviorPresetFavorites(context: iD.Context) {
                 try {
                     const presetName = preset.nameLabel();
                     const entityCount = entityIDs.length;
-                    context.ui().flash
+                    (context.ui().flash as any)
                         .duration(3000)
                         .iconName('#iD-icon-apply')
                         .iconClass('success')
@@ -309,7 +307,7 @@ export function behaviorPresetFavorites(context: iD.Context) {
             _singleDigitExecuted = false;
 
             try {
-                context.ui().flash
+                (context.ui().flash as any)
                     .duration(1500)
                     .iconName('#iD-icon-backward')
                     .iconClass('blue')

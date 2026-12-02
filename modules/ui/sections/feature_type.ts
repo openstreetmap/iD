@@ -11,6 +11,7 @@ import { uiSection } from '../section';
 import { uiTagReference } from '../tag_reference';
 import { presetFavorites } from '../../core/preset_favorites';
 import { svgIcon } from '../../svg/icon';
+import type { EntityId } from '../../osm';
 
 export function uiSectionFeatureType(context: iD.Context) {
     const dispatch = d3_dispatch('choose');
@@ -19,10 +20,8 @@ export function uiSectionFeatureType(context: iD.Context) {
     let _presets: Array<{ id: string; nameLabel: () => any; subtitleLabel: () => any; reference: () => any }> = [];
     let _tagReference: ReturnType<typeof uiTagReference> | null = null;
 
-    const section = uiSection('feature-type', context);
-    // @ts-expect-error - label exists on uiSection but not in type definition
+    const section = uiSection('feature-type', context) as any;
     section.label(() => t.append('inspector.feature_type'));
-    // @ts-expect-error - disclosureContent exists on uiSection but not in type definition
     section.disclosureContent(renderDisclosureContent);
 
     /**
@@ -186,7 +185,6 @@ export function uiSectionFeatureType(context: iD.Context) {
             accessoryButtons.selectAll('.favorite-heart-button').remove();
             if (_tagReference) {
                 accessoryButtons
-                    // @ts-expect-error - style accepts null/undefined for removing style
                     .style('display', 'none');
             }
         }
@@ -200,8 +198,8 @@ export function uiSectionFeatureType(context: iD.Context) {
         }
 
         selection.selectAll('.preset-reset')
-            .on('click', function(d3_event) {
-                 dispatch.call('choose', d3_event.target, _presets);
+            .on('click', function() {
+                 dispatch.call('choose', this as object, _presets);
             })
             .on('pointerdown pointerup mousedown mouseup', function(d3_event) {
                 d3_event.preventDefault();
@@ -225,7 +223,7 @@ export function uiSectionFeatureType(context: iD.Context) {
 
         const label = selection.select('.label-inner');
         const nameparts = label.selectAll('.namepart')
-            .data(names, (d) => d.stringId);
+            .data(names, (d: any) => d.stringId);
 
         nameparts.exit()
             .remove();
@@ -238,14 +236,12 @@ export function uiSectionFeatureType(context: iD.Context) {
             .each(function(d) { d(d3_select(this)); });
     }
 
-    // @ts-expect-error - entityIDs exists on section but not in type definition
     section.entityIDs = function(val?: string[]) {
         if (!arguments.length) return _entityIDs;
         _entityIDs = val || [];
         return section;
     };
 
-    // @ts-expect-error - presets exists on section but not in type definition
     section.presets = function(val?: Array<{ id: string; nameLabel: () => any; subtitleLabel: () => any; reference: () => any }>) {
         if (!arguments.length) return _presets;
 
@@ -269,11 +265,10 @@ export function uiSectionFeatureType(context: iD.Context) {
      */
     function entityGeometries() {
         const counts: Record<string, number> = {};
-        // @ts-expect-error - graph() exists on Context but not in type definition
         const graph = context.graph();
 
         for (const entityID of _entityIDs) {
-            const geometry = graph.geometry(entityID);
+            const geometry = graph.geometry(entityID as EntityId);
             if (!counts[geometry]) counts[geometry] = 0;
             counts[geometry] += 1;
         }
@@ -283,15 +278,12 @@ export function uiSectionFeatureType(context: iD.Context) {
         });
     }
 
-    // @ts-expect-error - reRender exists on section but not in type definition
     presetFavorites.on('favoriteAdded.featureType', function() {
         section.reRender();
     });
-    // @ts-expect-error - reRender exists on section but not in type definition
     presetFavorites.on('favoriteRemoved.featureType', function() {
         section.reRender();
     });
-    // @ts-expect-error - reRender exists on section but not in type definition
     presetFavorites.on('favoriteChanged.featureType', function() {
         section.reRender();
     });

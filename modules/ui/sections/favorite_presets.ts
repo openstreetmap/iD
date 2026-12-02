@@ -38,7 +38,6 @@ export function uiSectionFavoritePresets(context: iD.Context) {
         const listContainerMerged = listContainerEnter.merge(listContainer);
 
         renderFavoritesList(
-            // @ts-expect-error
             listContainerMerged,
             favorites,
             function() {

@@ -9,7 +9,7 @@ import { svgIcon } from '../../svg/icon';
 import { uiPresetIcon } from '../preset_icon';
 
 
-function renderGeometryIcons(container: d3.Selection, geometries: string[]) {
+function renderGeometryIcons(container: d3.Selection<any>, geometries: string[]) {
     const geometryIcons: Record<string, string> = {
         'point': '#iD-icon-point',
         'line': '#iD-icon-line',
@@ -153,7 +153,7 @@ export function renderFavoritesList(
             const preset = presetManager.item(presetId);
             if (preset) {
                 d3_select(this).selectAll('*').remove();
-                preset.nameLabel()(d3_select(this));
+                preset.nameLabel()(d3_select(this as HTMLElement));
             }
         });
 
