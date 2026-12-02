@@ -821,6 +821,11 @@ en:
       disable:
         already_set: "This photo is already tagged on the selected map feature"
         too_far: "This photo is too far away from the selected map feature"
+  preset_favorites:
+    drawing: "Drawing {preset} (shortcut {shortcut})"
+    applied:
+      one: "Applied {preset} to {n} feature (shortcut {shortcut})"
+      other: "Applied {preset} to {n} features (shortcut {shortcut})"
   background:
     title: Background
     description: Background Settings
