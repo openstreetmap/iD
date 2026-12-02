@@ -52,6 +52,49 @@ describe('iD.uiSectionRawTagEditor', function() {
         expect(element.select('.tag-list').selectAll('input').nodes()[3].value).toBe('');
     });
 
+    it('the divider stops resizing left before the longest key is cut off', function () {
+        element.remove();
+        render({ name: 'Main Street', 'destination:ref': 'A1' });
+
+        const handle = element.select('.tag-column-resizer').node();
+        const row = handle.parentNode;
+        const wrap = element.select('.tag-list').node().parentNode;
+
+        element.selectAll('input.key')
+            .style('padding', '0px 10px')
+            .style('border', '1px solid');
+
+        vi.spyOn(row.querySelector('.key-wrap'), 'getBoundingClientRect')
+            .mockReturnValue({ width: 200 });
+        vi.spyOn(row.querySelector('.value-wrap'), 'getBoundingClientRect')
+            .mockReturnValue({ width: 200 });
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+            measureText: text => ({ width: text.length * 10 })
+        });
+        handle.setPointerCapture = vi.fn();
+        function pointer(type, clientX = 0) {
+            handle.dispatchEvent(Object.assign(new MouseEvent(type, { clientX }), { pointerId: 1 }));
+        }
+
+        try {
+            pointer('pointerdown', 200);
+            pointer('pointermove', 0);
+
+            const ratio = Number(wrap.style.getPropertyValue('--tag-key-ratio'));
+            const requiredWidth = 'destination:ref'.length * 10 + 20 + 2 + 2;
+            expect(ratio).toBeCloseTo(requiredWidth / 400 * 100);
+
+            pointer('pointermove', -100);
+            expect(Number(wrap.style.getPropertyValue('--tag-key-ratio'))).toBe(ratio);
+
+            pointer('pointerup');
+            pointer('pointermove', 300);
+            expect(Number(wrap.style.getPropertyValue('--tag-key-ratio'))).toBe(ratio);
+        } finally {
+            vi.restoreAllMocks();
+        }
+    });
+
     it('moves focus to the value input when pressing equals in the key input', function() {
         element.remove();
         render({});

@@ -2781,9 +2781,21 @@ button.raw-tag-option svg.icon {
     width: 100%;
     position: relative;
 }
-.tag-row .key-wrap,
+.tag-row .key-wrap {
+    min-width: 0;
+    flex: var(--tag-key-ratio, 50) 1 0%;
+}
 .tag-row .value-wrap {
-    flex: 1 1 50%;
+    min-width: 0;
+    flex: calc(100 - var(--tag-key-ratio, 50)) 1 0%;
+}
+.tag-column-resizer {
+    flex: 0 0 6px;
+    margin-inline: -3px;
+    z-index: 1;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
 }
 
 .tag-text.readonly,
