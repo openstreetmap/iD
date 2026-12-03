@@ -1,4 +1,9 @@
 declare global {
+  /** opposite transformation of {@link Readonly} */
+  type UnReadonly<T> = {
+    -readonly [P in keyof T]: T[P] extends object ? UnReadonly<T[P]> : T[P];
+  };
+
   declare var iD: typeof import('.');
   declare var VITEST: true;
 
@@ -63,6 +68,24 @@ declare global {
     interface ParentNode extends Node {
         /** used internally by d3 to store the values passed to `.data()` */
         __data__: any;
+    }
+
+    interface Element {
+        /** @deprecated */
+        mozRequestFullScreen?: Element['requestFullscreen'];
+        /** @deprecated */
+        webkitRequestFullscreen?: Element['requestFullscreen'];
+    }
+
+    interface Document {
+        /** @deprecated */
+        mozCancelFullScreen?: Document['exitFullscreen'];
+        /** @deprecated */
+        webkitExitFullscreen?: Document['exitFullscreen'];
+        /** @deprecated */
+        mozFullScreenElement?: Document['fullscreenElement'];
+        /** @deprecated */
+        webkitFullscreenElement?: Document['fullscreenElement'];
     }
 
     interface Window {

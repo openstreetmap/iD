@@ -1,8 +1,10 @@
-export function uiSpinner(context) {
+import type { coreContext } from '../core';
+
+export function uiSpinner(context: coreContext) {
     var osm = context.connection();
 
 
-    return function(selection) {
+    return function(selection: d3.Selection) {
         var img = selection
             .append('img')
             .attr('src', context.imagePath('loader-black.gif'))
