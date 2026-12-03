@@ -579,12 +579,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
         return drawWay;
     };
 
-
-    drawWay.activeID = function() {
-        if (!arguments.length) return _drawNode && _drawNode.id;
-        // no assign
-        return drawWay;
-    };
+    drawWay.activeID = getSet(drawWay, () => _drawNode && _drawNode.id, () => {});
 
 
     return utilRebind(drawWay, dispatch, 'on');

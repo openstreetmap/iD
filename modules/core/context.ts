@@ -73,9 +73,9 @@ export interface coreContext extends Pick<Dispatch<object, EventMap>, 'on'> {
     privacyVersion: string;
     initialHashParams: HashParams;
     changeset: osmChangeset | null;
-    defaultChangesetComment: GetSet<coreContext, string>;
-    defaultChangesetSource: GetSet<coreContext, string>;
-    defaultChangesetHashtags: GetSet<coreContext, string>;
+    defaultChangesetComment: GetSet<coreContext, string | undefined>;
+    defaultChangesetSource: GetSet<coreContext, string | undefined>;
+    defaultChangesetHashtags: GetSet<coreContext, string | undefined>;
     setsDocumentTitle: GetSet<coreContext, boolean>;
     documentTitleBase: GetSet<coreContext, string>;
     ui(): ReturnType<typeof uiInit>;
@@ -196,23 +196,11 @@ export function coreContext(this: object): coreContext {
   let _defaultChangesetSource = context.initialHashParams.source;
   let _defaultChangesetHashtags = context.initialHashParams.hashtags;
 
-  context.defaultChangesetComment = function(val) {
-    if (!arguments.length) return _defaultChangesetComment;
-    _defaultChangesetComment = val;
-    return context;
-  } as coreContext['defaultChangesetComment'];
+  context.defaultChangesetComment = getSet(context, () => _defaultChangesetComment, _ => _defaultChangesetComment = _);
 
-  context.defaultChangesetSource = function(val) {
-    if (!arguments.length) return _defaultChangesetSource;
-    _defaultChangesetSource = val;
-    return context;
-  } as coreContext['defaultChangesetSource'];
+  context.defaultChangesetSource = getSet(context, () => _defaultChangesetSource, _ => _defaultChangesetSource = _);
 
-  context.defaultChangesetHashtags = function(val) {
-    if (!arguments.length) return _defaultChangesetHashtags;
-    _defaultChangesetHashtags = val;
-    return context;
-  } as coreContext['defaultChangesetHashtags'];
+  context.defaultChangesetHashtags = getSet(context, () => _defaultChangesetHashtags, _ => _defaultChangesetHashtags = _);
 
   /* Document title */
   /* (typically shown as the label for the browser window/tab) */
@@ -265,11 +253,9 @@ export function coreContext(this: object): coreContext {
 
 
   // A string or array or locale codes to prefer over the browser's settings
-  context.locale = function(locale) {
-    if (!arguments.length) return localizer.localeCode();
+  context.locale = getSet<coreContext, string | string[]>(context, () => localizer.localeCode(), locale => {
     localizer.preferredLocaleCodes(locale);
-    return context;
-  } as coreContext['locale'];
+  });
 
 
   function afterLoad(cid: number, callback?: Callback<LoadedData>): Callback<LoadedData> {
@@ -388,14 +374,12 @@ export function coreContext(this: object): coreContext {
   };
 
   let _minEditableZoom = 16;
-  context.minEditableZoom = function(val) {
-    if (!arguments.length) return _minEditableZoom;
+  context.minEditableZoom = getSet(context, () => _minEditableZoom, val => {
     _minEditableZoom = val;
     if (_connection) {
       _connection.tileZoom(val);
     }
-    return context;
-  } as coreContext['minEditableZoom'];
+  });
 
   // String length limits in Unicode characters, not JavaScript UTF-16 code units
   context.maxCharsForTagKey = () => 255;
@@ -512,12 +496,10 @@ export function coreContext(this: object): coreContext {
   context.copyGraph = () => _copyGraph;
 
   let _copyIDs: EntityId[] = [];
-  context.copyIDs = function(val) {
-    if (!arguments.length) return _copyIDs;
+  context.copyIDs = getSet(context, () => _copyIDs, val => {
     _copyIDs = val;
     _copyGraph = _history.graph();
-    return context;
-  } as coreContext['copyIDs'];
+  });
 
   let _copyLonLat: Vec2 | null;
   context.copyLonLat = function(val) {
@@ -584,27 +566,21 @@ export function coreContext(this: object): coreContext {
   let _container = d3_select<HTMLElement, void>(null!);
   let _theme: Theme;
 
-  context.container = function(val) {
-    if (!arguments.length) return _container;
+  context.container = getSet(context, () => _container, val => {
     _container = val;
     _container.classed('ideditor', true);
     _container.classed('theme-dark', _theme === 'dark');
     _container.classed('theme-light', _theme === 'light');
-    return context;
-  } as coreContext['container'];
+  });
 
-  context.containerNode = function(val) {
-    if (!arguments.length) return context.container().node();
+  context.containerNode = getSet(context, () => context.container().node()!, val => {
     context.container(d3_select(val));
-    return context;
-  } as coreContext['containerNode'];
+  });
 
-  context.theme = function(val) {
-    if (!arguments.length) return _theme;
+  context.theme = getSet(context, () => _theme, val => {
     _theme = val;
     context.container(_container); // refresh theme
-    return context;
-  } as coreContext['theme'];
+  });
 
   let _embed: boolean;
   context.embed = function(val) {
@@ -616,20 +592,16 @@ export function coreContext(this: object): coreContext {
 
   /* Assets */
   let _assetPath = '';
-  context.assetPath = function(val) {
-    if (!arguments.length) return _assetPath;
+  context.assetPath = getSet(context, () => _assetPath, val => {
     _assetPath = val;
     fileFetcher.assetPath(val);
-    return context;
-  } as coreContext['assetPath'];
+  });
 
   let _assetMap: AssetMap = {};
-  context.assetMap = function(val) {
-    if (!arguments.length) return _assetMap;
+  context.assetMap = getSet(context, () => _assetMap, val => {
     _assetMap = val;
     fileFetcher.assetMap(val);
-    return context;
-  } as coreContext['assetMap'];
+  });
 
   context.asset = (val) => {
     if (/^http(s)?:\/\//i.test(val)) return val;
