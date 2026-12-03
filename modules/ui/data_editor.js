@@ -4,6 +4,7 @@ import { svgIcon } from '../svg/icon';
 import { stringifyProperties } from '../util/object';
 import { uiDataHeader } from './data_header';
 import { uiSectionRawTagEditor } from './sections/raw_tag_editor';
+import { getSet } from '../util/class';
 
 
 export function uiDataEditor(context) {
@@ -77,11 +78,7 @@ export function uiDataEditor(context) {
     }
 
 
-    dataEditor.datum = function(val) {
-        if (!arguments.length) return _datum;
-        _datum = val;
-        return this;
-    };
+    dataEditor.datum = getSet(dataEditor, () => _datum, _ => _datum = _);
 
 
     return dataEditor;

@@ -127,11 +127,7 @@ export function uiFormFields(context) {
     }
 
 
-    formFields.fieldsArr = function(val) {
-        if (!arguments.length) return _fieldsArr;
-        _fieldsArr = val || [];
-        return formFields;
-    };
+    formFields.fieldsArr = getSet(formFields, () => _fieldsArr, _ => _fieldsArr = _ || []);
 
     formFields.state = getSet(formFields, () => _state, _ => _state = _);
 

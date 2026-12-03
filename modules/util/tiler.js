@@ -148,13 +148,7 @@ export function utilTiler() {
 
 
     // number to extend the rows/columns beyond those covering the viewport
-    /** @type {GetSet<typeof tiler, number>} */
-    tiler.margin = function(val) {
-        if (!arguments.length) return _margin;
-        _margin = +val;
-        return tiler;
-    };
-
+    tiler.margin = getSet(tiler, () => _margin, _ => _margin = +_);
 
     tiler.skipNullIsland = getSet(tiler, () => _skipNullIsland, _ => _skipNullIsland = _);
 

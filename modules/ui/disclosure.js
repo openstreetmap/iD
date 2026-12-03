@@ -6,6 +6,7 @@ import { utilFunctor } from '../util';
 import { utilRebind } from '../util/rebind';
 import { uiToggle } from './toggle';
 import { t, localizer } from '../core/localizer';
+import { getSet } from '../util/class';
 
 
 export function uiDisclosure(context, key, expandedDefault) {
@@ -13,6 +14,7 @@ export function uiDisclosure(context, key, expandedDefault) {
     let _expanded;
     let _label = utilFunctor('');
     let _updatePreference = true;
+    /** @type {(selection: d3.Selection<HTMLElement>) => void} */
     let _content = function () {};
 
 
@@ -110,6 +112,7 @@ export function uiDisclosure(context, key, expandedDefault) {
     };
 
 
+    /** @type {GetSet<typeof disclosure, any>} */
     disclosure.label = function(val) {
         if (!arguments.length) return _label;
         _label = utilFunctor(val);
@@ -117,25 +120,11 @@ export function uiDisclosure(context, key, expandedDefault) {
     };
 
 
-    disclosure.expanded = function(val) {
-        if (!arguments.length) return _expanded;
-        _expanded = val;
-        return disclosure;
-    };
+    disclosure.expanded = getSet(disclosure, () => _expanded, _ => _expanded = _);
 
+    disclosure.updatePreference = getSet(disclosure, () => _updatePreference, _ => _updatePreference = _);
 
-    disclosure.updatePreference = function(val) {
-        if (!arguments.length) return _updatePreference;
-        _updatePreference = val;
-        return disclosure;
-    };
-
-
-    disclosure.content = function(val) {
-        if (!arguments.length) return _content;
-        _content = val;
-        return disclosure;
-    };
+    disclosure.content = getSet(disclosure, () => _content, _ => _content = _);
 
 
     return utilRebind(disclosure, dispatch, 'on');
