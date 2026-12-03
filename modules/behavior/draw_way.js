@@ -576,12 +576,9 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
 
     drawWay.nodeIndex = getSet(drawWay, () => _nodeIndex, _ => _nodeIndex = _);
 
-
-    drawWay.activeID = function() {
-        if (!arguments.length) return _drawNode && _drawNode.id;
+    drawWay.activeID = getSet(drawWay, () => _drawNode && _drawNode.id, () => {
         // no assign
-        return drawWay;
-    };
+    });
 
 
     drawWay.on = utilBindDispatch(drawWay, dispatch);

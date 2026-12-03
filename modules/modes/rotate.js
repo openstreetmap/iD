@@ -23,6 +23,7 @@ import { operationReflectLong, operationReflectShort } from '../operations/refle
 
 import { utilKeybinding } from '../util/keybinding';
 import { utilFastMouse, utilGetAllNodes } from '../util/util';
+import { getSet } from '../util/class';
 
 
 export function modeRotate(context, entityIDs) {
@@ -189,11 +190,9 @@ export function modeRotate(context, entityIDs) {
     };
 
 
-    mode.selectedIDs = function() {
-        if (!arguments.length) return entityIDs;
+    mode.selectedIDs = getSet(mode, () => entityIDs, () => {
         // no assign
-        return mode;
-    };
+    });
 
 
     return mode;
