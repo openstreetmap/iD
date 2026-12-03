@@ -1,8 +1,9 @@
 import { uiCmd } from './cmd';
 import { utilDetect } from '../util/detect';
+import type { coreContext } from '../core';
 
-export function uiFullScreen(context) {
-    var element = context.container().node();
+export function uiFullScreen(context: coreContext) {
+    var element = context.container().node()!;
     // var button = d3_select(null);
 
 
@@ -40,14 +41,14 @@ export function uiFullScreen(context) {
     }
 
 
-    function fullScreen(d3_event) {
+    function fullScreen(d3_event: KeyboardEvent) {
         d3_event.preventDefault();
         if (!isFullScreen()) {
             // button.classed('active', true);
-            getFullScreenFn().apply(element);
+            getFullScreenFn()!.apply(element);
         } else {
             // button.classed('active', false);
-            getExitFullScreenFn().apply(document);
+            getExitFullScreenFn()!.apply(document);
         }
     }
 

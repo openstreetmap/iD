@@ -2,11 +2,12 @@ import { debounce } from 'es-toolkit';
 
 import { t } from '../core/localizer';
 import { svgIcon } from '../svg/index';
+import type { coreContext } from '../core';
 
 
-export function uiNotice(context) {
+export function uiNotice(context: coreContext) {
 
-    return function(selection) {
+    return function(selection: d3.Selection) {
         var div = selection
             .append('div')
             .attr('class', 'notice');
@@ -19,7 +20,7 @@ export function uiNotice(context) {
             })
             .on('wheel', function(d3_event) {   // let wheel events pass through #4482
                 var e2 = new WheelEvent(d3_event.type, d3_event);
-                context.surface().node().dispatchEvent(e2);
+                context.surface().node()!.dispatchEvent(e2);
             });
 
         button
