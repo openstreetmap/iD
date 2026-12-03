@@ -17,6 +17,7 @@ interface NominatimResult {
         // there are other properties, they can
         // be defined in the future, if required.
     };
+    display_name: string;
 }
 
 type NominatimReverseResult = NominatimResult & { error?: string };
