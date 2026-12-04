@@ -3,6 +3,7 @@ import type { Dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
 import { svgPointTransform } from './helpers';
 import { services } from '../services';
+import { photoDateTimestamp } from '../util/date';
 import type { Projection } from '../geo/raw_mercator';
 import type { MlyImage } from '../services/mapillary';
 import type { coreContext } from '../core';
@@ -93,13 +94,13 @@ export function svgMapillarySigns(projection: Projection, context: coreContext, 
         var toDate = context.photos().toDate();
 
         if (fromDate) {
-            var fromTimestamp = new Date(fromDate).getTime();
+            var fromTimestamp = photoDateTimestamp(fromDate);
             detectedFeatures = detectedFeatures.filter(function(feature) {
                 return new Date(feature.last_seen_at!).getTime() >= fromTimestamp;
             });
         }
         if (toDate) {
-            var toTimestamp = new Date(toDate).getTime();
+            var toTimestamp = photoDateTimestamp(toDate, true);
             detectedFeatures = detectedFeatures.filter(function(feature) {
                 return new Date(feature.first_seen_at!).getTime() <= toTimestamp;
             });

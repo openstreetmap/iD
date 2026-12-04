@@ -3,6 +3,7 @@ import type { Dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
 import { svgPath, svgPointTransform } from './helpers';
 import { services } from '../services';
+import { photoDateTimestamp } from '../util/date';
 import type { Projection } from '../geo/raw_mercator';
 import type { MlyImage, MlySequence } from '../services/mapillary';
 import type { coreContext } from '../core';
@@ -124,13 +125,15 @@ export function svgMapillaryImages(projection: Projection, context: coreContext,
             });
         }
         if (fromDate && !skipDateFilter) {
+            const fromTimestamp = photoDateTimestamp(fromDate);
             images = images.filter(function(image) {
-                return new Date(image.captured_at!).getTime() >= new Date(fromDate).getTime();
+                return new Date(image.captured_at!).getTime() >= fromTimestamp;
             });
         }
         if (toDate && !skipDateFilter) {
+            const toTimestamp = photoDateTimestamp(toDate, true);
             images = images.filter(function(image) {
-                return new Date(image.captured_at!).getTime() <= new Date(toDate).getTime();
+                return new Date(image.captured_at!).getTime() <= toTimestamp;
             });
         }
 
@@ -153,13 +156,15 @@ export function svgMapillaryImages(projection: Projection, context: coreContext,
             });
         }
         if (fromDate && !skipDateFilter) {
+            const fromTimestamp = photoDateTimestamp(fromDate);
             sequences = sequences.filter(function(sequence) {
-                return new Date(sequence.properties.captured_at).getTime() >= new Date(fromDate).getTime();
+                return new Date(sequence.properties.captured_at).getTime() >= fromTimestamp;
             });
         }
         if (toDate && !skipDateFilter) {
+            const toTimestamp = photoDateTimestamp(toDate, true);
             sequences = sequences.filter(function(sequence) {
-                return new Date(sequence.properties.captured_at).getTime() <= new Date(toDate).getTime();
+                return new Date(sequence.properties.captured_at).getTime() <= toTimestamp;
             });
         }
 

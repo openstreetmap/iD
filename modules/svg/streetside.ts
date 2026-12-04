@@ -3,6 +3,7 @@ import { select as d3_select } from 'd3-selection';
 import type { Dispatch } from 'd3-dispatch';
 import { svgPath, svgPointTransform } from './helpers';
 import { services } from '../services';
+import { photoDateTimestamp } from '../util/date';
 import type { Projection } from '../geo/raw_mercator';
 import type { coreContext } from '../core';
 import type { Bubble, BubbleSequence } from '../services/streetside';
@@ -167,13 +168,13 @@ export function svgStreetside(projection: Projection, context: coreContext, disp
         var usernames = context.photos().usernames();
 
         if (fromDate && !skipDateFilter) {
-            var fromTimestamp = new Date(fromDate).getTime();
+            var fromTimestamp = photoDateTimestamp(fromDate);
             bubbles = bubbles.filter(function(bubble) {
                 return bubble.captured_at && bubble.captured_at.getTime() >= fromTimestamp;
             });
         }
         if (toDate && !skipDateFilter) {
-            var toTimestamp = new Date(toDate).getTime();
+            var toTimestamp = photoDateTimestamp(toDate, true);
             bubbles = bubbles.filter(function(bubble) {
                 return bubble.captured_at && bubble.captured_at.getTime() <= toTimestamp;
             });
@@ -193,13 +194,13 @@ export function svgStreetside(projection: Projection, context: coreContext, disp
         var usernames = context.photos().usernames();
 
         if (fromDate && !skipDateFilter) {
-            var fromTimestamp = new Date(fromDate).getTime();
+            var fromTimestamp = photoDateTimestamp(fromDate);
             sequences = sequences.filter(function(sequences) {
                 return sequences.properties.captured_at && sequences.properties.captured_at?.getTime() >= fromTimestamp;
             });
         }
         if (toDate && !skipDateFilter) {
-            var toTimestamp = new Date(toDate).getTime();
+            var toTimestamp = photoDateTimestamp(toDate, true);
             sequences = sequences.filter(function(sequences) {
                 return sequences.properties.captured_at && sequences.properties.captured_at.getTime() <= toTimestamp;
             });
