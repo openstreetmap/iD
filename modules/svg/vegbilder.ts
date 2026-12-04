@@ -2,6 +2,7 @@ import { throttle } from 'es-toolkit';
 import { select as d3_select } from 'd3-selection';
 import { svgPath, svgPointTransform } from './helpers';
 import { services } from '../services';
+import { photoDateTimestamp } from '../util/date';
 import type { Projection } from '../geo/raw_mercator';
 import type { Dispatch } from 'd3-dispatch';
 import type { VegbilderImage, VegbilderLineString } from '../services/vegbilder';
@@ -161,13 +162,13 @@ export function svgVegbilder(projection: Projection, context: coreContext, dispa
     const showsPano = photoContext.showsPanoramic();
 
     if (fromDateString && !skipDateFilter) {
-      const fromDate = new Date(fromDateString);
-      images = images.filter(image => image.captured_at.getTime() >= fromDate.getTime());
+      const fromTimestamp = photoDateTimestamp(fromDateString);
+      images = images.filter(image => image.captured_at.getTime() >= fromTimestamp);
     }
 
     if (toDateString && !skipDateFilter) {
-      const toDate = new Date(toDateString);
-      images = images.filter(image => image.captured_at.getTime() <= toDate.getTime());
+      const toTimestamp = photoDateTimestamp(toDateString, true);
+      images = images.filter(image => image.captured_at.getTime() <= toTimestamp);
     }
 
     if (!showsPano) {
@@ -189,13 +190,13 @@ export function svgVegbilder(projection: Projection, context: coreContext, dispa
     const showsPano = photoContext.showsPanoramic();
 
     if (fromDateString && !skipDateFilter) {
-      const fromDate = new Date(fromDateString);
-      sequences = sequences.filter(({images}) => images[0].captured_at.getTime() >= fromDate.getTime());
+      const fromTimestamp = photoDateTimestamp(fromDateString);
+      sequences = sequences.filter(({images}) => images[0].captured_at.getTime() >= fromTimestamp);
     }
 
     if (toDateString && !skipDateFilter) {
-      const toDate = new Date(toDateString);
-      sequences = sequences.filter(({images}) => images[images.length - 1].captured_at.getTime() <= toDate.getTime());
+      const toTimestamp = photoDateTimestamp(toDateString, true);
+      sequences = sequences.filter(({images}) => images[images.length - 1].captured_at.getTime() <= toTimestamp);
     }
 
     if (!showsPano) {

@@ -3,6 +3,7 @@ import type { Dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
 import { svgPath, svgPointTransform } from './helpers';
 import { services } from '../services';
+import { photoDateTimestamp } from '../util/date';
 import type { Projection } from '../geo/raw_mercator';
 import type { KartaviewImage, KartaviewSequence } from '../services/kartaview';
 import type { coreContext } from '../core';
@@ -115,13 +116,13 @@ export function svgKartaviewImages(projection: Projection, context: coreContext,
         var usernames = context.photos().usernames();
 
         if (fromDate && !skipDateFilter) {
-            var fromTimestamp = new Date(fromDate).getTime();
+            var fromTimestamp = photoDateTimestamp(fromDate);
             images = images.filter(function(item) {
                 return new Date(item.captured_at).getTime() >= fromTimestamp;
             });
         }
         if (toDate && !skipDateFilter) {
-            var toTimestamp = new Date(toDate).getTime();
+            var toTimestamp = photoDateTimestamp(toDate, true);
             images = images.filter(function(item) {
                 return new Date(item.captured_at).getTime() <= toTimestamp;
             });
@@ -141,13 +142,13 @@ export function svgKartaviewImages(projection: Projection, context: coreContext,
         var usernames = context.photos().usernames();
 
         if (fromDate && !skipDateFilter) {
-            var fromTimestamp = new Date(fromDate).getTime();
+            var fromTimestamp = photoDateTimestamp(fromDate);
             sequences = sequences.filter(function(sequence) {
                 return new Date(sequence.properties.captured_at!).getTime() >= fromTimestamp;
             });
         }
         if (toDate && !skipDateFilter) {
-            var toTimestamp = new Date(toDate).getTime();
+            var toTimestamp = photoDateTimestamp(toDate, true);
             sequences = sequences.filter(function(sequence) {
                 return new Date(sequence.properties.captured_at!).getTime() <= toTimestamp;
             });

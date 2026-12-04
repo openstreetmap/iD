@@ -4,6 +4,7 @@ import { select as d3_select } from 'd3-selection';
 import { svgPointTransform } from './helpers';
 import { services } from '../services';
 import { t } from '../core/localizer';
+import { photoDateTimestamp } from '../util/date';
 import type { Projection } from '../geo/raw_mercator';
 import type { MlyImage } from '../services/mapillary';
 import type { coreContext } from '../core';
@@ -93,13 +94,15 @@ export function svgMapillaryMapFeatures(projection: Projection, context: coreCon
         const toDate = context.photos().toDate();
 
         if (fromDate) {
+            const fromTimestamp = photoDateTimestamp(fromDate);
             detectedFeatures = detectedFeatures.filter(function(feature) {
-                return new Date(feature.last_seen_at!).getTime() >= new Date(fromDate).getTime();
+                return new Date(feature.last_seen_at!).getTime() >= fromTimestamp;
             });
         }
         if (toDate) {
+            const toTimestamp = photoDateTimestamp(toDate, true);
             detectedFeatures = detectedFeatures.filter(function(feature) {
-                return new Date(feature.first_seen_at!).getTime() <= new Date(toDate).getTime();
+                return new Date(feature.first_seen_at!).getTime() <= toTimestamp;
             });
         }
 
