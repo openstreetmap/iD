@@ -2,6 +2,7 @@ export { utilAesEncrypt } from './aes';
 export { utilAesDecrypt } from './aes';
 export * from './array';
 export { utilCleanTags } from './clean_tags';
+export { photoDateTimestamp } from './date';
 export { utilDetect } from './detect';
 export * from './util';
 export { utilGetSetValue } from './get_set_value';
