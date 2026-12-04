@@ -6,7 +6,7 @@ describe('iD.serviceWikidata', function() {
     var wikidata;
     var originalLanguagesToQuery;
     var originalLanguageCode;
- 
+
     beforeEach(() => {
         iD.services.wikidata = iD.serviceWikidata;
         fetchMock.reset();
@@ -63,7 +63,7 @@ describe('iD.serviceWikidata', function() {
                 resolve();
             });
         });
-        
+
         const calls = fetchMock.calls();
         expect(calls).toHaveLength(1);
 
@@ -160,7 +160,7 @@ describe('iD.serviceWikidata', function() {
         expect(callback.mock.calls[0][0]).toBeInstanceOf(Error);
         expect(callback.mock.calls[0][0].message).toEqual(JSON.stringify(errorResponse.error));
         expect(fetchMock.calls()).toHaveLength(1);
-    });    
+    });
 
     it('returns an empty object when the search results are missing', async function() {
         const callback = fn();
@@ -170,7 +170,7 @@ describe('iD.serviceWikidata', function() {
             body: response,
             status: 200,
             headers: { 'content-type': 'application/json' }
-        
+
         });
 
         await new Promise(resolve => {
@@ -183,7 +183,7 @@ describe('iD.serviceWikidata', function() {
         expect(callback).toHaveBeenCalledTimes(1);
         expect(callback).toHaveBeenCalledWith(null, {});
         expect(fetchMock.calls()).toHaveLength(1);
-    });    
+    });
 
     it('returns an error when the network request fails', async function() {
         const callback = fn();
@@ -191,7 +191,7 @@ describe('iD.serviceWikidata', function() {
         fetchMock.mock(new RegExp('\/w\/api\.php.*action=wbsearchentities'), {
             throws: new Error('Network failure')
         });
-        
+
         await new Promise(resolve => {
             wikidata.itemsForSearchQuery('Douglas Adams', (...args) => {
                 callback(...args);
@@ -343,10 +343,10 @@ describe('iD.serviceWikidata', function() {
     });
 
     it('returns an entity for a QID', async function() {
-    const callback = fn();
-    const response = {
-        entities: {
-            Q42: {
+        const callback = fn();
+        const response = {
+            entities: {
+                Q42: {
                 id: 'Q42',
                 type: 'item',
                 labels: {
@@ -514,7 +514,7 @@ describe('iD.serviceWikidata', function() {
         d3_select(element).call(result.description);
 
         expect(element.textContent).toEqual('Description française');
-    
+
     });
 
     it('falls back to the first available description when no preferred language matches', async function() {
@@ -575,8 +575,8 @@ describe('iD.serviceWikidata', function() {
                         P18: [{
                             mainsnak: {
                                 datavalue: { value: 'Example_image.jpg' }
-                            }   
-                        }]                        
+                            }
+                        }]
                     }
                 }
             }
@@ -687,7 +687,7 @@ describe('iD.serviceWikidata', function() {
             url: 'https://en.wikipedia.org/wiki/Douglas_Adams'
         });
     });
-        
+
     it('returns an error when the QID lookup fails in getDocs', async function() {
         const callback = fn();
         const errorResponse = {
@@ -722,7 +722,7 @@ describe('iD.serviceWikidata', function() {
         wikidata.languagesToQuery = () => ['zh-cn'];
 
         const errorResponse = {
-            error: { 
+            error: {
                 code: 'badvalue',
                 info: 'Invalid language code: zh-cn'
             }
