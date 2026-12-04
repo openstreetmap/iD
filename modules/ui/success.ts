@@ -2,6 +2,7 @@ import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
 
 import { resolveStrings, type OciDefaults, type OciResource } from 'osm-community-index';
+import type { HasLocationSetID } from '@rapideditor/location-conflation';
 
 import { showDonationMessage } from '../../config/id.js';
 
@@ -31,10 +32,12 @@ type Resource = {
 };
 
 
-let _oci: {
-    resources: OciResource[],
+type OciData = {
+    resources: (OciResource & HasLocationSetID)[],
     defaults: OciDefaults
-} | null = null;
+};
+
+let _oci: OciData | null = null;
 
 export function uiSuccess(context: coreContext) {
     const MAX_EVENTS = 4;
@@ -47,13 +50,13 @@ export function uiSuccess(context: coreContext) {
     getOsmCalEvents(loc);
 
 
-    function ensureOSMCommunityIndex() {
+    function ensureOSMCommunityIndex(): Promise<OciData> {
         const data = fileFetcher;
         return Promise.all([
             data.get('oci_features'),
             data.get('oci_resources'),
             data.get('oci_defaults')
-        ]).then(vals => {
+        ]).then((vals): OciData => {
            if (_oci) return _oci;
 
             // Merge Custom Features
@@ -61,21 +64,22 @@ export function uiSuccess(context: coreContext) {
                 locationManager.addFeatures(vals[0]);
             }
 
-            let ociResources = Object.values(vals[1].resources);
+            const ociResources = Object.values(vals[1].resources);
             if (ociResources.length) {
                 // Resolve all locationSet features.
-                locationManager.registerLocationSets(ociResources);
-                _oci = {
-                    resources: ociResources,
+                const ociData = {
+                    resources: locationManager.registerLocationSets(ociResources),
                     defaults: vals[2].defaults
                 };
-                return _oci;
+                _oci = ociData;
+                return ociData;
             } else {
-                _oci = {
+                const ociData = {
                     resources: [],  // no resources?
                     defaults: vals[2].defaults
                 };
-                return _oci;
+                _oci = ociData;
+                return ociData;
             }
         });
     }
@@ -222,7 +226,6 @@ export function uiSuccess(context: coreContext) {
 
             // Gather the communities
             const communities = oci.resources.map(resource => {
-                // @ts-expect-error - TODO: fix
                 let area = validHere.get(resource.locationSetID);
                 if (!area) return false;
 
