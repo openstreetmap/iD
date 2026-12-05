@@ -543,6 +543,7 @@ export default new class Vegbilder implements IStreetSide {
   }
 
   showViewer(context: coreContext) {
+    context.ui().photoviewer.restore();
     const viewer = context.container().select('.photoviewer');
     const isHidden = viewer.selectAll('.photo-wrapper.vegbilder-wrapper.hide').size();
 
@@ -553,7 +554,6 @@ export default new class Vegbilder implements IStreetSide {
           service.hideViewer(context);
         }
       }
-      context.ui().photoviewer.restore();
       viewer
         .classed('hide', false)
         .selectAll('.photo-wrapper.vegbilder-wrapper')

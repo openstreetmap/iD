@@ -123,6 +123,7 @@ export function svgLocalPhotos(projection: Projection, context: coreContext, dis
             const viewer = context.container().select('.photoviewer')
                 .datum(image);
 
+            context.ui().photoviewer.restore();
             const viewerWrap = viewer.select<HTMLElement>('.local-photos-wrapper');
             const isHidden = viewerWrap.classed('hide');
             if (isHidden) {
@@ -131,7 +132,6 @@ export function svgLocalPhotos(projection: Projection, context: coreContext, dis
                         service.hideViewer(context);
                     }
                 }
-                context.ui().photoviewer.restore();
                 viewer.classed('hide', false);
                 viewerWrap.classed('hide', false);
             }

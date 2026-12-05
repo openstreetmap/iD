@@ -542,6 +542,7 @@ export default new class {
 
     // Make the image viewer visible
     showViewer(context: coreContext) {
+        context.ui().photoviewer.restore();
         const wrap = context.container().select('.photoviewer');
         const isHidden = wrap.selectAll('.photo-wrapper.mly-wrapper.hide').size();
 
@@ -553,7 +554,6 @@ export default new class {
                 }
             }
 
-            context.ui().photoviewer.restore();
             wrap.classed('hide', false)
                 .selectAll('.photo-wrapper.mly-wrapper')
                 .classed('hide', false);

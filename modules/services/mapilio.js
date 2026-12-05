@@ -595,6 +595,7 @@ export default {
     },
 
     showViewer:function (context) {
+        context.ui().photoviewer.restore();
         const wrap = context.container().select('.photoviewer');
         const isHidden = wrap.selectAll('.photo-wrapper.mapilio-wrapper.hide').size();
 
@@ -605,7 +606,6 @@ export default {
                     service.hideViewer(context);
                 }
             }
-            context.ui().photoviewer.restore();
             wrap.classed('hide', false)
                 .selectAll('.photo-wrapper.mapilio-wrapper')
                 .classed('hide', false);

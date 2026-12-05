@@ -688,6 +688,7 @@ export default {
      * @param {*} context
      */
     showViewer: function (context) {
+        context.ui().photoviewer.restore();
         const wrap = context.container().select('.photoviewer');
         const isHidden = wrap.selectAll('.photo-wrapper.panoramax-wrapper.hide').size();
         if (isHidden) {
@@ -697,7 +698,6 @@ export default {
                     service.hideViewer(context);
                 }
             }
-            context.ui().photoviewer.restore();
             wrap.classed('hide', false)
                 .selectAll('.photo-wrapper.panoramax-wrapper')
                 .classed('hide', false);
