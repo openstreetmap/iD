@@ -41,7 +41,6 @@ export function uiPhotoviewer(context) {
             .attr('aria-label', t('icons.expand'))
             .on('click', () => {
                 photoviewer.restore();
-                photoviewer.onMapResize();
                 selection.select('.thumb-minimise').node().focus();
             })
             .append('div')
@@ -341,7 +340,7 @@ export function uiPhotoviewer(context) {
         const viewer = context.container().select('.photoviewer');
         if (!viewer.classed('minimised')) return;
         viewer.classed('minimised', false);
-        photoviewer.onMapResize();
+        if (!viewer.classed('hide')) photoviewer.onMapResize();
     };
 
     return utilRebind(photoviewer, dispatch, 'on');
