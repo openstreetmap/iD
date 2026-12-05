@@ -338,7 +338,10 @@ export function uiPhotoviewer(context) {
     };
 
     photoviewer.restore = function() {
-        context.container().select('.photoviewer').classed('minimised', false);
+        const viewer = context.container().select('.photoviewer');
+        if (!viewer.classed('minimised')) return;
+        viewer.classed('minimised', false);
+        photoviewer.onMapResize();
     };
 
     return utilRebind(photoviewer, dispatch, 'on');
