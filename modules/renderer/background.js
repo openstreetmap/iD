@@ -40,6 +40,13 @@ export function rendererBackground(context) {
   }
 
 
+  function persistCustomOffset(source) {
+    if (source && source.id === 'custom') {
+      prefs('background-custom-offset', JSON.stringify(source.offset()));
+    }
+  }
+
+
   function ensureImageryIndex() {
     return fileFetcher.get('imagery')
       .then(async sources => {
@@ -416,6 +423,7 @@ export function rendererBackground(context) {
     const currSource = baseLayer.source();
     if (currSource) {
       currSource.nudge(d, zoom);
+      persistCustomOffset(currSource);
       dispatch.call('change');
       background.updateImagery();
     }
@@ -430,9 +438,7 @@ export function rendererBackground(context) {
     }
     if (currSource) {
       currSource.offset(d);
-      if (currSource.id === 'custom') {
-        prefs('background-custom-offset', JSON.stringify(d));
-      }
+      persistCustomOffset(currSource);
       dispatch.call('change');
       background.updateImagery();
     }
