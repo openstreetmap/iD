@@ -60,18 +60,23 @@ export function uiToolDrawModes(context) {
 
     modes.forEach(function(mode) {
         context.keybinding().on(mode.key, function(d3_event) {
-            if (!enabled(mode)) return;
             if (mode.disabled?.()) return;
 
-            d3_event.preventDefault();
-
-            if (context.map().zoom() < context.minEditableZoom()) {
-                context.ui().flash
-                    .duration(4000)
-                    .iconName('#iD-icon-no')
-                    .label(t.append('zoom_in_edit'))();
+            if (!enabled(mode)) {
+                var currMode = context.mode();
+                if (context.map().zoom() < context.minEditableZoom() &&
+                    currMode && currMode.id !== 'save' &&
+                    context.map().editableDataEnabled(true)) {
+                    d3_event.preventDefault();
+                    context.ui().flash
+                        .duration(4000)
+                        .iconName('#iD-icon-no')
+                        .label(t.append('zoom_in_edit'))();
+                }
                 return;
             }
+
+            d3_event.preventDefault();
 
             if (mode.id === context.mode().id) {
                 context.enter(modeBrowse(context));
