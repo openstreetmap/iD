@@ -40,6 +40,13 @@ export function rendererBackground(context) {
   }
 
 
+  function persistCustomOffset(source) {
+    if (source && source.id === 'custom') {
+      prefs('background-custom-offset', JSON.stringify(source.offset()));
+    }
+  }
+
+
   function ensureImageryIndex() {
     return fileFetcher.get('imagery')
       .then(async sources => {
@@ -338,6 +345,19 @@ export function rendererBackground(context) {
     }
 
     baseLayer.source(!fail ? d : background.findSource('none'));
+    if (d.id === 'custom' && !fail) {
+      const customOffset = prefs('background-custom-offset');
+      if (customOffset) {
+        try {
+          const offset = JSON.parse(customOffset);
+          if (Array.isArray(offset) && offset.length === 2 && offset.every(Number.isFinite)) {
+            d.offset(offset);
+          }
+        } catch {
+          // Ignore invalid saved offsets.
+        }
+      }
+    }
     dispatch.call('change');
     background.updateImagery();
     return background;
@@ -403,6 +423,7 @@ export function rendererBackground(context) {
     const currSource = baseLayer.source();
     if (currSource) {
       currSource.nudge(d, zoom);
+      persistCustomOffset(currSource);
       dispatch.call('change');
       background.updateImagery();
     }
@@ -417,6 +438,7 @@ export function rendererBackground(context) {
     }
     if (currSource) {
       currSource.offset(d);
+      persistCustomOffset(currSource);
       dispatch.call('change');
       background.updateImagery();
     }
