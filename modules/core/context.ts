@@ -89,7 +89,11 @@ export interface coreContext extends Pick<Dispatch<object, EventMap>, 'on'> {
     locale: GetSet<coreContext, string | string[]>;
     loadTiles(projection: Projection, callback?: Callback<LoadedData>): void;
     loadTileAtLoc(loc: Vec2, callback?: Callback<LoadedData>): void;
-    loadEntity(entityID: EntityId, callback: Callback<LoadedData>): void;
+    loadEntity(
+        entityID: EntityId,
+        callback: Callback<LoadedData>,
+        relationsCallback?: Callback<LoadedData> | null
+    ): void;
     loadNote(entityID: NoteId, callback: Callback<LoadedData>): void;
     zoomToEntity(entityID: EntityId, zoomTo?: boolean): void;
     zoomToEntities(entityIDs: EntityId[], zoomTo?: boolean): void;
@@ -319,12 +323,15 @@ export function coreContext(this: object): coreContext {
   };
 
   // Download the full entity and its parent relations. The callback may be called multiple times.
-  context.loadEntity = (entityID, callback) => {
+  context.loadEntity = (entityID, callback, relationsCallback = callback) => {
     if (_connection) {
       const cid = _connection.getConnectionId();
       _connection.loadEntity(entityID, afterLoad(cid, callback));
       // We need to fetch the parent relations separately.
-      _connection.loadEntityRelations(entityID, afterLoad(cid, callback));
+      _connection.loadEntityRelations(
+        entityID,
+        afterLoad(cid, relationsCallback ?? undefined)
+      );
     }
   };
 
@@ -336,23 +343,36 @@ export function coreContext(this: object): coreContext {
     }
   };
 
+  let zoomRequestId = 0;
+
   context.zoomToEntity = (entityID, zoomTo) => {
     context.zoomToEntities([entityID], zoomTo);
   };
 
   context.zoomToEntities = (entityIDs, zoomTo) => {
+    const requestId = ++zoomRequestId;
     // be sure to load the entity even if we're not going to zoom to it
     let loadedEntities: OsmEntity[] = [];
     const throttledZoomTo = throttle(() => _map.zoomTo(loadedEntities), 500);
     entityIDs.forEach(entityID => context.loadEntity(entityID, (err, result) => {
-      if (err) return;
+      if (err) {
+        if (requestId === zoomRequestId &&
+            err instanceof ApiError && (err.status === 404 || err.status === 410)) {
+          const flash = context.ui().flash;
+          flash.label(t('inspector.entity_not_found', { id: entityID }));
+          flash.iconName('#iD-icon-no');
+          flash.iconClass('disabled');
+          flash();
+        }
+        return;
+      }
       const entity = result!.data.find(e => e.id === entityID);
       if (!entity) return;
       loadedEntities.push(entity);
       if (zoomTo !== false) {
         throttledZoomTo();
       }
-    }));
+    }, null));
 
     _map.on('drawn.zoomToEntity', () => {
       if (!entityIDs.every(entityID => context.hasEntity(entityID))) return;
