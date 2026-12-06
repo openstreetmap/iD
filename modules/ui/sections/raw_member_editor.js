@@ -246,7 +246,7 @@ export function uiSectionRawMemberEditor(context) {
                         .attr('class', 'remove member-delete')
                         .call(svgIcon('#iD-operation-delete'));
 
-                if (d.member.isComplete(context.graph())) {
+                if (d.type !== 'relation' || d.member.isComplete(context.graph())) {
                     label
                         .append('button')
                         .attr('class', 'member-zoom')
