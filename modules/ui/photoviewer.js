@@ -83,8 +83,14 @@ export function uiPhotoviewer(context) {
                 layerEnabled(service) &&
                 context.mode().id === 'select';
 
+            const hasPhotoDate = service &&
+                services[service].isViewerOpen() &&
+                layerEnabled(service) &&
+                context.mode().id === 'select';
+
+
             renderAddPhotoIdButton(service, isActiveForService);
-            renderAddPhotoDateButton(service, isActiveForService);
+            renderAddPhotoDateButton(service, hasPhotoDate);
 
             function layerEnabled(which) {
                 const layers = context.layers();
@@ -183,7 +189,7 @@ export function uiPhotoviewer(context) {
                 const buttonEnter = button.enter()
                     .append('button')
                     .attr('class', 'set-photo-date-from-viewer')
-                    .call(svgIcon('#fas-calendar-plus'))
+                    .call(svgIcon('#fas-calendar-days'))
                     .call(uiTooltip()
                         .title(() => t.append('inspector.set_photo_date_from_viewer.enable'))
                         .placement('right')
@@ -199,24 +205,19 @@ export function uiPhotoviewer(context) {
                     .on('click', function (e) {
                         e.preventDefault();
                         e.stopPropagation();
-                        const activeServiceId = getServiceId();
-                        const image = services[activeServiceId].getActiveImage();
-                        
-                        // Ensure the image has a captured_at date before trying to tag it
-                        if (!image || !image.captured_at) return;
-                        
-                        // Format the date to YYYY-MM-DD
-                        const captureDate = new Date(image.captured_at);
-                        const dateString = captureDate.toISOString().split('T')[0];
+                       const image = services[service]?.getActiveImage?.() || selection.datum();
+                       if (!image?.captured_at) return;
+
+                       const dateString = new Date(image.captured_at).toISOString().split('T')[0];
 
                         const action = graph => {
                             context.selectedIDs().reduce((graph, entityID) => {
                                 const tags = graph.entity(entityID).tags;
-                                const action = actionChangeTags(entityID, {...tags, ['check_date']: dateString});
+                                const action = actionChangeTags(entityID, { ...tags, check_date: dateString });
                                 return action(graph);
                             }, graph);
                         };
-                        
+
                         const annotation = t('operations.change_tags.annotation');
                         context.perform(action, annotation);
                     });
