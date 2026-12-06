@@ -1,6 +1,6 @@
 # Accessibility & Compatibility
 
-iD aims to make mapping as easy possible for as many people as possible. To this end,
+iD aims to make mapping as easy as possible for as many people as possible. To this end,
 we recognize that everyone has different backgrounds, abilities, and technologies,
 and therefore different needs. Developing for the "average user" will inevitably
 fail to serve some proportion of mappers. Broadly speaking, iD should strive to
