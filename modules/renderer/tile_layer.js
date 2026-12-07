@@ -77,7 +77,7 @@ export function rendererTileLayer(context) {
 
         selection
             .style(transformProp, rotation ? 'rotate(' + rotation + 'deg)' : null)
-            .style('transform-origin', _projection.translate()[0] + 'px ' + _projection.translate()[1] + 'px');
+            .style('transform-origin', '50% 50%');
 
         var pixelOffset;
         if (_source) {
