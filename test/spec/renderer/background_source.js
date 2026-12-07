@@ -106,4 +106,27 @@ describe('iD.rendererBackgroundSource.Custom', function() {
         });
     });
 
+    describe('tile size prefix', function() {
+        it('defaults to 256 without a prefix', function() {
+            var source = iD.rendererBackgroundSource.Custom('http://example.com/{z}/{x}/{y}');
+            expect(source.tileSize).toEqual(256);
+            expect(source.url([1, 2, 3])).toEqual('http://example.com/3/1/2');
+        });
+        it('reads tile size from a tms prefix and strips it from the url', function() {
+            var source = iD.rendererBackgroundSource.Custom('tms[512]:http://example.com/{z}/{x}/{y}');
+            expect(source.tileSize).toEqual(512);
+            expect(source.url([1, 2, 3])).toEqual('http://example.com/3/1/2');
+            expect(source.template()).toEqual('tms[512]:http://example.com/{z}/{x}/{y}');
+        });
+        it('uses the tile size for wms image dimensions', function() {
+            var source = iD.rendererBackgroundSource.Custom('wms[512]:http://example.com/wms?SERVICE=WMS&WIDTH={width}&HEIGHT={height}');
+            expect(source.url([0, 0, 1])).toEqual('http://example.com/wms?SERVICE=WMS&WIDTH=512&HEIGHT=512');
+        });
+        it('updates tile size when the template changes', function() {
+            var source = iD.rendererBackgroundSource.Custom('tms[512]:http://example.com/{z}/{x}/{y}');
+            source.template('http://example.com/{z}/{x}/{y}');
+            expect(source.tileSize).toEqual(256);
+        });
+    });
+
 });

@@ -33,6 +33,10 @@ function vintageRange(vintage) {
 }
 
 
+// optional tile size prefix of custom templates, e.g. `tms[512]:https://…` - #8688
+const CUSTOM_TILESIZE_PREFIX = /^(?:tms|wms)\[([1-9]\d*)\]:/i;
+
+
 export function rendererBackgroundSource(data) {
     const source = { ...data };   // shallow copy
     let _offset = [0, 0];
@@ -111,7 +115,9 @@ export function rendererBackgroundSource(data) {
 
 
     source.url = function(coord) {
-        var result = _template.replace(/#[\s\S]*/u, ''); // strip hash part of URL
+        var result = _template
+            .replace(CUSTOM_TILESIZE_PREFIX, '')
+            .replace(/#[\s\S]*/u, ''); // strip hash part of URL
         if (result === '') return result;   // source 'none'
 
 
@@ -561,6 +567,15 @@ rendererBackgroundSource.None = function() {
 
 rendererBackgroundSource.Custom = function(template) {
     var source = rendererBackgroundSource({ id: 'custom', template: template });
+
+    var _setTemplate = source.template;
+    source.template = function(val) {
+        if (!arguments.length) return _setTemplate();
+        var match = CUSTOM_TILESIZE_PREFIX.exec(val);
+        source.tileSize = match ? Number(match[1]) : 256;
+        return _setTemplate(val);
+    };
+    source.template(template);
 
 
     source.name = function() {

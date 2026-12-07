@@ -52,6 +52,8 @@ ${localizer.t_html('settings.custom_background.instructions.license_disclaimer')
 * ${localizer.t_html('settings.custom_background.instructions.tms.tokens.quadtile')}
 * ${localizer.t_html('settings.custom_background.instructions.tms.tokens.scale_factor')}
 
+${localizer.t_html('settings.custom_background.instructions.tile_size')}
+
 #### ${localizer.t_html('settings.custom_background.instructions.example')}
     ${example}
 `;
