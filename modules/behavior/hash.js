@@ -90,6 +90,9 @@ export function behaviorHash(context) {
         newParams.map = zoom.toFixed(2) +
             '/' + center[1].toFixed(precision) +
             '/' + center[0].toFixed(precision);
+        if (map.rotation()) {
+            newParams.map += '/' + map.rotation().toFixed(1).replace(/\.0$/, '');
+        }
 
         return newParams;
     }
@@ -173,6 +176,7 @@ export function behaviorHash(context) {
 
             var mode = context.mode();
 
+            context.map().rotation(mapArgs[3] || 0);
             context.map().centerZoom([mapArgs[2], Math.min(_latitudeLimit, Math.max(-_latitudeLimit, mapArgs[1]))], mapArgs[0]);
 
             if (q.id && mode) {

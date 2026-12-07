@@ -67,6 +67,18 @@ export function rendererTileLayer(context) {
     function background(selection) {
         _zoom = geoScaleToZoom(_projection.scale(), _tileSize);
 
+        const rotation = _projection.rotation();
+        const radians = rotation * Math.PI / 180;
+        const dimensions = tiler.size();
+        const extraWidth = Math.abs(Math.cos(radians)) * dimensions[0] + Math.abs(Math.sin(radians)) * dimensions[1] - dimensions[0];
+        const extraHeight = Math.abs(Math.sin(radians)) * dimensions[0] + Math.abs(Math.cos(radians)) * dimensions[1] - dimensions[1];
+        const tilePixels = _tileSize * Math.pow(2, _zoom - Math.round(_zoom));
+        tiler.margin(Math.ceil(Math.max(extraWidth, extraHeight, 0) / (2 * tilePixels)));
+
+        selection
+            .style(transformProp, rotation ? 'rotate(' + rotation + 'deg)' : null)
+            .style('transform-origin', _projection.translate()[0] + 'px ' + _projection.translate()[1] + 'px');
+
         var pixelOffset;
         if (_source) {
             pixelOffset = [

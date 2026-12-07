@@ -98,13 +98,20 @@ export function utilTiler() {
                 }
                 var x = tile[0] * ts - origin[0];
                 var y = tile[1] * ts - origin[1];
+                var corners = [
+                    projection.invert([x, y]),
+                    projection.invert([x + ts, y]),
+                    projection.invert([x, y + ts]),
+                    projection.invert([x + ts, y + ts])
+                ];
+                var extent = geoExtent(corners[0].slice(), corners[0].slice());
+                for (var i = 1; i < corners.length; i++) {
+                    extent._extend(geoExtent(corners[i].slice(), corners[i].slice()));
+                }
                 return {
                     id: tile.toString(),
                     xyz: tile,
-                    extent: geoExtent(
-                        projection.invert([x, y + ts]),
-                        projection.invert([x + ts, y])
-                    )
+                    extent: extent
                 };
             }).filter(Boolean);
     };

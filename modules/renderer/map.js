@@ -772,7 +772,9 @@ export function rendererMap(context) {
         var z = map.zoom();
         if (loc2[0] === c[0] && loc2[1] === c[1] && z2 === z && !force) return false;
 
-        var proj = geoRawMercator().transform(projection.transform());  // copy projection
+        var proj = geoRawMercator()
+            .transform(projection.transform())
+            .rotation(projection.rotation());  // copy projection
 
         var k2 = clamp(geoZoomToScale(z2, TILESIZE), kMin, kMax);
         proj.scale(k2);
@@ -857,10 +859,28 @@ export function rendererMap(context) {
         return map;
     };
 
+
+    map.rotation = function(degrees) {
+        if (!arguments.length) return projection.rotation();
+        degrees = ((+degrees || 0) % 360 + 360) % 360;
+        if (degrees === projection.rotation()) return map;
+
+        var center = map.center();
+        var zoom = map.zoom();
+        projection.rotation(degrees);
+        curtainProjection.rotation(degrees);
+        setCenterZoom(center, zoom, 0, true);
+        dispatch.call('move', this, map);
+        immediateRedraw();
+        return map;
+    };
+
     function trimmedCenter(loc, zoom) {
         var offset = [paneWidth() / 2, (footerHeight() - toolbarHeight()) / 2];
 
-        var proj = geoRawMercator().transform(projection.transform());  // copy projection
+        var proj = geoRawMercator()
+            .transform(projection.transform())
+            .rotation(projection.rotation());  // copy projection
         // use the target zoom to calculate the offset center
         proj.scale(geoZoomToScale(zoom, TILESIZE));
 
@@ -996,10 +1016,7 @@ export function rendererMap(context) {
     /** @type {GetSet<typeof map, geoExtent>} */
     map.extent = function(val) {
         if (!arguments.length) {
-            return new geoExtent(
-                projection.invert([0, _dimensions[1]]),
-                projection.invert([_dimensions[0], 0])
-            );
+            return screenExtent([[0, 0], [_dimensions[0], 0], [0, _dimensions[1]], _dimensions]);
         } else {
             var extent = geoExtent(val);
             map.centerZoom(extent.center(), map.extentZoom(extent));
@@ -1013,10 +1030,12 @@ export function rendererMap(context) {
             var headerY = 71;
             var footerY = 30;
             var pad = 10;
-            return new geoExtent(
-                projection.invert([pad, _dimensions[1] - footerY - pad]),
-                projection.invert([_dimensions[0] - pad, headerY + pad])
-            );
+            return screenExtent([
+                [pad, headerY + pad],
+                [_dimensions[0] - pad, headerY + pad],
+                [pad, _dimensions[1] - footerY - pad],
+                [_dimensions[0] - pad, _dimensions[1] - footerY - pad]
+            ]);
         } else {
             var extent = geoExtent(val);
             map.centerZoom(extent.center(), map.trimmedExtentZoom(extent));
@@ -1025,17 +1044,33 @@ export function rendererMap(context) {
 
 
     function calcExtentZoom(extent, dim) {
-        var tl = projection([extent[0][0], extent[1][1]]);
-        var br = projection([extent[1][0], extent[0][1]]);
+        var points = [
+            projection([extent[0][0], extent[0][1]]),
+            projection([extent[0][0], extent[1][1]]),
+            projection([extent[1][0], extent[0][1]]),
+            projection([extent[1][0], extent[1][1]])
+        ];
+        var xs = points.map(point => point[0]);
+        var ys = points.map(point => point[1]);
 
         // Calculate maximum zoom that fits extent
-        var hFactor = (br[0] - tl[0]) / dim[0];
-        var vFactor = (br[1] - tl[1]) / dim[1];
+        var hFactor = (Math.max(...xs) - Math.min(...xs)) / dim[0];
+        var vFactor = (Math.max(...ys) - Math.min(...ys)) / dim[1];
         var hZoomDiff = Math.log(Math.abs(hFactor)) / Math.LN2;
         var vZoomDiff = Math.log(Math.abs(vFactor)) / Math.LN2;
         var newZoom = map.zoom() - Math.max(hZoomDiff, vZoomDiff);
 
         return newZoom;
+    }
+
+
+    function screenExtent(points) {
+        var locations = points.map(point => projection.invert(point));
+        var extent = new geoExtent(locations[0].slice(), locations[0].slice());
+        for (var i = 1; i < locations.length; i++) {
+            extent._extend(new geoExtent(locations[i].slice(), locations[i].slice()));
+        }
+        return extent;
     }
 
 

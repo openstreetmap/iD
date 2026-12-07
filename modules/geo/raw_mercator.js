@@ -15,7 +15,7 @@ import {
 /**
     Bypasses features of D3's default projection stream pipeline that are unnecessary:
     * Antimeridian clipping
-    * Spherical rotation
+    * Spherical rotation (map rotation is applied in screen space below)
     * Resampling
 */
 export function geoRawMercator() {
@@ -23,6 +23,7 @@ export function geoRawMercator() {
     let k = 512 / Math.PI; // scale
     let x = 0;
     let y = 0; // translate
+    let rotation = 0;
     /** @type {ClipExtent} */
     let clipExtent = [[0, 0], [0, 0]];
 
@@ -32,7 +33,11 @@ export function geoRawMercator() {
      */
     function projection(point) {
         point = project(point[0] * Math.PI / 180, point[1] * Math.PI / 180);
-        return [point[0] * k + x, y - point[1] * k];
+        const px = point[0];
+        const py = -point[1];
+        const cos = Math.cos(rotation);
+        const sin = Math.sin(rotation);
+        return [(px * cos - py * sin) * k + x, (px * sin + py * cos) * k + y];
     }
 
     /**
@@ -40,8 +45,20 @@ export function geoRawMercator() {
      * @returns {Vec2}
      */
     projection.invert = function(point) {
-        point = project.invert((point[0] - x) / k, (y - point[1]) / k);
+        const px = (point[0] - x) / k;
+        const py = (point[1] - y) / k;
+        const cos = Math.cos(rotation);
+        const sin = Math.sin(rotation);
+        point = project.invert(px * cos + py * sin, -(py * cos - px * sin));
         return point && [point[0] * 180 / Math.PI, point[1] * 180 / Math.PI];
+    };
+
+
+    /** @type {GetSet<typeof projection, number>} */
+    projection.rotation = function(_) {
+        if (!arguments.length) return rotation * 180 / Math.PI;
+        rotation = (+_ || 0) * Math.PI / 180;
+        return projection;
     };
 
 
