@@ -1707,6 +1707,14 @@ en:
       reference: "Sensitive data like personal phone numbers should not be tagged."
       contact:
         message: '{feature} might be tagged with private contact information'
+    self_intersection:
+      title: Self-Intersecting Features
+      tip: "Find lines and areas that cross over themselves"
+      message: "{feature} crosses over itself"
+      area:
+        reference: "Areas should not cross over themselves."
+      line:
+        reference: "Lines should not cross over themselves without a connecting point."
     suspicious_name:
       title: Suspicious Names
       tip: "Find features with generic or suspicious names"
@@ -1841,6 +1849,8 @@ en:
         title: Remove the name
       reposition_point_to_vertex:
         title: Move the point onto a line
+      reposition_feature:
+        title: Reposition this feature
       reposition_features:
         title: Reposition the features
       reverse_feature:
