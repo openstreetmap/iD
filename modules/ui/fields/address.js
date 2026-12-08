@@ -8,6 +8,7 @@ import { geoChooseEdge, geoSphericalDistance, geoPolygonContainsPolygon, geoPoin
 import { uiCombobox } from '../combobox';
 import { utilArrayUniqBy, utilGetSetValue, utilNoAuto, utilRebind, utilTotalExtent, utilTriggerEvent } from '../../util';
 import { t } from '../../core/localizer';
+import { formatMultipleValues } from './tag_title';
 
 /** @typedef {{
     countryCodes: string[];
@@ -424,7 +425,7 @@ export function uiFieldAddress(field, context) {
     function updatePlaceholder(inputSelection) {
         return inputSelection.attr('placeholder', function(subfield) {
             if (_tags && Array.isArray(_tags[field.key + ':' + subfield.id])) {
-                return t('inspector.multiple_values');
+                return formatMultipleValues(_tags, field.key + ':' + subfield.id);
             }
             if (subfield.isAutoStreetPlace) {
                 return `${getLocalPlaceholder('street')} / ${getLocalPlaceholder('place')}`;

@@ -14,7 +14,7 @@ import { utilArrayUniq, utilDetect, utilGetSetValue, utilNoAuto, utilRebind, uti
 import { uiLengthIndicator } from '../length_indicator';
 import { deprecatedTagValuesByKey } from '../../osm/deprecated';
 import { osmIsoCountryKeys } from '../../osm/tags';
-import { formatTag } from './tag_title';
+import { formatMultipleValues, formatTag } from './tag_title';
 import { utilSplitAtSemicolon as splitAtSemicolon } from '../../util/util';
 
 export {
@@ -538,7 +538,7 @@ export function uiFieldCombo(field, context) {
 
         var ph;
         if (!_isMulti && !_isSemi && _tags && Array.isArray(_tags[field.key])) {
-            ph = t('inspector.multiple_values');
+            ph = formatMultipleValues(_tags, field.key);
         } else {
             ph =  _staticPlaceholder;
         }
@@ -1010,7 +1010,7 @@ export function uiFieldCombo(field, context) {
                 .classed('known-value', isKnownValue)
                 .attr('readonly', isReadOnly ? 'readonly' : undefined)
                 .attr('title', isMixed ? mixedValues.join('\n') : (tags[field.key] ? formatTag(field.key, tags[field.key], _isMulti) : undefined))
-                .attr('placeholder', isMixed ? t('inspector.multiple_values') : _staticPlaceholder || '')
+                .attr('placeholder', isMixed ? formatMultipleValues(tags, field.key) : _staticPlaceholder || '')
                 .classed('mixed', isMixed)
                 .on('keydown.deleteCapture', function(d3_event) {
                     if (isReadOnly &&

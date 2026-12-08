@@ -6,6 +6,7 @@ import { uiCombobox } from '../combobox';
 import { t, localizer } from '../../core/localizer';
 import { utilGetSetValue, utilNoAuto, utilRebind, utilTotalExtent } from '../../util';
 import { likelyRawNumberFormat } from './input';
+import { formatMultipleValues } from './tag_title';
 
 
 export function uiFieldRoadspeed(field, context) {
@@ -151,7 +152,7 @@ export function uiFieldRoadspeed(field, context) {
 
         utilGetSetValue(input, typeof value === 'string' ? value : '')
             .attr('title', isMixed ? value.filter(Boolean).join('\n') : null)
-            .attr('placeholder', isMixed ? t('inspector.multiple_values') : field.placeholder())
+            .attr('placeholder', isMixed ? formatMultipleValues(tags, field.key) : field.placeholder())
             .classed('mixed', isMixed);
     };
 
