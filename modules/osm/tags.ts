@@ -180,7 +180,6 @@ export const osmOneWayForwardTags: TagDictionary<boolean> = {
         'motorway': true
     },
     'junction': {
-        'circular': true,
         'roundabout': true
     },
     'man_made': {
