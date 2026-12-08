@@ -140,7 +140,7 @@ export function modeDragNode(context) {
                     .iconName('#iD-icon-no')
                     .label(t.append('modes.drag_node.connected_to_hidden'))();
             }
-            return drag.cancel();
+            return cancel();
         }
 
         if (_wasMidpoint) {
@@ -186,7 +186,7 @@ export function modeDragNode(context) {
     function doMove(d3_event, entity, nudge) {
         nudge = nudge || [0, 0];
 
-        var currPoint = (d3_event && d3_event.point) || context.projection(_lastLoc);
+        var currPoint = context.projection(_lastLoc);
         var currMouse = geoVecSubtract(currPoint, nudge);
         var loc = context.projection.invert(currMouse);
 
@@ -319,7 +319,6 @@ export function modeDragNode(context) {
                             return 'multipolygonMember';
                         }
                     }
-                    rings[k].coords = nodes.map(function(n) { return n.loc; });
                 }
 
                 // test active ring for intersections with other rings in the multipolygon
@@ -504,7 +503,7 @@ export function modeDragNode(context) {
 
 
     mode.activeID = function() {
-        if (!arguments.length) return _activeEntity && _activeEntity.id;
+        if (!arguments.length) return _activeEntity?.id;
         // no assign
         return mode;
     };
