@@ -78,15 +78,19 @@ export function presetCollection(collection: presetPreset[]) {
 
     function sortPresets(nameProp: 'searchName' | 'searchNameStripped', aliasesProp?: 'searchAliases' | 'searchAliasesStripped') {
       return function sortNames(a: presetPreset, b: presetPreset) {
-        let aCompare = a[nameProp]();
-        let bCompare = b[nameProp]();
+        const aPrimary = a[nameProp]();
+        const bPrimary = b[nameProp]();
+        let aCompare = aPrimary;
+        let bCompare = bPrimary;
         if (aliasesProp) {
           // also search in aliases
           const findMatchingAlias = (strings: string[]) => {
             if (strings.some(s => s === value)) {
               return strings.find(s => s === value)!;
             } else {
-              return strings.filter(s => s.includes(value)).sort((a,b) => a.length - b.length)[0];
+              const leadingMatches = strings.filter(leading);
+              const matches = leadingMatches.length ? leadingMatches : strings.filter(s => s.includes(value));
+              return matches.sort((x, y) => x.length - y.length)[0];
             }
           };
           aCompare = findMatchingAlias([aCompare].concat(a[aliasesProp]()));
@@ -96,6 +100,10 @@ export function presetCollection(collection: presetPreset[]) {
         // priority if search string matches preset name exactly - #4325
         if (value === aCompare) return -1;
         if (value === bCompare) return 1;
+
+        const aLeadingPrimary = Number(leading(aPrimary));
+        const bLeadingPrimary = Number(leading(bPrimary));
+        if (aLeadingPrimary !== bLeadingPrimary) return bLeadingPrimary - aLeadingPrimary;
 
         // priority for higher matchScore
         let i = b.originalScore - a.originalScore;

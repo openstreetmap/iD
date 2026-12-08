@@ -94,6 +94,25 @@ describe('iD.presetCollection', function() {
             expect(result.indexOf(p.park)).toEqual(0);  // 1. 'Park' (by alias)
         });
 
+        it('prioritizes primary name match over non-exact alias match with higher matchScore', function() {
+            var path = iD.presetPreset('__TEST/highway/path', {
+                name: 'Path',
+                tags: { highway: 'path' },
+                geometry: ['line']
+            });
+            var jetway = iD.presetPreset('__TEST/aeroway/jet_bridge', {
+                name: 'Jetway',
+                tags: { aeroway: 'jet_bridge' },
+                geometry: ['line'],
+                matchScore: 1.05,
+                aliases: ['Jet Bridge', 'Passenger Boarding Bridge']
+            });
+            var collection = iD.presetCollection([jetway, path, p.line]);
+            var result = collection.search('p', 'line').collection;
+            expect(result.indexOf(path)).toEqual(0);
+            expect(result.indexOf(jetway)).toEqual(1);
+        });
+
         it('sorts preset with matchScore penalty below others', function() {
             var result = c.search('par', 'point').matchGeometry('point').collection;
             expect(result.indexOf(p.parking), 'Parking').toEqual(0);   // 1. 'Parking' (default matchScore)
