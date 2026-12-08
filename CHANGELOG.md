@@ -87,7 +87,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Fix bug where `ref=*` labels did not appear for relation members ([#13097], thanks [@k-yle])
 * Fix the browser freezing when hovering over or selecting large GPX tracks loaded as custom map data, by truncating very long property values ([#13169], thanks [@jonorossi])
 #### :earth_asia: Localization
-* Support 835 new languages in the dropdown when adding a `name:*` tag ([#12802])
+* Support 835 new languages in the dropdown when adding a `name:*` tag ([#12803])
 * Fix the streetside photo resizer backwards in RTL layouts ([#13180], thanks [@k-yle])
 * Support territory-level address hints ([#12704], thanks [@Vectorial1024])
 * Fix various css issues in RTL mode ([#13206], thanks [@k-yle])
@@ -132,7 +132,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12758]: https://github.com/openstreetmap/iD/pull/12758
 [#12760]: https://github.com/openstreetmap/iD/pull/12760
 [#12800]: https://github.com/openstreetmap/iD/pull/12800
-[#12802]: https://github.com/openstreetmap/iD/pull/12802
+[#12803]: https://github.com/openstreetmap/iD/pull/12803
 [#12858]: https://github.com/openstreetmap/iD/issues/12858
 [#12828]: https://github.com/openstreetmap/iD/pull/12828
 [#12830]: https://github.com/openstreetmap/iD/pull/12830
@@ -142,6 +142,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12971]: https://github.com/openstreetmap/iD/pull/12971
 [#13018]: https://github.com/openstreetmap/iD/pull/13018
 [#12958]: https://github.com/openstreetmap/iD/pull/12958
+[#12961]: https://github.com/openstreetmap/iD/pull/12961
 [#13009]: https://github.com/openstreetmap/iD/pull/13009
 [#13014]: https://github.com/openstreetmap/iD/pull/13014
 [#13016]: https://github.com/openstreetmap/iD/pull/13016
