@@ -9,26 +9,40 @@ import type { NodeId } from '../osm';
 export function actionStraightenNodes(nodeIDs: NodeId[], projection: Projection): Action {
 
     function positionAlongWay(a: Vec2, o: Vec2, b: Vec2) {
-        return geoVecDot(a, b, o) / geoVecDot(b, b, o);
+        var denom = geoVecDot(b, b, o);
+        return denom === 0 ? 0 : geoVecDot(a, b, o) / denom;
     }
 
-    // returns the endpoints of the long axis of symmetry of the `points` bounding rect
-    function getEndpoints(points: Vec2[]) {
+    function getEndpointIndices(points: Vec2[]) {
         var ssr = geoGetSmallestSurroundingRectangle(points);
 
-        // Choose line pq = axis of symmetry.
-        // The shape's surrounding rectangle has 2 axes of symmetry.
-        // Snap points to the long axis
         var p1: Vec2 = [(ssr.poly[0][0] + ssr.poly[1][0]) / 2, (ssr.poly[0][1] + ssr.poly[1][1]) / 2 ];
         var q1: Vec2 = [(ssr.poly[2][0] + ssr.poly[3][0]) / 2, (ssr.poly[2][1] + ssr.poly[3][1]) / 2 ];
         var p2: Vec2 = [(ssr.poly[3][0] + ssr.poly[4][0]) / 2, (ssr.poly[3][1] + ssr.poly[4][1]) / 2 ];
         var q2: Vec2 = [(ssr.poly[1][0] + ssr.poly[2][0]) / 2, (ssr.poly[1][1] + ssr.poly[2][1]) / 2 ];
 
         var isLong = (geoVecLength(p1, q1) > geoVecLength(p2, q2));
-        if (isLong) {
-            return [p1, q1];
+        var axisStart = isLong ? p1 : p2;
+        var axisEnd = isLong ? q1 : q2;
+
+        var minU = Infinity;
+        var maxU = -Infinity;
+        var startIndex = 0;
+        var endIndex = points.length - 1;
+
+        for (var i = 0; i < points.length; i++) {
+            var u = positionAlongWay(points[i], axisStart, axisEnd);
+            if (u < minU) {
+                minU = u;
+                startIndex = i;
+            }
+            if (u > maxU) {
+                maxU = u;
+                endIndex = i;
+            }
         }
-        return [p2, q2];
+
+        return { startIndex, endIndex };
     }
 
 
@@ -38,12 +52,12 @@ export function actionStraightenNodes(nodeIDs: NodeId[], projection: Projection)
 
         var nodes = nodeIDs.map(function(id) { return graph.entity(id); });
         var points = nodes.map(function(n) { return projection(n.loc); });
-        var endpoints = getEndpoints(points);
-        var startPoint = endpoints[0];
-        var endPoint = endpoints[1];
+        var endpoints = getEndpointIndices(points);
+        var startPoint = points[endpoints.startIndex];
+        var endPoint = points[endpoints.endIndex];
 
-        // Move points onto the line connecting the endpoints
         for (var i = 0; i < points.length; i++) {
+            if (i === endpoints.startIndex || i === endpoints.endIndex) continue;
             var node = nodes[i];
             var point = points[i];
             var u = positionAlongWay(point, startPoint, endPoint);
@@ -60,13 +74,14 @@ export function actionStraightenNodes(nodeIDs: NodeId[], projection: Projection)
 
         var nodes = nodeIDs.map(function(id) { return graph.entity(id); });
         var points = nodes.map(function(n) { return projection(n.loc); });
-        var endpoints = getEndpoints(points);
-        var startPoint = endpoints[0];
-        var endPoint = endpoints[1];
+        var endpoints = getEndpointIndices(points);
+        var startPoint = points[endpoints.startIndex];
+        var endPoint = points[endpoints.endIndex];
 
         var maxDistance = 0;
 
         for (var i = 0; i < points.length; i++) {
+            if (i === endpoints.startIndex || i === endpoints.endIndex) continue;
             var point = points[i];
             var u = positionAlongWay(point, startPoint, endPoint);
             var p = geoVecInterp(startPoint, endPoint, u);
