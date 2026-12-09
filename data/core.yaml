@@ -949,8 +949,11 @@ en:
       description: Boundaries
       tooltip: "Administrative Boundaries"
     water:
-      description: Water Features
-      tooltip: "Rivers, Lakes, Ponds, Basins, etc."
+      description: Water Areas
+      tooltip: "Lakes, Ponds, Basins, etc."
+    waterways:
+      description: Waterways
+      tooltip: "Rivers, Streams, Canals, etc."
     rail:
       description: Rail Features
       tooltip: "Railways"
