@@ -4,6 +4,15 @@ import { t } from '../core/localizer';
 import { svgIcon } from '../svg/icon';
 
 
+// Errors that came back from the API itself (they have a `status`) get a more
+// specific message. Network failures have no `status` and keep the generic one.
+export function messageKeyForError(err) {
+    if (err.status === 503) return 'osm_api_status.message.service_unavailable';
+    if (err.status >= 500) return 'osm_api_status.message.server_error';
+    return 'osm_api_status.message.error';
+}
+
+
 export function uiStatus(context) {
     var osm = context.connection();
 
@@ -48,10 +57,8 @@ export function uiStatus(context) {
                         osm.reloadApiStatus();
                     }, 2000);
 
-                    // eslint-disable-next-line no-warning-comments
-                    // TODO: nice messages for different error types
                     selection
-                        .call(t.append('osm_api_status.message.error', { suffix: ' ' }))
+                        .call(t.append(messageKeyForError(err), { suffix: ' ' }))
                         .append('a')
                         .attr('href', '#')
                         // let the user manually retry their connection directly
