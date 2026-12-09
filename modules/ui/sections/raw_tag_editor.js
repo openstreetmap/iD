@@ -49,12 +49,14 @@ export function uiSectionRawTagEditor(id, context) {
     var _tags;
     var _entityIDs;
     var _didInteract = false;
+    var _keyRatio = 50;
 
     function interacted() {
         _didInteract = true;
     }
 
     function renderDisclosureContent(wrap) {
+        wrap.style('--tag-key-ratio', _keyRatio);
 
         // remove deleted keys
         _orderedKeys = _orderedKeys.filter(function(key) {
@@ -196,6 +198,50 @@ export function uiSectionRawTagEditor(id, context) {
             .on('focus', interacted)
             .on('blur', keyChange)
             .on('change', keyChange);
+
+        innerWrap
+            .append('div')
+            .attr('class', 'tag-column-resizer')
+            .on('pointerdown', function(event) {
+                if (event.button !== 0) return;
+                event.preventDefault();
+                event.stopPropagation();
+
+                const handle = this;
+                const row = handle.parentNode;
+                const width = row.querySelector('.key-wrap').getBoundingClientRect().width +
+                    row.querySelector('.value-wrap').getBoundingClientRect().width;
+                if (!width) return;
+
+                const canvas = document.createElement('canvas').getContext('2d');
+                let minKeyWidth = 0;
+                wrap.selectAll('input.key').each(function() {
+                    const style = getComputedStyle(this);
+                    canvas.font = style.font;
+                    const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+                    const border = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+                    minKeyWidth = Math.max(minKeyWidth,
+                        Math.ceil(canvas.measureText(this.value).width + padding + border + 2));
+                });
+                const minRatio = Math.min(95, minKeyWidth / width * 100);
+                const maxRatio = Math.max(80, minRatio);
+                const startX = event.clientX;
+                const startRatio = _keyRatio;
+                const direction = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
+                handle.setPointerCapture(event.pointerId);
+
+                d3_select(handle)
+                    .on('pointermove.resize', function(e) {
+                        if (e.pointerId !== event.pointerId) return;
+                        _keyRatio = Math.max(minRatio, Math.min(maxRatio,
+                            startRatio + direction * (e.clientX - startX) / width * 100));
+                        wrap.style('--tag-key-ratio', _keyRatio);
+                    })
+                    .on('pointerup.resize pointercancel.resize lostpointercapture.resize', function(e) {
+                        if (e.pointerId !== event.pointerId) return;
+                        d3_select(handle).on('.resize', null);
+                    });
+            });
 
         innerWrap
             .append('div')
