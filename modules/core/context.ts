@@ -4,7 +4,7 @@ import { dispatch as d3_dispatch, type Dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
 
 import packageJSON from '../../package.json';
-import type { EntityId, NoteId, osmChangeset, OsmEntity } from '../osm';
+import type { EntityId, NodeId, NoteId, osmChangeset, OsmEntity } from '../osm';
 import { t, localizer } from './localizer';
 import { fileFetcher, type AssetMap } from './file_fetcher';
 import { coreHistory } from './history';
@@ -34,7 +34,7 @@ export interface Mode {
     enter(): void;
     exit(): void;
     selectedIDs?(): EntityId[];
-    activeID?(): EntityId;
+    activeID?(): NodeId | undefined;
 }
 
 export interface Behaviour extends d3.Selector {
@@ -111,7 +111,7 @@ export interface coreContext extends Pick<Dispatch<object, EventMap>, 'on'> {
     entity: coreGraph['entity'];
 
     selectedIDs(): EntityId[];
-    activeID(): EntityId | undefined;
+    activeID(): NodeId | undefined;
     selectedNoteID: GetSet<coreContext, NoteId | null>;
     selectedErrorID: GetSet<coreContext, string | null>;
 
@@ -171,6 +171,7 @@ export interface coreContext extends Pick<Dispatch<object, EventMap>, 'on'> {
     undo: coreHistory['undo'];
     redo: coreHistory['redo'];
 
+    init(async: true): Promise<coreContext>;
     init(): coreContext;
 }
 
@@ -482,7 +483,7 @@ export function coreContext(this: object): coreContext {
   };
 
   context.selectedIDs = () => (_mode && _mode.selectedIDs && _mode.selectedIDs()) || [];
-  context.activeID = () => _mode && _mode.activeID && _mode.activeID();
+  context.activeID = () => _mode?.activeID?.();
 
   let _selectedNoteID: NoteId | null;
   context.selectedNoteID = function(noteID) {
@@ -684,12 +685,16 @@ export function coreContext(this: object): coreContext {
   context.redo = undefined!;
   context.on = undefined!;
 
-  context.init = () => {
+  function init(async: true): Promise<coreContext>;
+  function init(): coreContext;
+  function init(async?: true) {
+    const promises: Promise<unknown>[] = [];
 
     instantiateInternal();
 
     initializeDependents();
 
+    if (async) return Promise.allSettled(promises).then(() => context);
     return context;
 
     // Load variables and properties. No property of `context` should be accessed
@@ -735,13 +740,14 @@ export function coreContext(this: object): coreContext {
       }
 
       // kick off some async work
-      localizer.ensureLoaded();
-      presetManager.ensureLoaded();
-      _background.ensureLoaded();
+      promises.push(localizer.ensureLoaded());
+      promises.push(presetManager.ensureLoaded());
+      promises.push(_background.ensureLoaded());
 
       Object.values(services).forEach(service => {
         if (service && typeof service.init === 'function') {
-          service.init();
+          const promise = service.init();
+          if (promise) promises.push(promise);
         }
       });
 
@@ -750,18 +756,19 @@ export function coreContext(this: object): coreContext {
       _features.init();
 
       // Migrate history data from localStorage to IndexedDB
-      _history.migrateHistoryData();
+      promises.push(_history.migrateHistoryData());
 
       // if the container isn't available, e.g. when testing, don't load the UI
       if (!context.container().empty()) {
-        _ui.ensureLoaded()
+        promises.push(_ui.ensureLoaded()
           .then(() => {
             _background.init();
             _photos.init();
-          });
+          }));
       }
     }
   };
+  context.init = init;
 
   return utilRebind(context, dispatch, 'on');
 }
