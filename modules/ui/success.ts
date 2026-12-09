@@ -291,30 +291,44 @@ export function uiSuccess(context: coreContext) {
                 }));
         });
 
-        Promise.all([fetchCommunitiesData, fetchEventsData])
-            .then(([communities, events]) => {
-                body.call(showEngagementLinks, [
-                    ...events,
-                    ...communities
-                ]);
-            });
+        const updateResources = (resources: Resource[]) => {
+            body.call(showEngagementLinks, resources);
+            return resources;
+        };
+
+        Promise.all([
+            fetchCommunitiesData.then(updateResources),
+            fetchEventsData.then(updateResources)
+        ]).then(([communities, events]) => {
+            updateResources([
+                ...events,
+                ...communities
+            ]);
+        });
     }
 
     function showEngagementLinks(selection: d3.Selection<HTMLDivElement>, resources: Resource[]) {
         const resourceLinks = selection
+            .selectAll<HTMLDivElement, number>('.save-communityLinks');
+
+        const resourceLinksEnter = resourceLinks
+            .data([0])
+            .enter()
             .append('div')
             .classed('save-communityLinks', true);
 
-        resourceLinks
+        resourceLinksEnter
             .append('h3')
             .call(t.append('success.like_osm'));
 
-        const table = resourceLinks
+        const table = resourceLinksEnter
             .append('table')
-            .classed('community-table', true);
+            .classed('community-table', true)
+            .merge(resourceLinks.select('table'));
 
-        const row = table.selectAll('.community-row')
-            .data(resources);
+        const row = table.selectAll<HTMLTableRowElement, Resource>('.community-row')
+            .data(resources, resource => resource.id)
+            .order();
 
         const rowEnter = row.enter()
             .append('tr')
@@ -340,23 +354,23 @@ export function uiSuccess(context: coreContext) {
             .attr('xlink:href', d => d.icon);
 
     const resourceDetail = rowEnter
-      .append('td')
-      .classed('cell-detail community-detail', true);
+        .append('td')
+        .classed('cell-detail community-detail', true);
 
     resourceDetail
-      .each(showResourceDetails);
+        .each(showResourceDetails);
 
-    resourceLinks
-      .append('div')
-      .classed('community-missing', true)
-      .call(t.append('success.missing'))
-      .append('a')
-      .classed('link-out', true)
-      .attr('target', '_blank')
-      .call(svgIcon('#iD-icon-out-link', 'inline'))
-      .attr('href', 'https://github.com/osmlab/osm-community-index/issues')
-      .append('span')
-      .call(t.append('success.tell_us'));
+    resourceLinksEnter
+        .append('div')
+        .classed('community-missing', true)
+        .call(t.append('success.missing'))
+        .append('a')
+        .classed('link-out', true)
+        .attr('target', '_blank')
+        .call(svgIcon('#iD-icon-out-link', 'inline'))
+        .attr('href', 'https://github.com/osmlab/osm-community-index/issues')
+        .append('span')
+        .call(t.append('success.tell_us'));
   }
 
 
