@@ -22,7 +22,6 @@ jobs:
     strategy:
       matrix:
         node-version:
-          - { v: 24 }
           - { v: 26, isLatest: yes }
 
     steps:
