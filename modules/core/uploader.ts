@@ -192,7 +192,7 @@ export function coreUploader(context: coreContext) {
 
             if (err) {
                 _errors.push({
-                    msg: err.message || err.responseText,
+                    msg: err.message,
                     details: [ t('save.status_code', { code: err.status }) ]
                 });
                 didResultInErrors();
@@ -358,7 +358,7 @@ export function coreUploader(context: coreContext) {
                 uploader.save(changeset, true, true);  // tryAgain = true, checkConflicts = true
             } else {
                 _errors.push({
-                    msg: err.message || err.responseText,
+                    msg: err.message,
                     details: [ t('save.status_code', { code: err.status }) ]
                 });
                 didResultInErrors();
