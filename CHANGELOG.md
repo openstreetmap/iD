@@ -56,7 +56,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
 
 
-# Unreleased (2.43.0)
+# 2.43.0
 ##### 2026-Dec-09
 
 #### :sparkles: Usability & Accessibility
