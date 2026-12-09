@@ -159,4 +159,38 @@ describe('iD.uiFieldLocalized', function() {
         selection.call(localized);
         expect(selection.selectAll('.localized-value').attr('lang')).toEqual('de');
     });
+
+    it('preserves per-entity values when changing language on a multiselection', async () => {
+        var localized = iD.uiFieldLocalized(field, context);
+        await setTimeout(20);
+        selection.call(localized);
+        localized.tags({'name:de': ['Wert 1', 'Wert 2']});
+
+        var changeHandler;
+        localized.on('change', function(tags) {
+            changeHandler = tags;
+        });
+
+        iD.utilGetSetValue(selection.selectAll('.localized-lang'), 'English');
+        selection.selectAll('.localized-lang').node().dispatchEvent(new Event('change'));
+
+        expect(typeof changeHandler).toEqual('function');
+        expect(changeHandler({'name:de': 'Wert 1'})).toEqual({'name:en': 'Wert 1'});
+        expect(changeHandler({'name:de': 'Wert 2'})).toEqual({'name:en': 'Wert 2'});
+        expect(changeHandler({'name': 'Other'})).toEqual({'name': 'Other'});
+    });
+
+    it('removes the tag on a multiselection when the language is emptied', async () => {
+        var localized = iD.uiFieldLocalized(field, context);
+        await setTimeout(20);
+        selection.call(localized);
+        localized.tags({'name:de': ['Wert 1', 'Wert 2']});
+
+        localized.on('change', function(tags) {
+            expect(tags).toEqual({'name:de': undefined});
+        });
+
+        iD.utilGetSetValue(selection.selectAll('.localized-lang'), '');
+        selection.selectAll('.localized-lang').node().dispatchEvent(new Event('change'));
+    });
 });
