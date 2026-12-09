@@ -38,6 +38,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 # Unreleased (2.44.0-dev)
 
 #### :sparkles: Usability & Accessibility
+* Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
 #### :scissors: Operations
 #### :camera: Street-Level
 #### :white_check_mark: Validation
@@ -49,6 +50,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :hammer: Development
 
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
+[#13095]: https://github.com/openstreetmap/iD/pull/13095
 
 
 # Unreleased (2.43.0)
