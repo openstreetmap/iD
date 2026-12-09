@@ -1679,6 +1679,11 @@ en:
       same_value:
         message: "{feature}: {tag1} and {tag2} have same value"
         reference: 'The tags "{tag1}" and "{tag2}" have the same value. Only one tag should be set.'
+    noexit:
+      title: Invalid No Exit
+      message: "{feature} has {tag} but is not a dead end"
+      tip: "Find features with noexit=yes that are not dead ends"
+      reference: "The noexit=yes tag should only be placed on the last node of a dead-end highway."
     old_multipolygon:
       message: "{multipolygon} has misplaced tags"
       reference: "Multipolygons should be tagged on their relation, not their outer way."
