@@ -1,4 +1,5 @@
 import { debounce, throttle, type DebouncedFunc } from 'es-toolkit/compat';
+import type { OSMAuthOptions } from 'osm-auth';
 
 import { dispatch as d3_dispatch, type Dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
@@ -85,7 +86,7 @@ export interface coreContext extends Pick<Dispatch<object, EventMap>, 'on'> {
     history(): coreHistory;
     validator(): ReturnType<typeof coreValidator>;
     uploader(): ReturnType<typeof coreUploader>;
-    preauth(newOptions: OSMAuth.OSMAuthOptions): coreContext;
+    preauth(newOptions: OSMAuthOptions): coreContext;
     locale: GetSet<coreContext, string | string[]>;
     loadTiles(projection: Projection, callback?: Callback<LoadedData>): void;
     loadTileAtLoc(loc: Vec2, callback?: Callback<LoadedData>): void;
