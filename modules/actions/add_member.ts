@@ -33,8 +33,34 @@ export function actionAddMember(relationId: RelationId, member: RelationMember, 
     };
 
 
+    function routeWayIndex(relation: osmRelation, graph: coreGraph): number {
+        const ways = relation.indexedMembers().filter(m => m.type === 'way' && !/stop|platform/.test(m.role));
+        const added = { ...member, index: relation.members.length };
+        const sequence = osmJoinWays([...ways, added], graph).find(s => s.includes(added));
+
+        // Use the suggested insertion only if its other ways form an uninterrupted
+        // part of the original route, in travel order. A loop or missing way can
+        // otherwise make the geometry suggest moving roads the mapper already ordered.
+        if (sequence && sequence.length > 1) {
+            const existing = sequence.filter(m => m !== added);
+            const start = ways.indexOf(existing[0]);
+            if (existing.every((m, i) => m === ways[start + i])) {
+                const position = sequence.indexOf(added);
+                return sequence[position + 1]?.index ?? sequence[position - 1].index + 1;
+            }
+        }
+
+        // With no clear insertion point, append to the route's road members.
+        return ways.length ? ways[ways.length - 1].index + 1 : relation.members.length;
+    }
+
+
     // Add a way member into the relation "wherever it makes sense".
     function addWayMember(relation: osmRelation, graph: coreGraph) {
+        if (relation.tags.type === 'route') {
+            return graph.replace(relation.addMember(member, routeWayIndex(relation, graph)));
+        }
+
         var groups, item, i, j, k;
 
         // remove PTv2 stops and platforms before doing anything.
