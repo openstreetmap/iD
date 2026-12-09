@@ -35,7 +35,26 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [@xxxx]: https://github.com/xxxx
 -->
 
-# Unreleased (2.43.0-dev)
+# Unreleased (2.44.0-dev)
+
+#### :sparkles: Usability & Accessibility
+* Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
+#### :scissors: Operations
+#### :camera: Street-Level
+#### :white_check_mark: Validation
+#### :bug: Bugfixes
+#### :earth_asia: Localization
+* Don't show postcode and city for the address field in Belgium ([thread](https://community.openstreetmap.org/t/hide-postcode-and-city-fields-in-id-in-belgium/149493)) ([#13229])
+#### :hourglass: Performance
+#### :mortar_board: Walkthrough / Help
+#### :hammer: Development
+
+[#13229]: https://github.com/openstreetmap/iD/pull/13229
+[#13095]: https://github.com/openstreetmap/iD/pull/13095
+
+
+# Unreleased (2.43.0)
+##### 2026-Dec-09
 
 #### :sparkles: Usability & Accessibility
 * Include upcoming events from [OpenStreetMap Calendar](osmcal.org) in post-upload dialog ([#12678])
@@ -55,7 +74,6 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Treat `conveying=*` the same as `oneway=*` when reversing a line ([#13027], thanks [@k-yle])
 * Add shortcut tooltip to reverse direction button ([#12961], thanks [@SaifuddinM23])
 * Prevent _merge_ operation creating a self-referencing relation under certain conditions ([#7983])
-#### :camera: Street-Level
 #### :white_check_mark: Validation
 * Warn about `goo.gl` shortlinks as sources, alongside full Google URLs ([#12740])
 * Allow (address) points at the same coordinate if they have different `addr:floor` ([#8424])
@@ -99,7 +117,6 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Fix translated tag values leaking into tags when a field has limited options ([#13233])
 #### :hourglass: Performance
 * Don't fetch data of disabled vector tile overlays ([#7951])
-#### :mortar_board: Walkthrough / Help
 #### :rocket: Presets
 * Show reasonable default on `access` field for `barrier=stile` nodes ([#12971], thanks [@matkoniecz])
 * Allow the field UI for `oneway=*` to be reused by other tags like `conveying=*` ([#13029], thanks [@k-yle])

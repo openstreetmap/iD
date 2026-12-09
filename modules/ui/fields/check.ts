@@ -13,6 +13,7 @@ import { osmOneWayBackwardTags, osmOneWayBiDirectionalTags, osmOneWayForwardTags
 import type { EntityId } from '../../osm';
 import { formatTag } from './tag_title';
 import { uiTooltip } from '../tooltip';
+import { getSet } from '../../util/class';
 
 export { uiFieldCheck as uiFieldDefaultCheck };
 export { uiFieldCheck as uiFieldOnewayCheck };
@@ -136,7 +137,7 @@ export function uiFieldCheck(field: any, context: iD.Context) {
                 .attr('class', 'reverser' + (reverserHidden() ? ' hide' : ''))
                 .call((uiTooltip() as any)
                      .title(() => t.append('inspector.check.reverser'))
-                     .keys([t('operations.reverse.key')])
+                     .keys(() => [t('operations.reverse.key')])
                      .placement('top')
                 )
                 .append('span')
@@ -196,11 +197,7 @@ export function uiFieldCheck(field: any, context: iD.Context) {
     };
 
 
-    check.entityIDs = function(val?: EntityId[]) {
-        if (!arguments.length) return _entityIDs;
-        _entityIDs = val!;
-        return check;
-    };
+    check.entityIDs = getSet(check, () => _entityIDs, _ => _entityIDs = _);
 
 
     check.tags = function(tags: TagsMulti) {
