@@ -8,7 +8,7 @@ import RBush from 'rbush';
 import { JXON } from '../util/jxon';
 import { geoExtent, geoRawMercator, geoVecAdd, geoZoomToScale } from '../geo';
 import { osmIdManager, osmNode, osmNote, osmRelation, osmWay } from '../osm';
-import { utilArrayChunk, utilArrayGroupBy, utilArrayUniq, utilObjectOmit, utilRebind, utilTiler, utilQsString } from '../util';
+import { utilArrayChunk, utilArrayGroupBy, utilArrayUniq, utilRebind, utilTiler, utilQsString } from '../util';
 import { localizer } from '../core/localizer.js';
 import { utilGzip } from '../util/util';
 import { ApiError } from '../util/error';
@@ -1116,10 +1116,7 @@ export default {
             };
         }
 
-        // Copy the existing options, but omit 'access_token'.
-        // (if we did preauth, access_token won't work on a different server)
-        const oldOptions = utilObjectOmit(oauth.options(), 'access_token');
-        oauth.options({...oldOptions, ...newOptions});
+        oauth.options({...oauth.options(), ...newOptions});
 
         this.reset();
         this.userChangesets(function() {});  // eagerly load user details/changesets
