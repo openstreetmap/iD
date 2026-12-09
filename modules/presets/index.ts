@@ -1,4 +1,5 @@
 import type { Fields, Geometry, Preset, PresetCategories, PresetDefaults, Presets } from '@openstreetmap/id-tagging-schema';
+import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { prefs } from '../core/preferences';
 import { fileFetcher } from '../core/file_fetcher';
 import { locationManager } from '../core/location_manager';
@@ -12,7 +13,7 @@ import { presetCategory } from './category';
 import { presetCollection } from './collection';
 import { presetField } from './field';
 import { presetPreset } from './preset';
-import { utilArrayUniq } from '../util';
+import { utilArrayUniq, utilRebind } from '../util';
 
 export { presetCategory };
 export { presetCollection };
@@ -42,6 +43,11 @@ export interface presetIndex extends presetCollection {
         fields?: Fields;
         featureCollection?: FeatureCollection;
     }): this;
+    /**
+     * Listens to the `merge` event, dispatched after new data were merged, for example the
+     * brand presets of the name-suggestion-index, which are loaded after the main presets.
+     */
+    on(typenames: 'merge' | `merge.${string}`, listener: (() => void) | null): this;
     /** @param bypassCache - used by unit tests */
     ensureLoaded(bypassCache?: boolean): Promise<void>;
 
@@ -81,6 +87,7 @@ export function presetIndex() {
   const AREA = presetPreset('area', { name: 'Area', tags: { area: 'yes' }, geometry: ['area'], matchScore: 0.1 } );
   const RELATION = presetPreset('relation', { name: 'Relation', tags: {}, geometry: ['relation'], matchScore: 0.1 } );
 
+  const dispatch = d3_dispatch('merge');
   let _this = <presetIndex>presetCollection([POINT, LINE, AREA, RELATION]);
   let _presets: { [presetId: string]: presetPreset } = { point: POINT, line: LINE, area: AREA, relation: RELATION };
   const _rawPresets: { [presetId: string]: Preset } = {};
@@ -231,6 +238,7 @@ export function presetIndex() {
       locationManager.registerLocationSets(newLocationSets);
     }
 
+    dispatch.call('merge', _this);
     return _this;
   };
 
@@ -563,5 +571,5 @@ export function presetIndex() {
     setRecents(items);
   };
 
-  return _this;
+  return utilRebind(_this, dispatch, 'on');
 }

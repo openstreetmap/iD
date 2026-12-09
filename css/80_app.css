@@ -918,6 +918,10 @@ summary.hide-toggle::-webkit-details-marker {
     height: 100%;
     flex: 1 1 100%;
 }
+/* Allow tooltips to overflow the inspector body */
+.inspector-body .popover {
+    overflow: visible;
+}
 .entity-editor {
     padding: 20px;
 }
@@ -1296,26 +1300,37 @@ button.preset-reset .label.flash-bg {
     width: 32px;
     flex: 0 0 auto;
 }
-.preset-list-button-wrap button.tag-reference-button:not(:hover):not(:active):not(:focus) {
+.preset-list-button-wrap .accessory-buttons > button.tag-reference-button:not(:hover):not(:active):not(:focus) {
     background: var(--bg-color-2);
 }
-.ideditor[dir='ltr'] .preset-list-button-wrap button.tag-reference-button {
-    border-left: 1px solid var(--border-color);
-}
-.ideditor[dir='rtl'] .preset-list-button-wrap button.tag-reference-button {
-    border-right: 1px solid var(--border-color);
-}
-.ideditor[dir='ltr'] .preset-list-button-wrap:not(.category) button:last-child {
-    border-radius: 0 4px 4px 0;
-}
-.ideditor[dir='rtl'] .preset-list-button-wrap:not(.category) button:last-child {
-    border-radius: 4px 0 0 4px;
-}
-.preset-list-button-wrap button.tag-reference-button .icon {
+.preset-list-button-wrap .accessory-buttons > button.tag-reference-button .icon {
     opacity: .5;
 }
 .preset-list-button-wrap .accessory-buttons {
     display: flex;
+}
+
+.ideditor[dir='ltr'] .preset-list-button-wrap .accessory-buttons > button {
+    border-left: 1px solid var(--border-color);
+}
+
+.ideditor[dir='rtl'] .preset-list-button-wrap .accessory-buttons > button {
+    border-right: 1px solid var(--border-color);
+}
+
+.ideditor[dir='ltr'] .preset-list-button-wrap:not(.category) .accessory-buttons > button:last-child {
+    border-radius: 0 4px 4px 0;
+}
+
+.ideditor[dir='rtl'] .preset-list-button-wrap:not(.category) .accessory-buttons > button:last-child {
+    border-radius: 4px 0 0 4px;
+}
+
+/* shortcut-row is used in shortcuts modal (modules/ui/shortcuts.js) */
+.shortcut-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 
@@ -4436,7 +4451,7 @@ li.issue-fix-item button:not(.actionable) .fix-icon {
 
 /* hide and remove from layout */
 .inspector-hidden,
-.inspector-hover .preset-list-button-wrap .tag-reference-button,
+.inspector-hover .preset-list-button-wrap .accessory-buttons .tag-reference-button,
 .inspector-hover label input[type="checkbox"],
 .inspector-hover label input[type="radio"],
 .inspector-hover .form-field-input-multicombo .input-wrap,
@@ -5428,6 +5443,235 @@ img.tile-debug {
     display: none;
 }
 
+.section-preferences-favorite-presets {
+    margin-top: 20px;
+}
+
+.favorite-presets-empty {
+    padding: 20px;
+    text-align: center;
+    color: var(--text-color-secondary);
+}
+
+.favorite-presets-list {
+    margin-top: 10px;
+    gap: 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.favorite-presets-item {
+    display: flex;
+    align-items: center;
+    padding: 6px 10px;
+    background-color: var(--bg-color-2);
+    border-radius: 4px;
+    position: relative;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.favorite-presets-item .preset-icon-wrapper {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.favorite-presets-item .preset-name {
+    flex: 1 1 0;
+    min-width: 0;
+    display: block;
+    line-height: 125%;
+    padding: 0;
+}
+
+.favorite-presets-item .preset-right-group {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.favorite-presets-item .preset-right-group .preset-geometries {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-wrap: wrap;
+}
+
+.favorite-presets-item .preset-right-group .preset-geometries svg.icon {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.6;
+    width: 14px;
+    height: 14px;
+}
+
+.favorite-presets-item .preset-right-group .favorite-shortcut-input {
+    width: 4em;
+    height: 26px;
+    padding: 2px 6px;
+    text-align: center;
+}
+
+.favorite-presets-item .favorite-shortcut-error {
+    flex: 1 0 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background-color: var(--error-bg-color);
+    color: var(--error-text-color);
+}
+
+.favorite-presets-item .favorite-shortcut-error.hide,
+.favorite-presets-item .favorite-shortcut-replace.hide {
+    display: none;
+}
+
+.favorite-presets-item .favorite-shortcut-replace {
+    flex: 0 0 auto;
+    height: 24px;
+    padding: 0 8px;
+}
+
+.favorite-presets-item .preset-right-group .favorite-remove {
+    flex: 0 0 auto;
+    padding: 4px;
+    background-color: var(--bg-color);;
+}
+
+.favorite-presets-item .preset-right-group .favorite-remove:hover {
+    background-color: var(--bg-color-3);;
+}
+
+.favorite-presets-explanation {
+    margin-top: 12px;
+    padding: 0;
+    font-size: 12px;
+    color: var(--text-color-secondary);
+    line-height: 1.5;
+}
+
+.favorite-presets-explanation p {
+    margin: 0;
+    padding: 0;
+}
+
+.favorite-presets-backup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.favorite-presets-backup button {
+    padding: 0 10px;
+}
+
+.favorite-presets-backup button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.favorite-presets-import-message {
+    flex: 1 0 100%;
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-color-secondary);
+}
+
+.favorite-presets-import-message.error {
+    color: var(--error-text-color);
+}
+
+.preset-list-button-wrap button.favorite-heart-button {
+    width: 32px;
+    flex: 0 0 auto;
+    position: relative;
+    padding: 0;
+    background: var(--bg-color-2);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+}
+
+.preset-list-button-wrap button.favorite-heart-button:not(:hover):not(:active):not(:focus) {
+    background: var(--bg-color-2);
+}
+
+.preset-list-button-wrap button.favorite-heart-button {
+    border-radius: 0;
+}
+
+.preset-list-button-wrap button.favorite-heart-button:hover,
+.preset-list-button-wrap button.favorite-heart-button:active,
+.preset-list-button-wrap button.favorite-heart-button:focus {
+    background: var(--bg-color-3);
+}
+
+.preset-list-button-wrap button.favorite-heart-button .heart-icon-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.preset-list-button-wrap button.favorite-heart-button .heart-icon-container svg.icon {
+    width: 16px;
+    height: 16px;
+    color: var(--text-color);
+    opacity: 0.6;
+    fill: currentColor;
+}
+
+.preset-list-button-wrap button.favorite-heart-button:hover .heart-icon-container svg.icon,
+.preset-list-button-wrap button.favorite-heart-button.active .heart-icon-container svg.icon {
+    opacity: 1;
+}
+
+.preset-list-button-wrap button.favorite-heart-button.active .heart-icon-container svg.icon {
+    color: var(--link-color);
+    fill: var(--link-color);
+}
+
+.preset-list-button-wrap button.favorite-heart-button .heart-icon-container .shortcut-badge {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 2px 5px;
+    white-space: nowrap;
+    zoom: 0.85; /* quick way to make the element smaller as a whole */
+}
+
+.preset-list-item.preset-favorites .preset-list-button-wrap.category {
+    background-color: var(--bg-color-2);
+}
+
+.preset-list-item.preset-favorites .preset-list-button-wrap.category .preset-icon-container .preset-icon svg.icon use {
+    fill: var(--link-color);
+}
+
+.preset-list-button-wrap .shortcut-display {
+    margin-right: 12px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.preset-list-button-wrap .shortcut-display kbd {
+    margin: 0;
+    font-size: 11px;
+}
+
 
 /* Shortcuts Modal
 ------------------------------------------------------- */
@@ -5823,6 +6067,7 @@ button.conflicts-button {
     padding: 10px;
     margin: 10px -10px -10px -10px;
     border-radius: 0 0 3px 3px;
+    border-top: 1px solid var(--border-color);
 }
 .popover-inner .shortcut {
     font-weight: bold;
