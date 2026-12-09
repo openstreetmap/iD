@@ -1683,7 +1683,7 @@ en:
       title: Invalid No Exit
       message: "{feature} has {tag} but is not a dead end"
       tip: "Find features with noexit=yes that are not dead ends"
-      reference: "The noexit=yes tag should only be placed on the last node of a dead-end highway."
+      reference: "The noexit=yes tag should only be placed on the last node of a dead-end highway=* way where no other road, path, or footway continues."
     old_multipolygon:
       message: "{multipolygon} has misplaced tags"
       reference: "Multipolygons should be tagged on their relation, not their outer way."
