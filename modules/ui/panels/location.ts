@@ -3,13 +3,16 @@ import { debounce } from 'es-toolkit';
 import { decimalCoordinatePair, dmsCoordinatePair } from '../../util/units';
 import { t } from '../../core/localizer';
 import { services } from '../../services';
+import type { coreContext } from '../../core';
+import type { Vec2 } from '../../geo/vector';
+import type { Panel } from '.';
 
 
-export function uiPanelLocation(context) {
+export function uiPanelLocation(context: coreContext) {
     var currLocation = '';
 
 
-    function redraw(selection) {
+    function redraw(selection: d3.Selection) {
         selection.text('');
 
         var list = selection
@@ -38,7 +41,7 @@ export function uiPanelLocation(context) {
 
 
     var debouncedGetLocation = debounce(getLocation, 250);
-    function getLocation(selection, coord) {
+    function getLocation(selection: d3.Selection, coord: Vec2) {
         if (!services.geocoder) {
             currLocation = t('info_panels.location.unknown_location');
             selection.selectAll('.location-info')
@@ -53,7 +56,7 @@ export function uiPanelLocation(context) {
     }
 
 
-    var panel = function(selection) {
+    const panel: Panel = function(selection) {
         selection.call(redraw);
 
         context.surface()

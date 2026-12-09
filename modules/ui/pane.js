@@ -19,9 +19,8 @@ export function uiPane(id, context) {
 
     var _paneTooltip;
 
-    var pane = {
-        id: id
-    };
+    var pane = function (){};
+    pane.id = id;
 
     pane.label = function(val) {
         if (!arguments.length) return _label;
