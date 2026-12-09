@@ -43,9 +43,12 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :white_check_mark: Validation
 #### :bug: Bugfixes
 #### :earth_asia: Localization
+* Don't show postcode and city for the address field in Belgium ([thread](https://community.openstreetmap.org/t/hide-postcode-and-city-fields-in-id-in-belgium/149493)) ([#13229])
 #### :hourglass: Performance
 #### :mortar_board: Walkthrough / Help
 #### :hammer: Development
+
+[#13229]: https://github.com/openstreetmap/iD/pull/13229
 
 
 # Unreleased (2.43.0)
