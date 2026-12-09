@@ -332,6 +332,7 @@ function wrapcb(thisArg, callback, cid) {
 
 
 export default {
+    on: dispatch.on,
 
     init: function() {
         utilRebind(this, dispatch, 'on');

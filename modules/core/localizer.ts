@@ -67,7 +67,7 @@ type ReplacementsSimpleMulti = {
 } & {
     default?: string[]
 };
-type ReplacementsHTML = {
+export type ReplacementsHTML = {
     [key: string]: string | { html: string}
 } & {
     default?: string
