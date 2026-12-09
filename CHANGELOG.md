@@ -114,6 +114,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Fix various css issues in RTL mode ([#13206], thanks [@k-yle])
 * Fix persian numerals not being parsed properly ([#13205], thanks [@k-yle])
 * Add Hong Kong and Macao address formats ([#12704], thanks [@Vectorial1024])
+* Promote certain languages in the `name:*` dropdown if they're likely to be spoken in the current country ([#12953], thanks [@k-yle])
 * Fix inconsistent RTL checkboxes ([#13181], thanks [@k-yle])
 * Fix some unreadable tooltips in right-to-left layout ([#13178], thanks [@k-yle])
 * When searching for a language in the multilingual name field, also consider the respective _base_ language's native name (e.g. `српски` for `sr` in `Cyrl` script) ([#8015])
@@ -159,6 +160,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12878]: https://github.com/openstreetmap/iD/pull/12878
 [#12910]: https://github.com/openstreetmap/iD/pull/12910
 [#12928]: https://github.com/openstreetmap/iD/pull/12928
+[#12953]: https://github.com/openstreetmap/iD/pull/12953
 [#12971]: https://github.com/openstreetmap/iD/pull/12971
 [#13018]: https://github.com/openstreetmap/iD/pull/13018
 [#12958]: https://github.com/openstreetmap/iD/pull/12958
