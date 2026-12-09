@@ -34,6 +34,15 @@ describe('iD.behaviorHash', function () {
         expect(context.map().zoom()).toEqual(20.0);
     });
 
+    it('restores map rotation from the hash', function () {
+        window.location.hash = '#background=none&map=16/47/8/45';
+        hash();
+
+        expect(context.map().rotation()).toBe(45);
+        expect(context.map().center()[0]).toBeCloseTo(8, 1);
+        expect(context.map().center()[1]).toBeCloseTo(47, 1);
+    });
+
     it('centerZooms map at requested coordinates on hash change', async () => {
         hash();
         window.location.hash = '#background=none&map=20.00/38.87952/-77.02405';
