@@ -36,8 +36,20 @@ export function uiToolNotes(context) {
     }
 
     context.keybinding().on(mode.key, function(d3_event) {
-        if (!enabled()) return;
         if (mode.disabled?.()) return;
+
+        if (!enabled()) {
+            var currMode = context.mode();
+            if (context.map().zoom() < context.minEditableZoom() &&
+                notesEnabled() && currMode && currMode.id !== 'save') {
+                d3_event.preventDefault();
+                context.ui().flash
+                    .duration(4000)
+                    .iconName('#iD-icon-no')
+                    .label(t.append('zoom_in_edit'))();
+            }
+            return;
+        }
 
         d3_event.preventDefault();
 
