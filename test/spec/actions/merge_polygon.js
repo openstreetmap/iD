@@ -174,4 +174,57 @@ describe('iD.actionMergePolygon', function () {
         var r = graph.entity('r');
         expect(r.tags).toEqual({ type: 'multipolygon', leisure: 'nature_reserve' });
     });
+
+    describe('#disabled', function() {
+        it('disables merging closed ways that share an edge', function() {
+            var a = new iD.osmNode({ id: 'a', loc: [0, 0] });
+            var b = new iD.osmNode({ id: 'b', loc: [1, 0] });
+            var c = new iD.osmNode({ id: 'c', loc: [1, 1] });
+            var d = new iD.osmNode({ id: 'd', loc: [0, 1] });
+            var p = new iD.osmNode({ id: 'p', loc: [2, 0] });
+            var f = new iD.osmNode({ id: 'f', loc: [2, 1] });
+            var left = new iD.osmWay({ id: 'left', nodes: ['a', 'b', 'c', 'd', 'a'] });
+            var rightSameOrder = new iD.osmWay({ id: 'rightSameOrder', nodes: ['b', 'c', 'f', 'p', 'b'] });
+            var rightOppositeOrder = new iD.osmWay({ id: 'rightOppositeOrder', nodes: ['b', 'p', 'f', 'c', 'b'] });
+            var g = new iD.coreGraph([a, b, c, d, p, f, left, rightSameOrder, rightOppositeOrder]);
+
+            expect(iD.actionMergePolygon(['left', 'rightSameOrder']).disabled(g)).toEqual('not_eligible');
+            expect(iD.actionMergePolygon(['left', 'rightOppositeOrder']).disabled(g)).toEqual('not_eligible');
+        });
+
+        it('disables merging a closed way that shares an edge with a multipolygon member', function() {
+            var a = new iD.osmNode({ id: 'a', loc: [0, 0] });
+            var b = new iD.osmNode({ id: 'b', loc: [1, 0] });
+            var c = new iD.osmNode({ id: 'c', loc: [1, 1] });
+            var d = new iD.osmNode({ id: 'd', loc: [0, 1] });
+            var p = new iD.osmNode({ id: 'p', loc: [2, 0] });
+            var f = new iD.osmNode({ id: 'f', loc: [2, 1] });
+            var outer = new iD.osmWay({ id: 'outer', nodes: ['a', 'b', 'c', 'd', 'a'] });
+            var adjacent = new iD.osmWay({ id: 'adjacent', nodes: ['b', 'p', 'f', 'c', 'b'] });
+            var rel = new iD.osmRelation({ id: 'rel', tags: { type: 'multipolygon' }, members: [{ type: 'way', role: 'outer', id: 'outer' }] });
+            var g = new iD.coreGraph([a, b, c, d, p, f, outer, adjacent, rel]);
+
+            expect(iD.actionMergePolygon(['rel', 'adjacent']).disabled(g)).toEqual('not_eligible');
+        });
+
+        it('allows merging closed ways that touch only at a single vertex', function() {
+            var a = new iD.osmNode({ id: 'a', loc: [0, 0] });
+            var b = new iD.osmNode({ id: 'b', loc: [1, 0] });
+            var c = new iD.osmNode({ id: 'c', loc: [1, 1] });
+            var d = new iD.osmNode({ id: 'd', loc: [0, 1] });
+            var p = new iD.osmNode({ id: 'p', loc: [2, 1] });
+            var f = new iD.osmNode({ id: 'f', loc: [2, 2] });
+            var q = new iD.osmNode({ id: 'q', loc: [1, 2] });
+            var wA = new iD.osmWay({ id: 'wA', nodes: ['a', 'b', 'c', 'd', 'a'] });
+            var wB = new iD.osmWay({ id: 'wB', nodes: ['c', 'p', 'f', 'q', 'c'] });
+            var g = new iD.coreGraph([a, b, c, d, p, f, q, wA, wB]);
+
+            expect(iD.actionMergePolygon(['wA', 'wB']).disabled(g)).toBeFalsy();
+        });
+
+        it('allows merging disjoint and nested polygons', function() {
+            expect(iD.actionMergePolygon(['w0', 'w5']).disabled(graph)).toBeFalsy();
+            expect(iD.actionMergePolygon(['w0', 'w1']).disabled(graph)).toBeFalsy();
+        });
+    });
 });
