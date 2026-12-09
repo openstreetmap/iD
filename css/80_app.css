@@ -5694,6 +5694,30 @@ button.conflicts-button {
     margin-right: 0;
 }
 
+.notice .far-edits-notice {
+    display: inline-flex;
+    align-items: center;
+    margin: auto;
+    max-width: 460px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    gap: 8px;
+}
+.notice .far-edits-save {
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    color: inherit;
+    font-weight: inherit;
+    gap: 8px;
+}
+.notice .far-edits-dismiss {
+    background: transparent;
+    color: inherit;
+    padding: 2px 4px;
+}
+
 
 /* Tooltips
 ------------------------------------------------------- */
