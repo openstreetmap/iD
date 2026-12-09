@@ -35,7 +35,22 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [@xxxx]: https://github.com/xxxx
 -->
 
-# Unreleased (2.43.0-dev)
+# Unreleased (2.44.0-dev)
+
+#### :sparkles: Usability & Accessibility
+#### :scissors: Operations
+#### :camera: Street-Level
+#### :white_check_mark: Validation
+#### :bug: Bugfixes
+#### :earth_asia: Localization
+* Don't show postcode and city for the address field in Belgium ([thread](https://community.openstreetmap.org/t/hide-postcode-and-city-fields-in-id-in-belgium/149493))
+#### :hourglass: Performance
+#### :mortar_board: Walkthrough / Help
+#### :hammer: Development
+
+
+# Unreleased (2.43.0)
+##### 2026-Dec-09
 
 #### :sparkles: Usability & Accessibility
 * Include upcoming events from [OpenStreetMap Calendar](osmcal.org) in post-upload dialog ([#12678])
