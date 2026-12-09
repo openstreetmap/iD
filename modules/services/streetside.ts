@@ -693,6 +693,7 @@ export default new class BingStreetside implements IStreetSide {
    * showViewer()
    */
   showViewer(context: coreContext) {
+    context.ui().photoviewer.restore();
     const wrap = context.container().select('.photoviewer');
     const isHidden = wrap.selectAll('.photo-wrapper.ms-wrapper.hide').size();
 
