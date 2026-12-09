@@ -533,7 +533,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
 
         var way = context.hasEntity(wayID);
         if (!way || way.isDegenerate()) {
-            drawWay.cancel();
+            drawWay.cancel(true);
             return;
         }
 
@@ -547,12 +547,18 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
 
 
     // Cancel the draw operation, delete everything, and return to browse mode.
-    drawWay.cancel = function() {
+    drawWay.cancel = function(resetToStartGraph) {
         context.pauseChangeDispatch();
-        // remove the temporary draw node
-        context.pop(1);
-        _didResolveTempEdit = true;
-        context.perform(() => startGraph, t(`operations.delete.annotation.${_wayGeometry}`));
+        if (resetToStartGraph) {
+            while (context.graph() !== startGraph) {
+                context.pop();
+            }
+        } else {
+            // remove the temporary draw node
+            context.pop(1);
+            _didResolveTempEdit = true;
+            context.perform(() => startGraph, t(`operations.delete.annotation.${_wayGeometry}`));
+        }
         context.enter(modeBrowse(context));
         context.resumeChangeDispatch();
 
