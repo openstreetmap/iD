@@ -61,6 +61,19 @@ li.list-item-photos.active:after {
     z-index: 50;
 }
 
+.photoviewer button.set-photo-date-from-viewer {
+    border-radius: 0;
+    padding: 5px;
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    z-index: 50;
+}
+
+.photoviewer button.set-photo-from-viewer ~ button.set-photo-date-from-viewer {
+    left: 34px;
+}
+
 .photoviewer button.resize-handle-xy {
     border-radius: 0;
     position: absolute;
