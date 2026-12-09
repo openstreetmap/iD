@@ -86,6 +86,15 @@ function abortUnwantedRequests(cache, visibleTiles) {
     });
 }
 
+// d3-fetch rejects with a plain Error whose message starts with the HTTP
+// status, and it doesn't expose the Response.  Recreate an ApiError from it.
+// https://github.com/d3/d3-fetch/issues/27
+function apiErrorFromFetch(err) {
+    const match = (err.message || '').match(/^\d{3}/);
+    return match ? new ApiError(err.message, +match[0], { cause: err }) : err;
+}
+
+
 function getNodesJSON(obj) {
     var elems = obj.nodes;
     var nodes = new Array(elems.length);
@@ -470,15 +479,7 @@ export default {
                 })
                 .catch(function(err) {
                     if (err.name === 'AbortError') return;
-                    // d3-fetch includes status in the error message,
-                    // but we can't access the response itself
-                    // https://github.com/d3/d3-fetch/issues/27
-                    var match = err.message.match(/^\d{3}/);
-                    if (match) {
-                        done(new ApiError(err.message, +match[0], { cause: err }));
-                    } else {
-                        done(err.message);
-                    }
+                    done(apiErrorFromFetch(err));
                 });
             return controller;
         }
@@ -793,7 +794,7 @@ export default {
         var errback = wrapcb(this, done, _connectionID);
         d3_json(url)
             .then(function(data) { errback(null, data); })
-            .catch(function(err) { errback(err.message); });
+            .catch(function(err) { errback(apiErrorFromFetch(err)); });
 
         function done(err, payload) {
             if (err) {
