@@ -13,7 +13,8 @@ import { utilArrayDifference, utilArrayIdentical } from '../../util/array';
 import { utilGetSetValue, utilNoAuto, utilRebind, utilTagDiff } from '../../util';
 import { allowUpperCaseTagValues } from '../../osm/tags';
 import { fileFetcher } from '../../core';
-import { utilDecodeLineBreaks, utilEncodeLineBreaks } from '../../util/util';
+import { utilDecodeLineBreaks, utilEncodeLineBreaks, utilCombinedTagCounts } from '../../util/util';
+import { formatMultipleValues } from '../fields/tag_title';
 
 
 export function uiSectionRawTagEditor(id, context) {
@@ -239,7 +240,7 @@ export function uiSectionRawTagEditor(id, context) {
                 var key = row.select('input.key');      // propagate bound data
                 var value = row.select('input.value');  // propagate bound data
 
-                if (_entityIDs && taginfo && _state !== 'hover') {
+                if (_entityIDs && _state !== 'hover' && (taginfo || Array.isArray(d.value))) {
                     bindTypeahead(key, value);
                 }
 
@@ -286,7 +287,7 @@ export function uiSectionRawTagEditor(id, context) {
                 return Array.isArray(d.value);
             })
             .attr('placeholder', function(d) {
-                return Array.isArray(d.value) ? t('inspector.multiple_values') : null;
+                return Array.isArray(d.value) ? formatMultipleValues(_tags, d.key) : null;
             })
             .attr('readonly', function(d) {
                 return isReadOnly(d) || null;
@@ -418,19 +419,27 @@ export function uiSectionRawTagEditor(id, context) {
                 .fetcher(function(value, callback) {
                     var keyString = utilGetSetValue(key);
                     if (!_tags[keyString]) return;
+                    const tagCounts = utilCombinedTagCounts(_tags, keyString)?.counts;
                     var data = _tags[keyString].map(function(tagValue) {
+                        const count = tagCounts?.get(tagValue);
                         if (!tagValue) {
+                            const label = count !== undefined
+                                ? t('inspector.title_count', { title: t('inspector.unset'), count: count })
+                                : t('inspector.unset');
                             return {
                                 value: ' ',
-                                title: t('inspector.empty'),
+                                title: label,
                                 display: selection => selection.text('')
                                     .classed('virtual-option', true)
-                                    .call(t.append('inspector.empty'))
+                                    .text(label)
                             };
                         }
                         return {
                             value: utilEncodeLineBreaks(tagValue),
-                            title: tagValue
+                            title: tagValue,
+                            display: count !== undefined
+                                ? t.append('inspector.title_count', { title: tagValue, count: count })
+                                : undefined
                         };
                     });
                     callback(data);

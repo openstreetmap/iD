@@ -6,6 +6,7 @@ import { uiCombobox } from '../combobox';
 import { t, localizer } from '../../core/localizer';
 import { utilGetSetValue, utilNoAuto, utilRebind, utilTotalExtent } from '../../util';
 import { likelyRawNumberFormat } from './input';
+import { formatMultipleValues } from './tag_title';
 
 
 export function uiFieldRoadheight(field, context) {
@@ -196,10 +197,10 @@ export function uiFieldRoadheight(field, context) {
 
         utilGetSetValue(primaryInput, typeof primaryValue === 'string' ? primaryValue : '')
             .attr('title', isMixed ? primaryValue.filter(Boolean).join('\n') : null)
-            .attr('placeholder', isMixed ? t('inspector.multiple_values') : t('inspector.unknown'))
+            .attr('placeholder', isMixed ? formatMultipleValues(tags, field.key) : t('inspector.unknown'))
             .classed('mixed', isMixed);
         utilGetSetValue(secondaryInput, typeof secondaryValue === 'string' ? secondaryValue : '')
-            .attr('placeholder', isMixed ? t('inspector.multiple_values') : (_isImperial ? inchesPlaceholder : null))
+            .attr('placeholder', isMixed ? formatMultipleValues(tags, field.key) : (_isImperial ? inchesPlaceholder : null))
             .classed('mixed', isMixed)
             .classed('disabled', !_isImperial)
             .attr('readonly', _isImperial ? null : 'readonly');

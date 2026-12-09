@@ -14,6 +14,7 @@ import { isColorValid } from '../../osm/tags';
 import { uiLengthIndicator } from '..';
 import { uiTooltip } from '../tooltip';
 import { utilIsValidURL } from '../../util/util';
+import { formatMultipleValues } from './tag_title';
 
 export {
     uiFieldText as uiFieldColour,
@@ -558,7 +559,7 @@ export function uiFieldText(field, context) {
 
         utilGetSetValue(input, val, shouldUpdate)
             .attr('title', isMixed ? [...vals].join('\n') : undefined)
-            .attr('placeholder', isMixed ? t('inspector.multiple_values') : (field.placeholder() || t('inspector.unknown')))
+            .attr('placeholder', isMixed ? formatMultipleValues(_tags, field.key) : (field.placeholder() || t('inspector.unknown')))
             .classed('mixed', isMixed);
 
         if (field.type === 'number' || field.type === 'integer') {

@@ -10,6 +10,7 @@ import { uiTooltip } from '../tooltip';
 import { uiCombobox } from '../combobox';
 import { utilArrayUniq, utilGetSetValue, utilNoAuto, utilRebind, utilTotalExtent, utilUniqueDomId } from '../../util';
 import { uiLengthIndicator } from '../length_indicator';
+import { formatMultipleValues } from './tag_title';
 
 var _languagesArray = [];
 
@@ -469,7 +470,7 @@ export function uiFieldLocalized(field, context) {
                 return Array.isArray(d.value) ? d.value.filter(Boolean).join('\n') : null;
             })
             .attr('placeholder', function(d) {
-                return Array.isArray(d.value) ? t('inspector.multiple_values') : t('translate.localized_translation_name');
+                return Array.isArray(d.value) ? formatMultipleValues(_tags, d.key) : t('translate.localized_translation_name');
             })
             .attr('lang', function (d) {
                 return d.lang;
@@ -487,7 +488,7 @@ export function uiFieldLocalized(field, context) {
 
         utilGetSetValue(input, typeof tags[field.key] === 'string' ? tags[field.key] : '')
             .attr('title', isMixed ? tags[field.key].filter(Boolean).join('\n') : undefined)
-            .attr('placeholder', isMixed ? t('inspector.multiple_values') : field.placeholder())
+            .attr('placeholder', isMixed ? formatMultipleValues(tags, field.key) : field.placeholder())
             .classed('mixed', isMixed);
 
         calcMultilingual(tags);

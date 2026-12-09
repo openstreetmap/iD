@@ -143,7 +143,7 @@ describe('iD.uiFieldAccess', function() {
             {highway: 'primary', foot: 'no', vehicle: 'no'}
         ];
         access.tags(tags);
-        expect(selection.selectAll('.preset-input-access-foot').attr('placeholder')).toEqual(iD.localizer.t('inspector.multiple_values'));
+        expect(selection.selectAll('.preset-input-access-foot').attr('placeholder')).toEqual('2 values');
         expect(selection.selectAll('.preset-input-access-bicycle').attr('placeholder')).toEqual('no');
         expect(selection.selectAll('.preset-input-access-motor_vehicle').attr('placeholder')).toEqual(iD.localizer.t('inspector.multiple_values'));
     });

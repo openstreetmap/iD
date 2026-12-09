@@ -413,9 +413,16 @@ export function utilEntityRoot(entityType: 'node' | 'way' | 'relation'): 'n' | '
 //   service: [ 'driveway', 'parking_aisle' ],
 //   width: [ '3', undefined ]
 // }
+export interface CombinedTagCounts {
+    counts: Map<TagValue | undefined, number>;
+    valueCount: number;
+    unsetCount: number;
+}
+
 export function utilCombinedTags(entityIDs: EntityID[], graph: coreGraph): TagsMulti {
     const tags: TagsMulti = {};
     const tagCounts: { [key: TagKey]: number } = {};
+    const tagCountsByKey: { [key: TagKey]: Map<TagValue | undefined, number> } = {};
     const allKeys: Set<TagKey> = new Set();
     const allTags: Tags[] = [];
 
@@ -458,6 +465,13 @@ export function utilCombinedTags(entityIDs: EntityID[], graph: coreGraph): TagsM
             const tagHash = key + '=' + value;
             if (!tagCounts[tagHash]) tagCounts[tagHash] = 0;
             tagCounts[tagHash] += 1;
+
+            let countsMap = tagCountsByKey[key];
+            if (!countsMap) {
+                countsMap = new Map();
+                tagCountsByKey[key] = countsMap;
+            }
+            countsMap.set(value, (countsMap.get(value) || 0) + 1);
         }
     }
 
@@ -478,7 +492,31 @@ export function utilCombinedTags(entityIDs: EntityID[], graph: coreGraph): TagsM
         });
     }
 
-    return Object.defineProperty(tags, Symbol.for('allTags'), { enumerable: false, value: allTags });
+    Object.defineProperty(tags, Symbol.for('allTags'), { enumerable: false, value: allTags });
+    Object.defineProperty(tags, Symbol.for('tagCounts'), { enumerable: false, value: tagCountsByKey });
+    return tags;
+}
+
+export function utilCombinedTagCounts(tags: TagsMulti | undefined, key: TagKey): CombinedTagCounts | undefined {
+    if (!tags) return undefined;
+
+    const storedCounts = (tags as any)[Symbol.for('tagCounts')] as { [k: TagKey]: Map<TagValue | undefined, number> } | undefined;
+    let counts = storedCounts?.[key];
+
+    if (!counts) {
+        const allTags = (tags as any)[Symbol.for('allTags')] as Tags[] | undefined;
+        if (!allTags || !allTags.length) return undefined;
+
+        counts = new Map();
+        for (const entityTags of allTags) {
+            const value = entityTags[key];
+            counts.set(value, (counts.get(value) || 0) + 1);
+        }
+    }
+
+    const unsetCount = counts.get(undefined) || 0;
+    const valueCount = counts.size - (counts.has(undefined) ? 1 : 0);
+    return { counts, valueCount, unsetCount };
 }
 
 

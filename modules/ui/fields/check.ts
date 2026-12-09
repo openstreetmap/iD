@@ -11,7 +11,7 @@ import { svgIcon } from '../../svg/icon';
 import { utilCheckTagDictionary } from '../../util';
 import { osmOneWayBackwardTags, osmOneWayBiDirectionalTags, osmOneWayForwardTags, osmOneWayTags } from '../../osm/tags';
 import type { EntityId } from '../../osm';
-import { formatTag } from './tag_title';
+import { formatMultipleValues, formatTag } from './tag_title';
 import { uiTooltip } from '../tooltip';
 
 export { uiFieldCheck as uiFieldDefaultCheck };
@@ -235,7 +235,7 @@ export function uiFieldCheck(field: any, context: iD.Context) {
         const textForValue = textFor(_value);
         text.text('');
         text.call(isMixed
-                ? t.append('inspector.multiple_values')
+                ? (selection: d3.Selection) => selection.text(formatMultipleValues(tags, field.key))
                 : typeof textForValue === 'string'
                     ? (selection: d3.Selection) => selection.text(textForValue)
                     : textForValue)

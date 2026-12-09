@@ -8,6 +8,7 @@ import {
     utilRebind
 } from '../../util';
 import { uiLengthIndicator } from '..';
+import { formatMultipleValues } from './tag_title';
 
 
 export function uiFieldTextarea(field, context) {
@@ -67,7 +68,7 @@ export function uiFieldTextarea(field, context) {
 
         utilGetSetValue(input, !isMixed && tags[field.key] ? tags[field.key] : '')
             .attr('title', isMixed ? tags[field.key].filter(Boolean).join('\n') : undefined)
-            .attr('placeholder', isMixed ? t('inspector.multiple_values') : (field.placeholder() || t('inspector.unknown')))
+            .attr('placeholder', isMixed ? formatMultipleValues(tags, field.key) : (field.placeholder() || t('inspector.unknown')))
             .classed('mixed', isMixed);
 
         if (!isMixed) {
