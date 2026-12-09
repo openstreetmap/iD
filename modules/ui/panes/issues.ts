@@ -1,3 +1,4 @@
+import type { coreContext } from '../../core';
 import { t } from '../../core/localizer';
 import { uiPane } from '../pane';
 
@@ -6,7 +7,7 @@ import { uiSectionValidationOptions } from '../sections/validation_options';
 import { uiSectionValidationRules } from '../sections/validation_rules';
 import { uiSectionValidationStatus } from '../sections/validation_status';
 
-export function uiPaneIssues(context) {
+export function uiPaneIssues(context: coreContext) {
 
     var issuesPane = uiPane('issues', context)
         .key(t('issues.key'))
