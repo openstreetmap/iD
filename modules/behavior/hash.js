@@ -41,6 +41,7 @@ function getNewHash(arg) {
 export function patchHash(updater) {
     if (!updater || !['function', 'object'].includes(typeof updater)) return false;
 
+    const previous = utilStringQs(window.location.hash);
     const latestHash = getNewHash(updater);
     if (!latestHash || window.location.hash === latestHash) return false;
 
@@ -49,13 +50,18 @@ export function patchHash(updater) {
     window.history.replaceState(null, '', latestHash);
 
     // trigger change event
-    dispatch.call('change');
+    const updated = utilStringQs(latestHash);
+    dispatch.call('change', undefined, updated, previous);
 
     // save last used map location for future
     const { map } = utilStringQs(latestHash);
     if (map) prefs('map-location', map);
 
     return true;
+}
+
+export function onHashUpdate(listener) {
+    dispatch.on('change.photoWindow', listener);
 }
 
 export function behaviorHash(context) {

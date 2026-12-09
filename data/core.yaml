@@ -917,6 +917,9 @@ en:
       tooltip: "Shows only photos that are newer than the selected date"
       label_all: "All photos visible."
       label_date: "Showing photos newer than {date}."
+  photoviewer:
+    open_in_new_window: Open in new window
+    popup_blocked: Your browser blocked the photo window.
   feature:
     points:
       description: Points

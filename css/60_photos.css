@@ -27,6 +27,41 @@ li.list-item-photos.active:after {
     padding: 5px;
     background-color: var(--bg-color);
 }
+
+.ideditor.photo-window .photoviewer {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+.ideditor.photo-window .photoviewer button.resize-handle-xy,
+.ideditor.photo-window .photoviewer button.resize-handle-x,
+.ideditor.photo-window .photoviewer button.resize-handle-y,
+.ideditor.photo-window .photoviewer button.set-photo-from-viewer,
+.ideditor.photo-window .photoviewer button.open-photo-window {
+    display: none;
+}
+.ideditor.photo-window .top-toolbar,
+.ideditor.photo-window .map-footer,
+.ideditor.photo-window .sidebar,
+.ideditor.photo-window .map-controls-wrap {
+    display: none !important;
+}
+
+.photoviewer button.open-photo-window {
+    position: absolute;
+    inset-inline-end: 35px;
+    top: 5px;
+    z-index: 50;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 20px;
+    line-height: 1;
+}
 .ideditor[dir='ltr'] .photoviewer {
     margin-left: 10px;
     margin-right: 2px;

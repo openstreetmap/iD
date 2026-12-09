@@ -15,6 +15,8 @@ export function rendererPhotos(context) {
     var _fromDate;
     var _toDate;
     var _usernames;
+    var _photoWindowRequestID = 0;
+    var _photoWindowSelectionID = 0;
 
     function photos() {}
 
@@ -32,6 +34,72 @@ export function rendererPhotos(context) {
      */
     photos.overlayLayerIDs = function() {
         return _layerIDs;
+    };
+
+    /**
+     * Select a photo already present in this editor's service cache.
+     * Returns false when the other window's photo is not available locally.
+     */
+    photos.selectPhoto = async function(serviceId, photoId, location) {
+        if (!_layerIDs.includes(serviceId) || typeof photoId !== 'string' || !/^[\w.-]{1,200}$/.test(photoId)) {
+            return false;
+        }
+
+        var service = services[serviceId];
+        if (!service || typeof service.cachedImage !== 'function' ||
+            typeof service.ensureViewerLoaded !== 'function' || typeof service.showViewer !== 'function') {
+            return false;
+        }
+
+        var layer = context.layers().layer(serviceId);
+        if (layer && !layer.enabled()) layer.enabled(true);
+
+        var hasLocation = Array.isArray(location) && location.length === 2 &&
+            location.every(Number.isFinite) && Math.abs(location[0]) <= 180 && Math.abs(location[1]) <= 90;
+        var image = service.cachedImage(photoId);
+        if (!image && (!hasLocation || typeof service.on !== 'function')) return false;
+
+        var selectionID = ++_photoWindowSelectionID;
+        if (image && hasLocation) context.map().centerEase(location);
+        if (!image) {
+            image = await new Promise(resolve => {
+                let timeout;
+                let settled = false;
+                const eventType = 'loadedImages.photoWindow' + (++_photoWindowRequestID);
+                function finish(value) {
+                    if (settled) return;
+                    settled = true;
+                    service.on(eventType, null);
+                    window.removeEventListener('pagehide', cancel);
+                    clearTimeout(timeout);
+                    resolve(value);
+                }
+                function loaded() {
+                    const cached = service.cachedImage(photoId);
+                    if (!cached) return;
+                    finish(cached);
+                }
+                function cancel() { finish(null); }
+                service.on(eventType, loaded);
+                window.addEventListener('pagehide', cancel, { once: true });
+                timeout = setTimeout(function() {
+                    finish(null);
+                }, 15000);
+                context.map().centerEase(location);
+                loaded();
+            });
+        }
+        if (!image || selectionID !== _photoWindowSelectionID) return false;
+
+        await service.ensureViewerLoaded(context);
+        if (selectionID !== _photoWindowSelectionID) return false;
+        if (serviceId === 'mapillary') {
+            service.selectImage(image);
+        } else {
+            service.selectImage(context, photoId);
+        }
+        service.showViewer(context);
+        return true;
     };
 
     /**

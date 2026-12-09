@@ -7,15 +7,17 @@ import { localizer, t } from '../core/localizer';
 import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { svgIcon } from '../svg/icon';
 import { utilGetDimensions } from '../util/dimensions';
-import { utilRebind } from '../util';
+import { utilRebind, utilStringQs } from '../util';
 import { services } from '../services';
 import { uiTooltip } from './tooltip';
 import { actionChangeTags } from '../actions';
 import { geoSphericalDistance } from '../geo';
+import { uiPhotoWindow } from './photo_window';
 
 export function uiPhotoviewer(context) {
 
     var dispatch = d3_dispatch('resize');
+    const photoWindow = uiPhotoWindow(context);
 
     var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
 
@@ -27,6 +29,10 @@ export function uiPhotoviewer(context) {
             .attr('class', 'thumb-hide')
             .attr('title', t('icons.close'))
             .on('click', function () {
+                if (photoWindow.isPopup) {
+                    photoWindow.close();
+                    return;
+                }
                 for (const service of Object.values(services)) {
                     if (typeof service.hideViewer === 'function') {
                         service.hideViewer(context);
@@ -35,6 +41,23 @@ export function uiPhotoviewer(context) {
             })
             .append('div')
             .call(svgIcon('#iD-icon-close'));
+
+        selection
+            .append('button')
+            .attr('class', 'open-photo-window')
+            .attr('title', t('photoviewer.open_in_new_window'))
+            .attr('aria-label', t('photoviewer.open_in_new_window'))
+            .text('↗')
+            .on('click', function(event) {
+                event.preventDefault();
+                event.stopPropagation();
+                const photo = utilStringQs(window.location.hash).photo;
+                const parts = photo && photo.split('/');
+                if (!parts || parts.length !== 2) return;
+                if (!photoWindow.open({ service: parts[0], id: parts[1] })) {
+                    context.ui().flash.label(t('photoviewer.popup_blocked'))();
+                }
+            });
 
         function preventDefault(d3_event) {
             d3_event.preventDefault();
