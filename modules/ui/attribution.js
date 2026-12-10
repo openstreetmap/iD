@@ -1,10 +1,45 @@
-import { throttle } from 'es-toolkit';
+import { debounce, throttle } from 'es-toolkit';
 import { select as d3_select } from 'd3-selection';
 import { t } from '../core/localizer';
 
 
 export function uiAttribution(context) {
   let _selection = d3_select(null);
+  let vintageRequest;
+
+  function showVintage(years) {
+    _selection.selectAll('.base-layer-attribution .attribution')
+      .selectAll('.attribution-vintage')
+      .data(years ? [years] : [])
+      .join('span')
+      .attr('class', 'attribution-text attribution-vintage')
+      .text(d => t('background.imagery_vintage', { years: d }));
+  }
+
+  const fetchVintage = debounce((request) => {
+    const { source, tile } = request;
+    source.getMetadata(context.map().center(), tile, (err, metadata) => {
+      if (!err && vintageRequest === request) {
+        showVintage(metadata?.vintage?.years);
+      }
+    });
+  }, 400);
+
+  function updateVintage() {
+    const source = context.background().baseLayerSource();
+    const image = context.container().select('.layer-background img.tile-center');
+    const tile = image.empty() ? null : image.datum();
+
+    if (tile && tile.source === source) {
+      if (vintageRequest?.source === source && vintageRequest.tile.url === tile.url) return;
+      vintageRequest = { source, tile };
+      fetchVintage(vintageRequest);
+    } else {
+      vintageRequest = undefined;
+      fetchVintage.cancel();
+    }
+    showVintage();
+  }
 
 
   function render(selection, data, klass) {
@@ -91,11 +126,16 @@ export function uiAttribution(context) {
     _selection = selection;
 
     context.background()
-      .on('change.attribution', update);
+      .on('change.attribution', () => {
+        update();
+        updateVintage();
+      });
 
     context.map()
-      .on('move.attribution', throttle(update, 400, { edges: ['trailing'] }));
+      .on('move.attribution', throttle(update, 400, { edges: ['trailing'] }))
+      .on('drawn.attribution', updateVintage);
 
     update();
+    updateVintage();
   };
 }
