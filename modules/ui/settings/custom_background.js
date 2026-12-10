@@ -2,7 +2,7 @@ import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { marked } from 'marked';
 
 import { prefs } from '../../core/preferences';
-import { localizer, t } from '../../core/localizer';
+import { t } from '../../core/localizer';
 import { uiConfirm } from '../confirm';
 import { utilNoAuto, utilRebind } from '../../util';
 import { utilSanitizeHTML } from '../../util/sanitize';
@@ -34,25 +34,25 @@ export function uiSettingsCustomBackground() {
         var textSection = modal.select('.modal-section.message-text');
 
         var instructions = `
-${localizer.t_html('settings.custom_background.instructions.info')}
+${t('settings.custom_background.instructions.info')}
 
-${localizer.t_html('settings.custom_background.instructions.license_disclaimer')}
-[${localizer.t_html('settings.custom_background.instructions.license_faq')}](${t('settings.custom_background.instructions.license_faq_url')})
+${t('settings.custom_background.instructions.license_disclaimer')}
+[${t('settings.custom_background.instructions.license_faq')}](${t('settings.custom_background.instructions.license_faq_url')})
 
-#### ${localizer.t_html('settings.custom_background.instructions.wms.tokens_label')}
-* ${localizer.t_html('settings.custom_background.instructions.wms.tokens.proj')}
-* ${localizer.t_html('settings.custom_background.instructions.wms.tokens.wkid')}
-* ${localizer.t_html('settings.custom_background.instructions.wms.tokens.dimensions')}
-* ${localizer.t_html('settings.custom_background.instructions.wms.tokens.bbox')}
+#### ${t('settings.custom_background.instructions.wms.tokens_label')}
+* ${t('settings.custom_background.instructions.wms.tokens.proj')}
+* ${t('settings.custom_background.instructions.wms.tokens.wkid')}
+* ${t('settings.custom_background.instructions.wms.tokens.dimensions')}
+* ${t('settings.custom_background.instructions.wms.tokens.bbox')}
 
-#### ${localizer.t_html('settings.custom_background.instructions.tms.tokens_label')}
-* ${localizer.t_html('settings.custom_background.instructions.tms.tokens.xyz')}
-* ${localizer.t_html('settings.custom_background.instructions.tms.tokens.flipped_y')}
-* ${localizer.t_html('settings.custom_background.instructions.tms.tokens.switch')}
-* ${localizer.t_html('settings.custom_background.instructions.tms.tokens.quadtile')}
-* ${localizer.t_html('settings.custom_background.instructions.tms.tokens.scale_factor')}
+#### ${t('settings.custom_background.instructions.tms.tokens_label')}
+* ${t('settings.custom_background.instructions.tms.tokens.xyz')}
+* ${t('settings.custom_background.instructions.tms.tokens.flipped_y')}
+* ${t('settings.custom_background.instructions.tms.tokens.switch')}
+* ${t('settings.custom_background.instructions.tms.tokens.quadtile')}
+* ${t('settings.custom_background.instructions.tms.tokens.scale_factor')}
 
-#### ${localizer.t_html('settings.custom_background.instructions.example')}
+#### ${t('settings.custom_background.instructions.example')}
     ${example}
 `;
 
