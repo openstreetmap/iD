@@ -43,7 +43,7 @@ export function uiSectionMapStyleOptions(context: iD.Context) {
         change: any,
         active: (d: string) => boolean
     ) {
-        let items = selection.selectAll<HTMLLIElement, any>('li')
+        let items = selection.selectAll<HTMLLIElement, MapStyle>('li')
             .data(data);
 
         // Exit
@@ -53,9 +53,9 @@ export function uiSectionMapStyleOptions(context: iD.Context) {
         // Enter
         const enter = items.enter()
             .append('li')
-            .call((uiTooltip() as any)
-                .title((d: MapStyle) => t.append(`${name}.${d}.tooltip`))
-                .keys((d: MapStyle) => {
+            .call(uiTooltip<HTMLLIElement, MapStyle>()
+                .title((d) => t.append(`${name}.${d}.tooltip`))
+                .keys((d) => {
                     let key = (d === 'wireframe' ? t('area_fill.wireframe.key') : null);
                     if (d === 'highlight_edits') key = t('map_data.highlight_edits.key');
                     return key ? [key] : null;
@@ -74,7 +74,7 @@ export function uiSectionMapStyleOptions(context: iD.Context) {
 
         label
             .append('span')
-            .each(function(d: string) {
+            .each(function(d) {
                 d3_select(this).call(t.append(`${name}.${d}.description`));
             });
 

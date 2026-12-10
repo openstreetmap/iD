@@ -1,78 +1,54 @@
-import { select as d3_select } from 'd3-selection';
+import { select as d3_select, type ValueFn } from 'd3-selection';
+import { getSet } from '../util/class';
 
 var _popoverID = 0;
 
-export function uiPopover(klass) {
+export type Placement = 'top' | 'bottom' | 'left' | 'right';
+export type Alignment = 'leading' | 'center' | 'trailing';
+export type DisplayType = 'hover' | 'clickFocus' | '';
+
+export interface uiPopover<This extends HTMLElement = HTMLElement, T = unknown> {
+    (selection: d3.Selection<This>): void;
+    displayType: GetSet<this, DisplayType>;
+    hasArrow: GetSet<this, boolean>;
+    placement: GetSet<this, Placement>;
+    alignment: GetSet<this, Alignment>;
+    scrollContainer: GetSet<this, d3.Selection<HTMLElement>>;
+    content: GetSet<this, ValueFn<This, T, d3.Selector> | undefined>;
+    isShown(): boolean;
+    show(): void;
+    updateContent(): void;
+    hide(): void;
+    toggle(): void;
+    destroy(selection: d3.Selection<This>, selector?: string): void;
+    destroyAny(selection: d3.Selection<This>): void;
+}
+
+export function uiPopover<This extends HTMLElement = HTMLElement, T = unknown>(klass: string) {
     var _id = _popoverID++;
-    var _anchorSelection = d3_select(null);
-    var popover = function(selection) {
+    var _anchorSelection: d3.Selection<This> = d3_select(null!);
+
+    const popover: uiPopover<This, T> = function(selection) {
         _anchorSelection = selection;
         selection.each(setup);
     };
     var _animation = false;
-    var _placement = 'top'; // top, bottom, left, right
-    var _alignment = 'center';  // leading, center, trailing
-    var _scrollContainer = d3_select(null);
-    var _content;
-    var _displayType = '';
+    var _placement: Placement = 'top';
+    var _alignment: Alignment = 'center';
+    var _scrollContainer: d3.Selection<HTMLElement> = d3_select(null!);
+    var _content: ValueFn<This, T, d3.Selector> | undefined;
+    var _displayType: DisplayType = '';
     var _hasArrow = true;
 
     // use pointer events on supported platforms; fallback to mouse events
     var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
 
-    popover.displayType = function(val) {
-        if (arguments.length) {
-            _displayType = val;
-            return popover;
-        } else {
-            return _displayType;
-        }
-    };
-
-    popover.hasArrow = function(val) {
-        if (arguments.length) {
-            _hasArrow = val;
-            return popover;
-        } else {
-            return _hasArrow;
-        }
-    };
-
-    popover.placement = function(val) {
-        if (arguments.length) {
-            _placement = val;
-            return popover;
-        } else {
-            return _placement;
-        }
-    };
-
-    popover.alignment = function(val) {
-        if (arguments.length) {
-            _alignment = val;
-            return popover;
-        } else {
-            return _alignment;
-        }
-    };
-
-    popover.scrollContainer = function(val) {
-        if (arguments.length) {
-            _scrollContainer = val;
-            return popover;
-        } else {
-            return _scrollContainer;
-        }
-    };
-
-    popover.content = function(val) {
-        if (arguments.length) {
-            _content = val;
-            return popover;
-        } else {
-            return _content;
-        }
-    };
+    popover.displayType = getSet(popover, () => _displayType, _ => _displayType = _);
+    popover.hasArrow = getSet(popover, () => _hasArrow, _ => _hasArrow = _);
+    popover.placement = getSet(popover, () => _placement, _ => _placement = _);
+    popover.alignment = getSet(popover, () => _alignment, _ => _alignment = _);
+    popover.scrollContainer = getSet(popover, () => _scrollContainer, _ => _scrollContainer = _);
+    popover.content = getSet(popover, () => _content, _ => _content = _);
 
     popover.isShown = function() {
         var popoverSelection = _anchorSelection.select('.popover-' + _id);
@@ -120,10 +96,10 @@ export function uiPopover(klass) {
         selection.call(popover.destroy, '.popover');
     };
 
-    function setup() {
-        var anchor = d3_select(this);
+    function setup(this: This) {
+        var anchor = d3_select<This, T>(this);
         var animate = _animation;
-        var popoverSelection = anchor.selectAll('.popover-' + _id)
+        var popoverSelection = anchor.selectAll<HTMLDivElement, 0>('.popover-' + _id)
             .data([0]);
 
 
@@ -150,10 +126,10 @@ export function uiPopover(klass) {
         var display = _displayType;
 
         if (display === 'hover') {
-            var _lastNonMouseEnterTime;
-            anchor.on(_pointerPrefix + 'enter.popover', function(d3_event) {
+            var _lastNonMouseEnterTime: number;
+            anchor.on(_pointerPrefix + 'enter.popover', function(d3_event: PointerEvent | MouseEvent) {
 
-                if (d3_event.pointerType) {
+                if ('pointerType' in d3_event && d3_event.pointerType) {
                     if (d3_event.pointerType !== 'mouse') {
                         _lastNonMouseEnterTime = d3_event.timeStamp;
                         // only allow hover behavior for mouse input
@@ -171,17 +147,17 @@ export function uiPopover(klass) {
                 // don't show if buttons are pressed, e.g. during click and drag of map
                 if (d3_event.buttons !== 0) return;
 
-                show.apply(this, arguments);
+                show.apply(this);
             })
             .on(_pointerPrefix + 'leave.popover', function() {
-                hide.apply(this, arguments);
+                hide.apply(this);
             })
             // show on focus too for better keyboard navigation support
             .on('focus.popover', function() {
-                show.apply(this, arguments);
+                show.apply(this);
             })
             .on('blur.popover', function() {
-                hide.apply(this, arguments);
+                hide.apply(this);
             });
 
         } else if (display === 'clickFocus') {
@@ -201,16 +177,16 @@ export function uiPopover(klass) {
                 .attr('tabindex', 0)
                 .on('blur.popover', function() {
                     anchor.each(function() {
-                        hide.apply(this, arguments);
+                        hide.apply(this);
                     });
                 });
         }
     }
 
 
-    function show() {
-        var anchor = d3_select(this);
-        var popoverSelection = anchor.selectAll('.popover-' + _id);
+    function show(this: This) {
+        var anchor = d3_select<This, T>(this);
+        var popoverSelection = anchor.selectAll<HTMLElement, 0>('.popover-' + _id);
 
         if (popoverSelection.empty()) {
             // popover was removed somehow, put it back
@@ -224,32 +200,32 @@ export function uiPopover(klass) {
         var displayType = _displayType;
         if (displayType === 'clickFocus') {
             anchor.classed('active', true);
-            popoverSelection.node().focus();
+            popoverSelection.node()!.focus();
         }
 
         anchor.each(updateContent);
     }
 
-    function updateContent() {
+    function updateContent(this: This, ...args: Parameters<ValueFn<This, T, void>>) {
         var anchor = d3_select(this);
 
         if (_content) {
-            anchor.selectAll('.popover-' + _id + ' > .popover-inner')
-                .call(_content.apply(this, arguments));
+            anchor.selectAll<HTMLElement, 0>('.popover-' + _id + ' > .popover-inner')
+                .call(_content.apply(this, args));
         }
 
-        updatePosition.apply(this, arguments);
+        updatePosition.apply(this);
         // hack: update multiple times to fix instances where the absolute offset is
         // set before the dynamic popover size is calculated by the browser
-        updatePosition.apply(this, arguments);
-        updatePosition.apply(this, arguments);
+        updatePosition.apply(this);
+        updatePosition.apply(this);
     }
 
 
-    function updatePosition() {
+    function updatePosition(this: This) {
 
         var anchor = d3_select(this);
-        var popoverSelection = anchor.selectAll('.popover-' + _id);
+        var popoverSelection = anchor.selectAll<HTMLElement, 0>('.popover-' + _id);
 
         var scrollContainer = _scrollContainer;
         var scrollNode = scrollContainer && !scrollContainer.empty() && scrollContainer.node();
@@ -271,8 +247,8 @@ export function uiPopover(klass) {
         } else if (alignment === 'trailing') {
             alignFactor = 1;
         }
-        var anchorFrame = getFrame(anchor.node());
-        var popoverFrame = getFrame(popoverSelection.node());
+        var anchorFrame = getFrame(anchor.node()!);
+        var popoverFrame = getFrame(popoverSelection.node()!);
         var position;
 
         switch (placement) {
@@ -305,7 +281,7 @@ export function uiPopover(klass) {
         if (position) {
             if (scrollNode) {
                 const MIN_MARGIN = 10;
-                const popoverRect = popoverSelection.node().getBoundingClientRect();
+                const popoverRect = popoverSelection.node()!.getBoundingClientRect();
                 const scrollNodeRect = scrollNode.getBoundingClientRect();
                 const arrow = anchor.selectAll('.popover-' + _id + ' > .popover-arrow');
 
@@ -342,7 +318,7 @@ export function uiPopover(klass) {
                 .style('top', null);
         }
 
-        function getFrame(node) {
+        function getFrame(node: HTMLElement) {
             var positionStyle = d3_select(node).style('position');
             if (positionStyle === 'absolute' || positionStyle === 'static') {
                 return {
@@ -363,7 +339,7 @@ export function uiPopover(klass) {
     }
 
 
-    function hide() {
+    function hide(this: This) {
         var anchor = d3_select(this);
         if (_displayType === 'clickFocus') {
             anchor.classed('active', false);
@@ -372,11 +348,11 @@ export function uiPopover(klass) {
     }
 
 
-    function toggle() {
+    function toggle(this: This) {
         if (d3_select(this).select('.popover-' + _id).classed('in')) {
-            hide.apply(this, arguments);
+            hide.apply(this);
         } else {
-            show.apply(this, arguments);
+            show.apply(this);
         }
     }
 
