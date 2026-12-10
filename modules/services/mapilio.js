@@ -332,7 +332,9 @@ export default {
         if (!d) return this;
 
         let wrap = context.container().select('.photoviewer .mapilio-wrapper');
-        let attribution = wrap.selectAll('.photo-attribution').text('\u00A0');
+        let attribution = wrap.selectAll('.photo-attribution')
+            .attr('dir', 'ltr')
+            .text('\u00A0');
 
         let _username = '';
 
