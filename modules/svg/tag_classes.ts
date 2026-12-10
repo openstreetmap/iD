@@ -1,6 +1,7 @@
 import type { Geometry } from '@openstreetmap/id-tagging-schema';
 import { select as d3_select } from 'd3-selection';
-import { osmPathHighwayTagValues, osmPavedTags, osmSemipavedTags, osmLifecyclePrefixes } from '../osm/tags';
+import { osmPathHighwayTagValues, osmPavedTags, osmSemipavedTags, osmLifecyclePrefixes, osmOneWayTags } from '../osm/tags';
+import { utilCheckTagDictionary } from '../util';
 
 export type TagGetter<T> = (entity: T) => Tags;
 
@@ -43,6 +44,7 @@ export function svgTagClasses<T>() {
     };
 
 
+    // eslint-disable-next-line complexity
     tagClasses.getClassesString = function(t: Tags, value: string) {
         let primary, status;
 
@@ -124,6 +126,12 @@ export function svgTagClasses<T>() {
             if (!v || v === 'no' || k === primary) continue;
             classes.push('tag-' + k);
             classes.push('tag-' + k + '-' + v);
+        }
+
+        // to avoid bloating the css, everything in osmOneWayTags gets tag-oneway
+        // instead of its own css class
+        if (!t.oneway && utilCheckTagDictionary(t, osmOneWayTags)) {
+            classes.push('tag-oneway');
         }
 
         // For highways, look for surface tagging..

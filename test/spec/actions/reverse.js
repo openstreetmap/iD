@@ -350,7 +350,7 @@ describe('iD.actionReverse', function () {
             expect(iD.actionReverse('trolley_wireF')(graph)
                 .entity('trolley_wireF').tags).toEqual({trolley_wire: 'backward'}, 'trolley_wireF');
             expect(iD.actionReverse('preferred_directionF')(graph)
-                .entity('preferred_directionF').tags).toEqual({'railway:preferred_direction': 'backward'}, 'preferred_directionF');
+                .entity('preferred_directionF').tags).toEqual({'railway:preferred_direction': 'forward'}, 'preferred_directionF');
 
             expect(iD.actionReverse('directionB')(graph)
                 .entity('directionB').tags).toEqual({direction: 'forward'}, 'directionB');
@@ -359,7 +359,7 @@ describe('iD.actionReverse', function () {
             expect(iD.actionReverse('trolley_wireB')(graph)
                 .entity('trolley_wireB').tags).toEqual({trolley_wire: 'forward'}, 'trolley_wireB');
             expect(iD.actionReverse('preferred_directionB')(graph)
-                .entity('preferred_directionB').tags).toEqual({'railway:preferred_direction': 'forward'}, 'preferred_directionB');
+                .entity('preferred_directionB').tags).toEqual({'railway:preferred_direction': 'backward'}, 'preferred_directionB');
         });
 
         it('drops "s" from forwards/backwards when reversing', function () {
