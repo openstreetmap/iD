@@ -1,12 +1,12 @@
-import { json as d3_json } from 'd3-fetch';
 import type { Entities, Item, ItemId, PropertyId, SearchResponse, SearchResult, Site, SnakWithValue, Term, WbGetEntitiesResponse } from 'wikibase-sdk';
 
 import { utilQsString } from '../util';
 import { localizer } from '../core/localizer';
+import { handleApiErrors } from '../util/error';
 
 var apibase = 'https://www.wikidata.org/w/api.php?';
 var _wikidataCache: { [qId: ItemId]: Item } = {};
-const _inflight: { [qId: ItemId]: Promise<WikibaseApiResponse | undefined> } = {};
+const _inflight: { [qId: ItemId]: Promise<WikibaseApiResponse> } = {};
 
 export interface WikibaseApiResponse {
     success: 0 | 1;
@@ -62,9 +62,10 @@ export default {
             origin: '*'
         });
 
-        d3_json(url)
-            .then(_result => {
-                const result = _result as SearchResponse;
+        fetch(url)
+            .then(handleApiErrors)
+            .then((r): Promise<SearchResponse> => r.json())
+            .then(result => {
                 if (result && result.error) {
                     if (result.error.code === 'badvalue' &&
                         result.error.info.includes(lang) &&
@@ -103,9 +104,10 @@ export default {
             origin: '*'
         });
 
-        d3_json(url)
-            .then(function(_result) {
-                const result = _result as WikibaseApiResponse;
+        fetch(url)
+            .then(handleApiErrors)
+            .then((r): Promise<WikibaseApiResponse> => r.json())
+            .then(function(result) {
                 if (result && result.error) {
                     throw new Error(JSON.stringify(result.error));
                 }
@@ -151,11 +153,12 @@ export default {
             origin: '*'
         });
 
-        _inflight[qid] ||= d3_json(url);
+        _inflight[qid] ||= fetch(url)
+            .then(handleApiErrors)
+            .then((r) => r.json());
 
         return _inflight[qid]
-            .then(function(_result) {
-                const result = _result as WikibaseApiResponse;
+            .then(function(result) {
                 if (result && result.error) {
                     throw new Error(JSON.stringify(result.error));
                 }

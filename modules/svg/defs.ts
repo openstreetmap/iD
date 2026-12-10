@@ -1,7 +1,7 @@
-import { svg as d3_svg } from 'd3-fetch';
 import { select as d3_select } from 'd3-selection';
 
 import { utilArrayUniq } from '../util';
+import { handleApiErrors } from '../util/error';
 
 
 /*
@@ -318,8 +318,11 @@ export function svgDefs(context: iD.Context) {
                 var url = context.imagePath(d + '.svg');
                 var node = d3_select(this).node()!;
 
-                d3_svg(url)
-                    .then(function(svg) {
+                fetch(url)
+                    .then(handleApiErrors)
+                    .then(r => r.text())
+                    .then((text) => {
+                        const svg = new DOMParser().parseFromString(text, 'image/svg+xml');
                         node.appendChild(
                             d3_select(svg.documentElement).attr('id', 'ideditor-' + d).node()!
                         );
