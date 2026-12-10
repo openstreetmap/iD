@@ -52,7 +52,6 @@
     "translations": "node scripts/update_locales.js"
   },
   "dependencies": {
-    "@mapbox/geojson-area": "^0.3.0",
     "@mapbox/sexagesimal": "1.2.0",
     "@mapbox/vector-tile": "^3.0.0",
     "@rapideditor/country-coder": "~6.0.0",
@@ -92,7 +91,6 @@
     "@transifex/api": "^8.0.0",
     "@types/d3": "^7.4.3",
     "@types/geojson": "^7946.0.16",
-    "@types/mapbox__geojson-area": "^0.2.6",
     "@types/node": "^26.0.0",
     "@types/pannellum": "^2.5.2",
     "@types/which-polygon": "^2.2.5",
