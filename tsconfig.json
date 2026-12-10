@@ -10,7 +10,12 @@
         "module": "preserve",
         "moduleResolution": "bundler",
         "resolveJsonModule": true,
-        "types": ["vitest/globals", "vitest/jsdom", "pannellum"]
+        "types": [
+            "vitest/globals",
+            "vitest/jsdom",
+            "pannellum",
+            "trusted-types",
+        ],
     },
     "include": ["modules", "test"]
 }

@@ -269,10 +269,11 @@ export function uiPaneHelp(context) {
         return {
             title: t.addOrUpdate(helpkey + '.title'),
             _title: t(helpkey + '.title'),
-            sanitized_html: utilSanitizeHTML(marked(text.trim()))
+            sanitized_html: utilSanitizeHTML(marked(text.trim())
                 // use keyboard key styling for shortcuts
                 .replace(/<code>/g, '<kbd>')
                 .replace(/<\/code>/g, '<\/kbd>')
+            ),
         };
     });
 

@@ -8,10 +8,9 @@ import DOMPurify from 'dompurify';
  * @param dirty - The untrusted HTML string to sanitize
  * @returns The sanitized HTML string
  */
-export function utilSanitizeHTML(dirty: string): string {
-  if (!dirty) return '';
-
+export function utilSanitizeHTML(dirty: string): TrustedHTML {
   return DOMPurify.sanitize(dirty, {
+    RETURN_TRUSTED_TYPE: true,
     ADD_TAGS: ['use']
   });
 }
