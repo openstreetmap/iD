@@ -1,7 +1,6 @@
 import { throttle } from 'es-toolkit';
 import type { Dispatch } from 'd3-dispatch';
 import { geoBounds as d3_geoBounds, geoPath as d3_geoPath } from 'd3-geo';
-import { text as d3_text } from 'd3-fetch';
 import { select as d3_select } from 'd3-selection';
 import type { Feature as GeoJsonFeature, FeatureCollection } from 'geojson';
 import stringify from 'fast-json-stable-stringify';
@@ -13,6 +12,7 @@ import { services } from '../services';
 import { svgPath } from './helpers';
 import { utilDetect } from '../util/detect';
 import { utilArrayFlatten, utilArrayUnion, utilHashcode } from '../util';
+import { handleApiErrors } from '../util/error';
 
 interface Feature extends GeoJsonFeature {
     /** property added by iD */
@@ -498,7 +498,9 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
         var extension = getExtension(testUrl) || defaultExtension;
         if (extension) {
             _template = null;
-            d3_text(url)
+            fetch(url)
+                .then(handleApiErrors)
+                .then(r => r.text())
                 .then(function(data) {
                     drawData.setFile(extension, data);
                 })

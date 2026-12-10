@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 import { dispatch as d3_dispatch } from 'd3-dispatch';
-import { json as d3_json } from 'd3-fetch';
 import { zoom as d3_zoom, zoomIdentity as d3_zoomIdentity, type D3ZoomEvent } from 'd3-zoom';
 
 import RBush from 'rbush';
@@ -17,6 +16,7 @@ import type { PhotoFramePhoto } from './pannellum_photo';
 import type { Vec2 } from '../geo/vector';
 import type { coreContext } from '../core';
 import type { IStreetSide } from './streetside.def';
+import { handleApiErrors } from '../util/error';
 
 
 export interface KartaviewImage extends Partial<PhotoFramePhoto> {
@@ -156,7 +156,9 @@ function loadNextTilePage(which: 'images', currZoom: number, url: string, tile: 
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
     };
 
-    d3_json<ApiResponse>(url, options)
+    fetch(url, options)
+        .then(handleApiErrors)
+        .then((r): Promise<ApiResponse> => r.json())
         .then(function(data) {
             cache.loaded[id] = true;
             delete cache.inflight[id];
