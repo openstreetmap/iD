@@ -183,7 +183,7 @@ export const validationCloseNodes: CreateValidator = (context) => {
                             return (entity && entity2) ? t.append('issues.close_nodes.detached.message', {
                                 feature: utilDisplayLabel(entity, context.graph()),
                                 feature2: utilDisplayLabel(entity2, context.graph())
-                            }) : '';
+                            }) : null;
                         },
                         reference: showReference,
                         entityIds: [node.id, nearby.id],
@@ -245,7 +245,7 @@ export const validationCloseNodes: CreateValidator = (context) => {
                 severity: 'warning',
                 message: function(context) {
                     var entity = context.hasEntity(this.entityIds[0]);
-                    return entity ? t.append('issues.close_nodes.message', { way: utilDisplayLabel(entity, context.graph()) }) : '';
+                    return entity ? t.append('issues.close_nodes.message', { way: utilDisplayLabel(entity, context.graph()) }) : null;
                 },
                 reference: showReference,
                 entityIds: [way.id, node1.id, node2.id],

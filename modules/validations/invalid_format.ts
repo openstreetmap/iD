@@ -89,7 +89,7 @@ export const validationFormatting: CreateValidator = (context) => {
                     where: typeof keyOrField === 'string'
                         ? selection => selection.append('code').text(keyOrField)
                         : keyOrField.label()
-                }) : '';
+                }) : null;
             },
             dynamicFixes: function(context) {
                 if (this.data!.count > 1) return [];
@@ -173,7 +173,7 @@ export const validationFormatting: CreateValidator = (context) => {
             message: function(context) {
                 const entity = context.hasEntity(this.entityIds![0]);
                 return entity ? t.append('issues.invalid_format.wikimedia_commons.message',
-                    { feature: utilDisplayLabel(entity, context.graph()) }) : '';
+                    { feature: utilDisplayLabel(entity, context.graph()) }) : null;
             },
             entityIds: [entity.id]
         } satisfies Partial<validationIssue<WikimediaCommonsIssueData>>;
@@ -276,7 +276,7 @@ export const validationFormatting: CreateValidator = (context) => {
                         var entity = context.hasEntity(this.entityIds[0]);
                         return entity ? t.append('issues.invalid_format.email.message' + this.data, {
                             feature: utilDisplayLabel(entity, context.graph()), email: emails.join(', ')
-                        }) : '';
+                        }) : null;
                     },
                     reference: showReferenceEmail,
                     entityIds: [entity.id],

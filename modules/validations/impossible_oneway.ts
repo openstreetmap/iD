@@ -162,7 +162,7 @@ export const validationImpossibleOneway: CreateValidator = () => {
                     var entity = context.hasEntity(this.entityIds[0]);
                     return entity ? t.append('issues.impossible_oneway.' + messageID + '.message', {
                         feature: utilDisplayLabel(entity, context.graph())
-                    }) : '';
+                    }) : null;
                 },
                 reference: getReference(referenceID),
                 entityIds: [way.id, node.id],

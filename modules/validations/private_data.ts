@@ -100,7 +100,7 @@ export const validationPrivateData: CreateValidator = () => {
 
         function showMessage(this: validationIssue, context: coreContext) {
             var currEntity = context.hasEntity(this.entityIds[0]);
-            if (!currEntity) return '';
+            if (!currEntity) return null;
 
             return t.append('issues.private_data.contact.message',
                 { feature: utilDisplayLabel(currEntity, context.graph()) }

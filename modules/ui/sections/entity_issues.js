@@ -181,7 +181,7 @@ export function uiSectionEntityIssues(context) {
         containers.selectAll('.issue-message')
             .text('')
             .each(function(d) {
-                return d.message(context)(d3_select(this));
+                return d.message(context)?.(d3_select(this));
             });
 
         // fixes

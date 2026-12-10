@@ -74,7 +74,7 @@ export const validationUnsquareWay: CreateValidator = (context) => {
                 var entity = context.hasEntity(this.entityIds[0]);
                 return entity ? t.append('issues.unsquare_way.message', {
                     feature: utilDisplayLabel(entity, context.graph())
-                }) : '';
+                }) : null;
             },
             reference: showReference,
             entityIds: [entity.id],
