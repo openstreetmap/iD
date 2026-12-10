@@ -32,6 +32,26 @@ function vintageRange(vintage) {
     return s;
 }
 
+function imageryVintage(startDate, endDate) {
+    const vintage = {
+        start: localeDateString(startDate),
+        end: localeDateString(endDate)
+    };
+    vintage.range = vintageRange(vintage);
+    if (!vintage.range) return vintage;
+
+    const yearFormat = new Intl.DateTimeFormat(localizer.localeCode(), {
+        year: 'numeric',
+        timeZone: 'UTC'
+    });
+    const startYear = vintage.start && yearFormat.format(new Date(startDate));
+    const endYear = vintage.end && yearFormat.format(new Date(endDate));
+    vintage.years = startYear && endYear && startYear !== endYear
+        ? `${startYear}–${endYear}`
+        : startYear || endYear || undefined;
+    return vintage;
+}
+
 
 export function rendererBackgroundSource(data) {
     const source = { ...data };   // shallow copy
@@ -248,14 +268,7 @@ export function rendererBackgroundSource(data) {
 
 
     source.getMetadata = function(center, tileCoord, callback) {
-        var vintage = {
-            start: localeDateString(source.startDate),
-            end: localeDateString(source.endDate)
-        };
-        vintage.range = vintageRange(vintage);
-
-        var metadata = { vintage: vintage };
-        callback(null, metadata);
+        callback(null, { vintage: imageryVintage(source.startDate, source.endDate) });
     };
 
 
@@ -284,6 +297,7 @@ rendererBackgroundSource.Bing = function(data, dispatch) {
     var inflight = {};
     var providers = [];
     var taskQueue = new IntervalTasksQueue(250);
+    const queuedMetadata = new Set();
     var metadataLastZoom = -1;
 
     key
@@ -344,42 +358,46 @@ rendererBackgroundSource.Bing = function(data, dispatch) {
         var url = 'https://dev.virtualearth.net/REST/v1/Imagery/BasicMetadata/AerialOSM/' + centerPoint +
                 '?zl=' + zoom + '&key=' + await key;
 
-        if (inflight[tileID]) return;
-
-        if (!cache[tileID]) {
-            cache[tileID] = {};
-        }
-        if (cache[tileID] && cache[tileID].metadata) {
+        if (cache[tileID]?.metadata) {
             return callback(null, cache[tileID].metadata);
         }
-
-        inflight[tileID] = true;
 
         if (metadataLastZoom !== tileCoord[2]){
             metadataLastZoom = tileCoord[2];
             taskQueue.clear();
+            for (const queuedID of queuedMetadata) {
+                const callbacks = inflight[queuedID];
+                delete inflight[queuedID];
+                callbacks.forEach(notify => notify(new Error('Imagery metadata request superseded')));
+            }
+            queuedMetadata.clear();
         }
 
+        if (inflight[tileID]) {
+            inflight[tileID].push(callback);
+            return;
+        }
+
+        inflight[tileID] = [callback];
+        queuedMetadata.add(tileID);
         taskQueue.enqueue(() => {
+            queuedMetadata.delete(tileID);
             d3_json(url)
                 .then(function (result) {
-                    delete inflight[tileID];
                     if (!result) {
                         throw new Error('Unknown Error');
                     }
-                    var vintage = {
-                        start: localeDateString(result.resourceSets[0].resources[0].vintageStart),
-                        end: localeDateString(result.resourceSets[0].resources[0].vintageEnd)
-                    };
-                    vintage.range = vintageRange(vintage);
-
-                    var metadata = { vintage: vintage };
-                    cache[tileID].metadata = metadata;
-                    if (callback) callback(null, metadata);
+                    const imagery = result.resourceSets[0].resources[0];
+                    const metadata = { vintage: imageryVintage(imagery.vintageStart, imagery.vintageEnd) };
+                    cache[tileID] = { metadata };
+                    const callbacks = inflight[tileID];
+                    delete inflight[tileID];
+                    callbacks.forEach(notify => notify(null, metadata));
                 })
                 .catch(function (err) {
+                    const callbacks = inflight[tileID];
                     delete inflight[tileID];
-                    if (callback) callback(err);
+                    callbacks?.forEach(notify => notify(err));
                 });
         });
     };
@@ -457,10 +475,12 @@ rendererBackgroundSource.Esri = function(data) {
         var zoom = Math.min(tileCoord[2], esri.zoomExtent[1]);
         var centerPoint = center[0] + ',' + center[1];  // long, lat (as it should be)
         var unknown = t('info_panels.background.unknown');
-        var vintage = {};
         var metadata = {};
 
-        if (inflight[tileID]) return;
+        if (inflight[tileID]) {
+            inflight[tileID].push(callback);
+            return;
+        }
 
         // build up query using the layer appropriate to the current zoom
         var url = 'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/4/query';
@@ -473,11 +493,9 @@ rendererBackgroundSource.Esri = function(data) {
             return callback(null, cache[tileID].metadata);
         }
 
-        inflight[tileID] = true;
+        inflight[tileID] = [callback];
         d3_json(url)
             .then(function(result) {
-                delete inflight[tileID];
-
                 result = result.features
                     .map(f => f.attributes)
                     .find(a => a.MinMapLevel <= zoom && a.MaxMapLevel >= zoom);
@@ -491,14 +509,8 @@ rendererBackgroundSource.Esri = function(data) {
                 }
 
                 // pass through the discrete capture date from metadata
-                var captureDate = localeDateString(result.SRC_DATE2);
-                vintage = {
-                    start: captureDate,
-                    end: captureDate,
-                    range: captureDate
-                };
                 metadata = {
-                    vintage: vintage,
+                    vintage: imageryVintage(result.SRC_DATE2, result.SRC_DATE2),
                     source: clean(result.NICE_NAME),
                     description: clean(result.NICE_DESC),
                     resolution: clean(+Number(result.SRC_RES).toFixed(4)),
@@ -514,11 +526,14 @@ rendererBackgroundSource.Esri = function(data) {
                 }
 
                 cache[tileID].metadata = metadata;
-                if (callback) callback(null, metadata);
+                const callbacks = inflight[tileID];
+                delete inflight[tileID];
+                callbacks.forEach(notify => notify(null, metadata));
             })
             .catch(function(err) {
+                const callbacks = inflight[tileID];
                 delete inflight[tileID];
-                if (callback) callback(err);
+                callbacks?.forEach(notify => notify(err));
             });
 
 
