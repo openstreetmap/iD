@@ -8,6 +8,7 @@ import { services } from '../../services/index';
 import { svgIcon } from '../../svg/icon';
 import { uiCombobox } from '../combobox';
 import { utilGetSetValue, utilNoAuto, utilRebind } from '../../util';
+import { getSet } from '../../util/class';
 
 /** @typedef {[enName: string, nativeName: string, code: string]} WmfSite */
 
@@ -314,11 +315,7 @@ export function uiFieldWikipedia(field, context) {
     return '#' + encodeURIComponent(underscoredAnchor);
   };
 
-  wiki.entityIDs = (val) => {
-    if (!arguments.length) return _entityIDs;
-    _entityIDs = val;
-    return wiki;
-  };
+  wiki.entityIDs = getSet(wiki, () => _entityIDs, _ => _entityIDs = _);
 
 
   wiki.focus = () => {

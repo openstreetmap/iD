@@ -532,15 +532,7 @@ export function actionSplit(nodeIds: NodeId[], newWayIds?: WayId[]): ActionSplit
     };
 
 
-    function limitWays(): WayId[];
-    function limitWays(value: WayId[]): ActionSplit;
-    function limitWays(...args: [] | [WayId[]]) {
-        if (!args.length) return _wayIDs;
-        _wayIDs = args[0];
-        return action;
-    };
-    action.limitWays = limitWays;
-
+    action.limitWays = getSet(action, () => _wayIDs, _ => _wayIDs = _);
 
     action.keepHistoryOn = function(val) {
         if (!arguments.length) return _keepHistoryOn;
