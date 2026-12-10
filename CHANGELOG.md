@@ -38,6 +38,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 # Unreleased (2.44.0-dev)
 
 #### :sparkles: Usability & Accessibility
+* Use translated labels for relation roles ([#12768], thanks [@k-yle])
 * Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
 #### :scissors: Operations
 #### :camera: Street-Level
@@ -50,6 +51,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :mortar_board: Walkthrough / Help
 #### :hammer: Development
 
+[#12768]: https://github.com/openstreetmap/iD/pull/12768
 [#13095]: https://github.com/openstreetmap/iD/pull/13095
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
 [#13355]: https://github.com/openstreetmap/iD/pull/13355
