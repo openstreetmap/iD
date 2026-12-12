@@ -6,7 +6,7 @@ import * as countryCoder from '@rapideditor/country-coder';
 import { fileFetcher } from '../../core/file_fetcher';
 import { localizer, t } from '../../core/localizer';
 import { services } from '../../services';
-import { uiCombobox } from '../combobox';
+import { fuzzyMatch, uiCombobox } from '../combobox';
 import { svgIcon } from '../../svg/icon';
 
 import { utilKeybinding } from '../../util/keybinding';
@@ -15,6 +15,7 @@ import { uiLengthIndicator } from '../length_indicator';
 import { deprecatedTagValuesByKey } from '../../osm/deprecated';
 import { osmIsoCountryKeys } from '../../osm/tags';
 import { formatTag } from './tag_title';
+import { utilSplitAtSemicolon as splitAtSemicolon } from '../../util/util';
 
 export {
     uiFieldCombo as uiFieldManyCombo,
@@ -64,9 +65,7 @@ export function uiFieldCombo(field, context) {
     }
 
     function clean(s) {
-        return s.split(';')
-            .map(function(s) { return s.trim(); })
-            .join(';');
+        return splitAtSemicolon(s).join(';');
     }
 
     // windows does not support emoji flags
@@ -105,7 +104,7 @@ export function uiFieldCombo(field, context) {
         const code = feature.properties.iso1A2;
         let flag = feature.properties.emojiFlag;
         // if the flag is not present like for 'FX' code, we will look for the corresponding country flag for that code
-        if (!flag && features?.properties?.country) {
+        if (!flag && feature.properties?.country) {
           flag = countryCoder.feature(feature.properties.country).properties.emojiFlag;
         }
         if (!code) continue;
@@ -143,8 +142,8 @@ export function uiFieldCombo(field, context) {
     function tagValue(dval) {
         dval = clean(dval || '');
 
-        var found = getOptions(true).find(function(o) {
-            return o.key && clean(o.value) === dval;
+        var found = getOptions().find(function(o) {
+            return o.key && clean(o.value).toLowerCase() === dval.toLowerCase();
         });
         if (found) return found.key;
 
@@ -196,10 +195,11 @@ export function uiFieldCombo(field, context) {
         return tval;
       }
 
-      var stringsField = field.resolveReference('stringsCrossReference');
-      const labelId = getLabelId(stringsField, tval);
-      if (stringsField.hasTextForStringId(labelId)) {
-        return stringsField.t(labelId, { default: tval });
+      const labelId = getLabelId(field, tval);
+      if (!field.options || field.options.includes(tval)) {
+        if (field.hasTextForStringId(labelId)) {
+          return field.t(labelId, { default: tval });
+        }
       }
 
       if (field.type === 'typeCombo' && tval.toLowerCase() === 'yes') {
@@ -228,10 +228,11 @@ export function uiFieldCombo(field, context) {
         return selection => selection.text(tval);
       }
 
-      var stringsField = field.resolveReference('stringsCrossReference');
-      const labelId = getLabelId(stringsField, tval);
-      if (stringsField.hasTextForStringId(labelId)) {
-        return stringsField.t.append(labelId, { default: tval });
+      const labelId = getLabelId(field, tval);
+      if (!field.options || field.options.includes(tval)) {
+        if (field.hasTextForStringId(labelId)) {
+          return field.t.append(labelId, { default: tval });
+        }
       }
 
       if (field.type === 'typeCombo' && tval.toLowerCase() === 'yes') {
@@ -274,14 +275,13 @@ export function uiFieldCombo(field, context) {
     }
 
     /** Preset description for this option value. @param {string} value @returns {string|undefined} */
-    function presetDescription(value) {
-        const stringsField = field.resolveReference('stringsCrossReference');
-        return stringsField.hasTextForStringId(`options.${value}.description`)
-            ? stringsField.t(`options.${value}.description`) : undefined;
+    function getFieldValueDescription(value) {
+        if (field.options && !field.options.includes(value)) return;
+        return field.hasTextForStringId(`options.${value}.description`)
+            ? field.t(`options.${value}.description`) : undefined;
     }
 
-    function getOptions(allOptions) {
-        var stringsField = field.resolveReference('stringsCrossReference');
+    function getOptions() {
         const localeCode = localizer.localeCode();
         // Get dropdown list for language: key via localizer instead of taginfo
         if (field.key === 'language:') {
@@ -303,16 +303,16 @@ export function uiFieldCombo(field, context) {
           });
 
           const v = 'others';
-          const labelId = getLabelId(stringsField, v);
+          const labelId = getLabelId(field, v);
 
           // inserting others because it does not come via _dataLanguages
           options.push({
             key: v,
-            value: stringsField.t(labelId, { default: v }),
+            value: field.t(labelId, { default: v }),
             title: formatTag(field.key, v, true),
-            description: presetDescription(v),
-            display: addComboboxIcons(stringsField.t.append(labelId, { default: v }), v),
-            klass: stringsField.hasTextForStringId(labelId) ? '' : 'raw-option'
+            description: getFieldValueDescription(v),
+            display: addComboboxIcons(field.t.append(labelId, { default: v }), v),
+            klass: field.hasTextForStringId(labelId) ? '' : 'raw-option'
           });
 
 
@@ -341,23 +341,15 @@ export function uiFieldCombo(field, context) {
           return options;
         }
 
-        if (!(field.options || stringsField.options)) return [];
-
-        let options;
-        if (allOptions !== true) {
-            options = field.options || stringsField.options;
-        } else {
-            options = [].concat(field.options, stringsField.options).filter(Boolean);
-        }
-        const result = options.map(function(v) {
-            const labelId = getLabelId(stringsField, v);
+        const result = (field.options || []).map(function(v) {
+            const labelId = getLabelId(field, v);
             return {
                 key: v,
-                value: stringsField.t(labelId, { default: v }),
+                value: field.t(labelId, { default: v }),
                 title: formatTag(field.key, v, _isMulti),
-                description: presetDescription(v),
-                display: addComboboxIcons(stringsField.t.append(labelId, { default: v }), v),
-                klass: stringsField.hasTextForStringId(labelId) ? '' : 'raw-option'
+                description: getFieldValueDescription(v),
+                display: addComboboxIcons(field.t.append(labelId, { default: v }), v),
+                klass: field.hasTextForStringId(labelId) ? '' : 'raw-option'
             };
         });
         return [...result, ..._customOptions];
@@ -389,7 +381,16 @@ export function uiFieldCombo(field, context) {
 
 
     function setTaginfoValues(q, callback) {
-        var queryFilter = d => d.value.toLowerCase().includes(q.toLowerCase()) || d.key.toLowerCase().includes(q.toLowerCase());
+        var queryFilter = d => {
+            const value = d.value.toLowerCase();
+            const key = d.key.toLowerCase();
+            const search  = q.toLowerCase();
+            if (value.includes(search)) return true;
+            if (key.includes(search)) return true;
+            if (d.klass !== 'raw-option' && fuzzyMatch(search, value)) return true;
+            if (d.klass !== 'raw-option' && fuzzyMatch(search, key)) return true;
+            return false;
+        };
         if (hasStaticValues()) {
             setStaticValues(callback, queryFilter);
 
@@ -398,7 +399,6 @@ export function uiFieldCombo(field, context) {
             if (osmIsoCountryKeys.has(field.key)) return;
         }
 
-        var stringsField = field.resolveReference('stringsCrossReference');
         var fn = _isMulti ? 'multikeys' : 'values';
         var query = (_isMulti ? field.key : '') + q;
         var hasCountryPrefix = _isNetwork && _countryCode && _countryCode.indexOf(q.toLowerCase()) === 0;
@@ -452,7 +452,7 @@ export function uiFieldCombo(field, context) {
             data = data.map(function(d) {
                 var v = d.value;
                 if (_isMulti) v = v.replace(field.key, '');
-                const labelId = getLabelId(stringsField, v);
+                const labelId = getLabelId(field, v);
                 let isLocalizable;
                 let label;
                 let display;
@@ -462,13 +462,13 @@ export function uiFieldCombo(field, context) {
                     label = v;
                     display = selection => selection.append('span').text(v);
                 } else {
-                    isLocalizable = stringsField.hasTextForStringId(labelId);
-                    label = stringsField.t(labelId, { default: v });
-                    display = stringsField.t.append(labelId, { default: v });
+                    isLocalizable = field.hasTextForStringId(labelId);
+                    label = field.t(labelId, { default: v });
+                    display = field.t.append(labelId, { default: v });
                 }
 
                 // Only here is data for `taginfoDesc` present. We render it as `title`, when no `presetDesc` is given.
-                const presetDesc = presetDescription(v);
+                const presetDesc = getFieldValueDescription(v);
                 let taginfoDesc = d.title && d.title !== label ? d.title : undefined;
                 // For multiCombo, Taginfo often returns the key (e.g. recycling:glass_bottles) as title; don't use as description.
                 if (_isMulti && taginfoDesc === field.key + v) taginfoDesc = undefined;
@@ -504,14 +504,13 @@ export function uiFieldCombo(field, context) {
 
     // adds icons to tag values which have one
     function addComboboxIcons(disp, value) {
-        const iconsField = field.resolveReference('iconsCrossReference');
-        if (iconsField.icons) {
+        if (field.icons) {
             return function(selection) {
                 var span = selection
                     .insert('span', ':first-child')
                     .attr('class', 'tag-value-icon');
-                if (iconsField.icons[value]) {
-                    span.call(svgIcon(`#${iconsField.icons[value]}`));
+                if (field.icons[value]) {
+                    span.call(svgIcon(`#${field.icons[value]}`));
                 }
                 disp.call(this, selection);
             };
@@ -566,7 +565,7 @@ export function uiFieldCombo(field, context) {
             } else if (_isSemi) {
                 val = tagValue(utilGetSetValue(_input)) || '';
                 val = val.replace(/,/g, ';');
-                vals = val.split(';');
+                vals = splitAtSemicolon(val);
             }
             vals = vals.filter(Boolean);
 
@@ -786,30 +785,32 @@ export function uiFieldCombo(field, context) {
           }
         };
 
-        const iconsField = field.resolveReference('iconsCrossReference');
-        if (iconsField.icons) {
+        if (field.icons && (!field.options || field.options.includes(value))) {
             container.selectAll('.tag-value-icon').remove();
-            if (iconsField.icons[value]) {
+            if (field.icons[value]) {
                 container.selectAll('.tag-value-icon')
                     .data([value])
                     .enter()
                     .insert('div', 'input')
                     .attr('class', 'tag-value-icon')
-                    .call(svgIcon(`#${iconsField.icons[value]}`));
+                    .call(svgIcon(`#${field.icons[value]}`));
             }
         }
     }
 
     combo.tags = function(tags) {
         _tags = tags;
-        var stringsField = field.resolveReference('stringsCrossReference');
 
         var isMixed = Array.isArray(tags[field.key]);
         var showsValue = value => !isMixed && value && !(field.type === 'typeCombo' && value === 'yes');
-        var isRawValue = value => showsValue(value)
-            && !stringsField.hasTextForStringId(`options.${value}`)
-            && !stringsField.hasTextForStringId(`options.${value}.title`)
-            && !(osmIsoCountryKeys.has(field.key) && value in buildCountry());
+        var isRawValue = value => {
+            if (!showsValue(value)) return false; // e.g. mixed multiselection, typecombo default
+            if (field.options && !field.options.includes(value)) return true; // invalid option
+            // otherwise: return true for an option for which we have a translation string
+            return field.hasTextForStringId(`options.${value}`)
+                && field.hasTextForStringId(`options.${value}.title`)
+                && (osmIsoCountryKeys.has(field.key) && value in buildCountry());
+        };
         var isKnownValue = value => showsValue(value) && !isRawValue(value);
         var isReadOnly = !_allowCustomValues;
 
@@ -853,7 +854,7 @@ export function uiFieldCombo(field, context) {
                 if (Array.isArray(tags[field.key])) {
 
                     tags[field.key].forEach(function(tagVal) {
-                        var thisVals = (tagVal || '').split(';').filter(Boolean);
+                        var thisVals = splitAtSemicolon(tagVal);
                         allValues = allValues.concat(thisVals);
                         if (!commonValues) {
                             commonValues = thisVals;
@@ -864,7 +865,7 @@ export function uiFieldCombo(field, context) {
                     allValues = allValues.filter(Boolean);
 
                 } else {
-                    allValues =  (tags[field.key] || '').split(';').filter(Boolean);
+                    allValues = splitAtSemicolon(tags[field.key]);
                     commonValues = allValues;
                 }
 
@@ -929,7 +930,8 @@ export function uiFieldCombo(field, context) {
                     if (_isMulti) k = k.replace(field.key, '');
                     // Ignore the raw-value class for key language:
                     if (field.key === 'language:' && localizer.languageName(k) !== k) return false;
-                    return !stringsField.hasTextForStringId('options.' + k);
+                    if (field.options && !field.options.includes(k)) return true;
+                    return !field.hasTextForStringId('options.' + k);
                 })
                 .classed('draggable', allowDragAndDrop)
                 .classed('mixed', function(d) {
@@ -993,6 +995,7 @@ export function uiFieldCombo(field, context) {
                 .attr('href', '#')
                 .on('click', removeMultikey)
                 .attr('class', 'remove')
+                .attr('title', t('icons.remove'))
                 .text('×');
 
             updateIcon('');

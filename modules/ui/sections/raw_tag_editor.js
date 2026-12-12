@@ -13,6 +13,7 @@ import { utilArrayDifference, utilArrayIdentical } from '../../util/array';
 import { utilGetSetValue, utilNoAuto, utilRebind, utilTagDiff } from '../../util';
 import { allowUpperCaseTagValues } from '../../osm/tags';
 import { fileFetcher } from '../../core';
+import { utilDecodeLineBreaks, utilEncodeLineBreaks } from '../../util/util';
 
 
 export function uiSectionRawTagEditor(id, context) {
@@ -115,7 +116,7 @@ export function uiSectionRawTagEditor(id, context) {
                     .classed('hide', (d.id !== 'text'))
                     .each(setTextareaHeight);
 
-                wrap.selectAll('.tag-list, .add-row')
+                wrap.selectAll('.tag-list')
                     .classed('hide', (d.id !== 'list'));
             })
             .each(function(d) {
@@ -135,7 +136,7 @@ export function uiSectionRawTagEditor(id, context) {
             .call(utilNoAuto)
             .attr('placeholder', t('inspector.key_value'))
             .attr('spellcheck', 'false')
-            .style('direction', 'ltr')
+            .attr('dir', 'ltr')
             .merge(textarea);
 
         textarea
@@ -182,6 +183,16 @@ export function uiSectionRawTagEditor(id, context) {
             .property('type', 'text')
             .attr('class', 'key')
             .call(utilNoAuto)
+            .on('keydown', function(d3_event) {
+                    if ((d3_event.key === '=' || d3_event.keyCode === 13 /* Enter */) && this.selectionEnd === this.value.length) {
+                        d3_event.preventDefault();
+                        const row = d3_select(this.parentNode.parentNode);
+                        const value = row.select('input.value').node();
+                        if (value) {
+                            value.focus();
+                        }
+                    }
+                })
             .on('focus', interacted)
             .on('blur', keyChange)
             .on('change', keyChange);
@@ -194,6 +205,16 @@ export function uiSectionRawTagEditor(id, context) {
             .attr('dir', 'auto')
             .attr('class', 'value')
             .call(utilNoAuto)
+            .on('keydown', function(d3_event) {
+                    if (d3_event.keyCode === 13 /* Enter */ && this.selectionEnd === this.value.length) {
+                        d3_event.preventDefault();
+                        const nextRow = d3_select(this.parentNode.parentNode.parentNode.nextSibling);
+                        const nextKey = nextRow.select('input.key').node();
+                        if (nextKey) {
+                            nextKey.focus();
+                        }
+                    }
+                })
             .on('focus', interacted)
             .on('blur', valueChange)
             .on('change', valueChange);
@@ -275,7 +296,7 @@ export function uiSectionRawTagEditor(id, context) {
                     // if there are pending changes: skip untouched tags
                     return null;
                 }
-                return Array.isArray(d.value) ? '' : d.value;
+                return utilEncodeLineBreaks(Array.isArray(d.value) ? '' : d.value);
             });
 
         items.selectAll('button.remove')
@@ -310,7 +331,7 @@ export function uiSectionRawTagEditor(id, context) {
 
     function stringify(s) {
         const stringified = JSON.stringify(s).slice(1, -1);   // without leading/trailing "
-        if (stringified !== s) {
+        if (stringified !== s || s.includes('=')) {
             return `"${stringified}"`;
         } else {
             return s;
@@ -348,6 +369,10 @@ export function uiSectionRawTagEditor(id, context) {
     }
 
     function textChanged() {
+        // the window lost focus (e.g. switching browser tabs), but the textarea is still focused:
+        // don't apply the text yet, as it would discard incomplete lines - #11446
+        if (document.activeElement === this) return;
+
         var newText = this.value.trim();
         var newTags = {};
         newText.split('\n').forEach(function(row) {
@@ -404,7 +429,7 @@ export function uiSectionRawTagEditor(id, context) {
                             };
                         }
                         return {
-                            value: tagValue,
+                            value: utilEncodeLineBreaks(tagValue),
                             title: tagValue
                         };
                     });
@@ -481,7 +506,7 @@ export function uiSectionRawTagEditor(id, context) {
         var kOld = d.key;
 
         // exit if we are currently about to delete this row anyway - #6366
-        if (_pendingChange && _pendingChange.hasOwnProperty(kOld) && _pendingChange[kOld] === undefined) return;
+        if (_pendingChange && Object.hasOwn(_pendingChange, kOld) && _pendingChange[kOld] === undefined) return;
 
         var kNew = context.cleanTagKey(this.value.trim());
 
@@ -524,9 +549,9 @@ export function uiSectionRawTagEditor(id, context) {
             // a new tag was added
             let row = this.parentNode.parentNode;
             let inputVal = d3_select(row).selectAll('input.value');
-            let vNew = context.cleanTagValue(utilGetSetValue(inputVal));
+            let vNew = context.cleanTagValue(utilDecodeLineBreaks(utilGetSetValue(inputVal)));
             _pendingChange[kNew] = vNew;
-            utilGetSetValue(inputVal, vNew);
+            utilGetSetValue(inputVal, utilEncodeLineBreaks(vNew));
         }
 
         // update the ordered key index so this row doesn't change position
@@ -546,13 +571,13 @@ export function uiSectionRawTagEditor(id, context) {
         if (Array.isArray(d.value) && !this.value) return;
 
         // exit if we are currently about to delete this row anyway - #6366
-        if (_pendingChange && _pendingChange.hasOwnProperty(d.key) && _pendingChange[d.key] === undefined) return;
+        if (_pendingChange && Object.hasOwn(_pendingChange, d.key) && _pendingChange[d.key] === undefined) return;
 
         _pendingChange = _pendingChange || {};
 
-        const vNew = context.cleanTagValue(this.value);
-        if (vNew !== this.value) {
-            utilGetSetValue(d3_select(this), vNew);
+        const vNew = context.cleanTagValue(utilDecodeLineBreaks(this.value));
+        if (utilEncodeLineBreaks(vNew) !== this.value) {
+            utilGetSetValue(d3_select(this), utilEncodeLineBreaks(vNew));
         }
 
         _pendingChange[d.key] = vNew;

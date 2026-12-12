@@ -6,7 +6,7 @@ import { modeSelect } from '../modes/select';
 import { modeSelectData } from '../modes/select_data';
 import { modeSelectNote } from '../modes/select_note';
 import { modeSelectError } from '../modes/select_error';
-import { osmEntity, osmNote, QAItem } from '../osm';
+import { OsmAbstractEntity, osmNote, QAItem } from '../osm';
 import { utilFastMouse } from '../util/util';
 
 
@@ -298,7 +298,7 @@ export function behaviorSelect(context) {
 
         var newMode;
 
-        if (datum instanceof osmEntity) {
+        if (datum instanceof OsmAbstractEntity) {
             // targeting an entity
             var selectedIDs = context.selectedIDs();
             context.selectedNoteID(null);
@@ -428,9 +428,9 @@ export function behaviorSelect(context) {
             .on('keydown.select', null)
             .on('keyup.select', null)
             .on('contextmenu.select-window', null)
-            .on(_pointerPrefix + 'move.select', null, true)
-            .on(_pointerPrefix + 'up.select', null, true)
-            .on('pointercancel.select', null, true);
+            .on(_pointerPrefix + 'move.select', null)
+            .on(_pointerPrefix + 'up.select', null)
+            .on('pointercancel.select', null);
 
         selection
             .on(_pointerPrefix + 'down.select', null)

@@ -51,7 +51,7 @@ export function uiDataEditor(context) {
         // enter/update
         editor.enter()
             .append('div')
-            .attr('class', 'modal-section data-editor')
+            .attr('class', 'data-editor')
             .merge(editor)
             .call(dataHeader.datum(_datum));
 
@@ -64,7 +64,10 @@ export function uiDataEditor(context) {
             .attr('class', 'raw-tag-editor data-editor')
             .merge(rte)
             .call(rawTagEditor
-                .tags(stringifyProperties(_datum?.properties || {}))
+                // truncate long values: e.g. GPX tracks parsed by togeojson include
+                // per-coordinate arrays with thousands of entries, which would
+                // otherwise freeze the UI when rendered
+                .tags(stringifyProperties(_datum?.properties || {}, context.maxCharsForTagValue()))
                 .state('hover')
                 .render
             )

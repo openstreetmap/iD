@@ -3,7 +3,6 @@ import { select as d3_select } from 'd3-selection';
 import { presetManager } from '../presets';
 import { prefs } from '../core/preferences';
 import { svgIcon, svgTagClasses } from '../svg';
-import { utilFunctor } from '../util';
 
 
 export function uiPresetIcon() {
@@ -293,7 +292,8 @@ export function uiPresetIcon() {
     const isTemaki = picon && /^temaki-/.test(picon);
     const isFa = picon && /^fa[srb]-/.test(picon);
     const isRöntgen = picon && /^roentgen-/.test(picon);
-    const isiDIcon = picon && !(isMaki || isTemaki || isFa || isRöntgen);
+    const isPinhead = picon && /^pinhead-/.test(picon);
+    const isiDIcon = picon && !(isMaki || isTemaki || isFa || isRöntgen || isPinhead);
 
     let icon = container.selectAll('.preset-icon')
       .data(picon ? [0] : []);
@@ -339,12 +339,14 @@ export function uiPresetIcon() {
       .attr('src', imageURL);
   }
 
-  // Route icons are drawn with a zigzag annotation underneath:
+  // Route icons are drawn with an additional zigzag annotation underneath main icon part:
   //     o   o
   //    / \ /
   //   o   o
   // This dataset defines the styles that are used to draw the zigzag segments.
+  // create a relation with the tags `type=route` + `route=bus` to see this icon in action
   const routeSegments = {
+    aerialway: ['aerialway/gondola', 'aerialway/gondola', 'aerialway/gondola'],
     bicycle: ['highway/cycleway', 'highway/cycleway', 'highway/cycleway'],
     bus: ['highway/unclassified', 'highway/secondary', 'highway/primary'],
     climbing: ['climbing/route', 'climbing/route', 'climbing/route'],
@@ -370,8 +372,8 @@ export function uiPresetIcon() {
 
 
   function render() {
-    let p = _preset.apply(this, arguments);
-    let geom = _geometry ? _geometry.apply(this, arguments) : null;
+    let p = _preset;
+    let geom = _geometry || null;
     if (geom === 'relation' &&
       p.tags &&
       ((p.tags.type === 'route' && p.tags.route && routeSegments[p.tags.route]) || p.tags.type === 'waterway')) {
@@ -425,14 +427,14 @@ export function uiPresetIcon() {
 
   presetIcon.preset = function(val) {
     if (!arguments.length) return _preset;
-    _preset = utilFunctor(val);
+    _preset = val;
     return presetIcon;
   };
 
 
   presetIcon.geometry = function(val) {
     if (!arguments.length) return _geometry;
-    _geometry = utilFunctor(val);
+    _geometry = val;
     return presetIcon;
   };
 
