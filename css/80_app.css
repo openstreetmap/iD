@@ -4847,6 +4847,7 @@ img.tile-debug {
 
 .panel-content-history .links a {
     margin-left: 8px;
+    color: #ccf;
 }
 .ideditor[dir='rtl'] .panel-content-history .links a {
     margin-left: auto;
