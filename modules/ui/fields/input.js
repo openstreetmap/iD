@@ -396,12 +396,11 @@ export function uiFieldText(field, context) {
     /** @returns {string | null} */
     function getExternalLink() {
         const value = utilGetSetValue(input).trim();
-        if (!value) return null;
 
-        if (field.type === 'url' && utilIsValidURL(value, true)) {
+        if (value && field.type === 'url' && utilIsValidURL(value, true)) {
             return value;
         }
-        if (field.type === 'identifier' && field.pattern) {
+        if (value && field.type === 'identifier' && field.pattern) {
             if (utilIsValidURL(value, true)) return value;
             const id = value.match(new RegExp(field.pattern))?.[0];
             if (id) {
