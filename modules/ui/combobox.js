@@ -32,9 +32,11 @@ export function uiCombobox(context, klass) {
     var _selected = null;
     var _canAutocomplete = true;
     var _caseSensitive = false;
+    var _filterOnOpen = false;
     var _cancelFetch = false;
     var _minItems = 1;
     var _tDown = 0;
+    var _inputSeq = 0;
     var _mouseEnterHandler, _mouseLeaveHandler;
 
     var _fetcher = function(val, cb) {
@@ -122,9 +124,14 @@ export function uiCombobox(context, klass) {
             var combo = container.selectAll('.combobox');
             if (combo.empty() || combo.datum() !== input.node()) {
                 var tOrig = _tDown;
+                var seq = _inputSeq;
+                var origVal = utilGetSetValue(input);
                 window.setTimeout(function() {
                     if (tOrig !== _tDown) return;   // exit if user double clicked
-                    fetchComboData('', function() {
+                    if (seq !== _inputSeq || origVal !== utilGetSetValue(input)) return;   // exit if user started typing
+                    if (input.node() !== document.activeElement) return;
+                    var query = _filterOnOpen ? utilGetSetValue(input) : '';
+                    fetchComboData(query, function() {
                         show();
                         render();
                     });
@@ -137,7 +144,8 @@ export function uiCombobox(context, klass) {
 
 
         function focus() {
-            fetchComboData('');   // prefetch values (may warm taginfo cache)
+            var query = _filterOnOpen ? utilGetSetValue(input) : '';
+            fetchComboData(query);   // prefetch values (may warm taginfo cache)
         }
 
 
@@ -230,6 +238,7 @@ export function uiCombobox(context, klass) {
 
         // Called whenever the input value is changed (e.g. on typing)
         function change(d3_event, doAutoComplete) {
+            _inputSeq += 1;
             if (doAutoComplete === undefined) doAutoComplete = true;
             if (d3_event?.isComposing) doAutoComplete = false;
             fetchComboData(value(), function(skipAutosuggest) {
@@ -501,6 +510,12 @@ export function uiCombobox(context, klass) {
     combobox.caseSensitive = function(val) {
         if (!arguments.length) return _caseSensitive;
         _caseSensitive = val;
+        return combobox;
+    };
+
+    combobox.filterOnOpen = function(val) {
+        if (!arguments.length) return _filterOnOpen;
+        _filterOnOpen = val;
         return combobox;
     };
 
