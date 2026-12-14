@@ -39,6 +39,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 
 #### :sparkles: Usability & Accessibility
 * Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
+* Smarter inference of turn restriction for u-turns ([#13391], thanks [@k-yle])
 #### :scissors: Operations
 #### :camera: Street-Level
 #### :white_check_mark: Validation
@@ -53,6 +54,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#13095]: https://github.com/openstreetmap/iD/pull/13095
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
 [#13355]: https://github.com/openstreetmap/iD/pull/13355
+[#13391]: https://github.com/openstreetmap/iD/pull/13391
 [@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
 
 
