@@ -95,7 +95,7 @@ describe('getOsmCalEvents', function() {
         throws: new Error('Network error')
         });
 
-        const result = await getOsmCalEvents([26.9124, 75.7873]);
+        const result = await getOsmCalEvents([2.9124, 7.7873]);
 
         expect(result).toEqual([]);
     });
