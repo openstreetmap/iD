@@ -322,7 +322,9 @@ li.hide {
 .content {
     box-shadow: 0 0 30px 0 rgba(0, 0, 0, 0.25);
 }
-.loading.loading {
+.loading.loading,
+.loading.loading[disabled],
+.loading.loading[disabled]:hover {
     background-color: #aaa;
     background-blend-mode: var(--bg-blend-mode);
     background-image: url(img/loader_bg.gif);
