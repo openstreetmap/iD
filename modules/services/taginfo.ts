@@ -1,12 +1,10 @@
 import { debounce } from 'es-toolkit';
-
-import { json as d3_json } from 'd3-fetch';
-
 import { utilObjectOmit, utilQsString } from '../util';
 import { localizer } from '../core/localizer';
 import { allowUpperCaseTagValues } from '../osm/tags';
 
 import { taginfoApiUrl } from '../../config/id.js';
+import { handleApiErrors } from '../util/error';
 
 var apibase = taginfoApiUrl;
 let _inflight: { [url: string]: AbortController } = {};
@@ -215,10 +213,13 @@ function request<T, C>(url: string, params: Params, exactMatch: boolean, callbac
     var controller = new AbortController();
     _inflight[url] = controller;
 
-    d3_json(url, { signal: controller.signal })
+
+    fetch(url, { signal: controller.signal })
+        .then(handleApiErrors)
+        .then((r): Promise<T> => r.json())
         .then(function(result) {
             delete _inflight[url];
-            if (loaded) loaded(null, result as T);
+            if (loaded) loaded(null, result);
         })
         .catch(function(err) {
             delete _inflight[url];

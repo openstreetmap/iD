@@ -1,4 +1,3 @@
-import { json as d3_json } from 'd3-fetch';
 import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { pairs as d3_pairs } from 'd3-array';
 import RBush from 'rbush';
@@ -19,6 +18,7 @@ import type { Tile } from '../util/tiler';
 import type { Vec2 } from '../geo/vector';
 import type { coreContext } from '../core';
 import type { IStreetSide } from './streetside.def';
+import { handleApiErrors } from '../util/error';
 
 interface VegbilderProperties {
     RETNING: number;
@@ -114,9 +114,12 @@ async function fetchAvailableLayers(): Promise<LayerInfo[]> {
   };
 
   const urlForRequest = owsEndpoint + utilQsString(params);
-  const response = await d3_json<DescribeFeatureType>(urlForRequest);
+  const response = await fetch(urlForRequest)
+    .then(handleApiErrors)
+    .then((r): Promise<DescribeFeatureType> => r.json());
+
   const regexMatcher = /^Vegbilder(?<image_type>_360)?_(?<year>\d{4})$/;
-  const availableLayers = [];
+  const availableLayers: LayerInfo[] = [];
   for (const node of response?.featureTypes || []) {
     const match = node.typeName.match(regexMatcher);
     if (match) {
@@ -195,7 +198,11 @@ async function loadTile(cache: WfsLayer, typename: string, tile: Tile) {
 
   let featureCollection: FeatureCollection<Point, VegbilderProperties>;
   try {
-    featureCollection = (await d3_json(urlForRequest, options))!;
+    featureCollection = (
+      await fetch(urlForRequest, options)
+        .then(handleApiErrors)
+        .then((r) => r.json())
+    );
   } catch {
     cache.loaded.set(tileid, false);
     return;
