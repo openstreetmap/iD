@@ -44,12 +44,14 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :white_check_mark: Validation
 #### :bug: Bugfixes
 * Do not render oneway-arrows on roads with `junction=circular` tag ([#13355], thanks [@Hirdyansh-bh])
+* Fix crash when merging close nodes ([#12910], thanks [@k-yle])
 #### :earth_asia: Localization
 * Don't show postcode and city for the address field in Belgium ([thread](https://community.openstreetmap.org/t/hide-postcode-and-city-fields-in-id-in-belgium/149493)) ([#13229])
 #### :hourglass: Performance
 #### :mortar_board: Walkthrough / Help
 #### :hammer: Development
 
+[#12910]: https://github.com/openstreetmap/iD/pull/12910
 [#13095]: https://github.com/openstreetmap/iD/pull/13095
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
 [#13355]: https://github.com/openstreetmap/iD/pull/13355
@@ -157,7 +159,6 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12828]: https://github.com/openstreetmap/iD/pull/12828
 [#12830]: https://github.com/openstreetmap/iD/pull/12830
 [#12878]: https://github.com/openstreetmap/iD/pull/12878
-[#12910]: https://github.com/openstreetmap/iD/pull/12910
 [#12928]: https://github.com/openstreetmap/iD/pull/12928
 [#12971]: https://github.com/openstreetmap/iD/pull/12971
 [#13018]: https://github.com/openstreetmap/iD/pull/13018

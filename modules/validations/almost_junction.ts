@@ -74,13 +74,13 @@ export const validationAlmostJunction: CreateValidator = (context) => {
           if (this.entityIds[0] === this.entityIds[2]) {
             return entity1 ? t.append('issues.almost_junction.self.message', {
               feature: utilDisplayLabel(entity1, context.graph())
-            }) : '';
+            }) : null;
           } else {
             const entity2 = context.hasEntity(this.entityIds[2]);
             return (entity1 && entity2) ? t.append('issues.almost_junction.message', {
               feature: utilDisplayLabel(entity1, context.graph()),
               feature2: utilDisplayLabel(entity2, context.graph())
-            }) : '';
+            }) : null;
           }
         },
         reference: showReference,

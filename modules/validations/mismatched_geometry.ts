@@ -118,7 +118,7 @@ export const validationMismatchedGeometry: CreateValidator = () => {
                 return entity ? t.append('issues.tag_suggests_area.message', {
                     feature: utilDisplayLabel(entity, 'area', true /* verbose */),
                     tag: utilTagText({ tags: tagSuggestingArea })
-                }) : '';
+                }) : null;
             },
             reference: showReference,
             entityIds: [entity.id],
@@ -193,7 +193,7 @@ export const validationMismatchedGeometry: CreateValidator = () => {
                     var entity = context.hasEntity(this.entityIds[0]);
                     return entity ? t.append('issues.vertex_as_point.message', {
                         feature: utilDisplayLabel(entity, 'vertex', true /* verbose */)
-                    }) : '';
+                    }) : null;
                 },
                 reference: function showReference(selection) {
                     selection.selectAll('.issue-reference')
@@ -220,7 +220,7 @@ export const validationMismatchedGeometry: CreateValidator = () => {
                     var entity = context.hasEntity(this.entityIds[0]);
                     return entity ? t.append('issues.point_as_vertex.message', {
                         feature: utilDisplayLabel(entity, 'point', true /* verbose */)
-                    }) : '';
+                    }) : null;
                 },
                 reference: function showReference(selection) {
                     selection.selectAll('.issue-reference')
@@ -321,7 +321,7 @@ export const validationMismatchedGeometry: CreateValidator = () => {
                 var entity = context.hasEntity(this.entityIds[0]);
                 return entity ? t.append('issues.' + referenceId + '.message', {
                     feature: utilDisplayLabel(entity, targetGeom, true /* verbose */)
-                }) : '';
+                }) : null;
             },
             reference: function showReference(selection) {
                 selection.selectAll('.issue-reference')
@@ -448,7 +448,7 @@ export const validationMismatchedGeometry: CreateValidator = () => {
                     var entity = context.hasEntity(this.entityIds[0]);
                     return entity ? t.append('issues.unclosed_multipolygon_part.message', {
                         feature: utilDisplayLabel(entity, context.graph(), true /* verbose */)
-                    }) : '';
+                    }) : null;
                 },
                 reference: showReference,
                 loc: sequence.nodes[0].loc,

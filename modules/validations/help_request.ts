@@ -28,7 +28,7 @@ export const validationHelpRequest: CreateValidator = (context) => {
                 var entity = context.hasEntity(this.entityIds[0]);
                 return entity ? t.append('issues.fixme_tag.message', {
                     feature: utilDisplayLabel(entity, context.graph(), true /* verbose */)
-                }) : '';
+                }) : null;
             },
             dynamicFixes: function() {
                 return [

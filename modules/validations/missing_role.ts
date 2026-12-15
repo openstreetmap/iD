@@ -51,7 +51,7 @@ export const validationMissingRole: CreateValidator = () => {
                 return (member && relation) ? t.append('issues.missing_role.message', {
                     member: utilDisplayLabel(member, context.graph()),
                     relation: utilDisplayLabel(relation, context.graph())
-                }) : '';
+                }) : null;
             },
             reference: showReference,
             entityIds: [way.id, relation.id],
