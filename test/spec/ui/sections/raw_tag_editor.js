@@ -112,4 +112,48 @@ describe('iD.uiSectionRawTagEditor', function() {
             expect(await tags).toEqual({name: 'Main Street'});
         });
     });
+
+    it('queries taginfo values using already typed text when focusing and clicking value input', function() {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        const queries = [];
+        const hadTaginfo = Object.hasOwn(iD.services, 'taginfo');
+        const origTaginfo = iD.services.taginfo;
+        iD.services.taginfo = {
+            keys: function(_params, callback) {
+                callback(null, []);
+            },
+            values: function(params, callback) {
+                queries.push(params.query);
+                callback(null, [
+                    { value: 'shrubbery', title: 'shrubbery' },
+                    { value: 'wood', title: 'wood' }
+                ]);
+            }
+        };
+
+        const origContainer = context.container();
+        try {
+            element.remove();
+            context.container(d3_select('body'));
+            render({ natural: 'shr' });
+            const valueInput = element.select('.tag-list input.value');
+            valueInput.node().focus();
+            valueInput.node().dispatchEvent(new MouseEvent('mousedown', { button: 0 }));
+            valueInput.node().dispatchEvent(new MouseEvent('mouseup', { button: 0 }));
+            vi.advanceTimersByTime(250);
+
+            expect(queries).toEqual(['shr', 'shr']);
+            expect(d3_selectAll('.combobox-option').size()).toEqual(1);
+            expect(d3_selectAll('.combobox-option').text()).toEqual('shrubbery');
+        } finally {
+            context.container(origContainer);
+            if (hadTaginfo) {
+                iD.services.taginfo = origTaginfo;
+            } else {
+                delete iD.services.taginfo;
+            }
+            d3_selectAll('.combobox').remove();
+            vi.useRealTimers();
+        }
+    });
 });

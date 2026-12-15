@@ -459,6 +459,7 @@ export function uiSectionRawTagEditor(id, context) {
             }));
 
         value.call(uiCombobox(context, 'tag-value')
+            .filterOnOpen(true)
             .fetcher(function(value, callback) {
                 taginfo.values({
                     debounce: true,

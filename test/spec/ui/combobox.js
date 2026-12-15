@@ -273,4 +273,43 @@ describe('uiCombobox', function() {
         simulateKeypress('↩');
         expect(body.selectAll('.combobox').size()).toEqual(0);
     });
+
+    it('filters suggestions by existing input value on open when filterOnOpen(true)', function() {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        try {
+            input.property('value', 'f').call(combobox.data(data).filterOnOpen(true));
+            focusTypeahead(input);
+            input.node().dispatchEvent(new MouseEvent('mousedown', { button: 0 }));
+            input.node().dispatchEvent(new MouseEvent('mouseup', { button: 0 }));
+            vi.advanceTimersByTime(250);
+
+            expect(body.selectAll('.combobox-option').size()).toEqual(2);
+            expect(body.selectAll('.combobox-option').nodes()[0].text).toEqual('foobar');
+            expect(body.selectAll('.combobox-option').nodes()[1].text).toEqual('foo');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('does not overwrite typed suggestions when typing during the click delay', function() {
+        vi.useFakeTimers({ toFake: ['setTimeout'] });
+        try {
+            const queries = [];
+            input.call(combobox.fetcher(function(val, cb) {
+                queries.push(val);
+                cb(data.filter(d => !val || d.value.toLowerCase().includes(val.toLowerCase())));
+            }).filterOnOpen(true));
+
+            focusTypeahead(input);
+            input.node().dispatchEvent(new MouseEvent('mousedown', { button: 0 }));
+            input.node().dispatchEvent(new MouseEvent('mouseup', { button: 0 }));
+            simulateKeypress('b');
+            vi.advanceTimersByTime(250);
+
+            expect(queries).toEqual(['', 'b']);
+            expect(body.selectAll('.combobox-option').size()).toEqual(3);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });
