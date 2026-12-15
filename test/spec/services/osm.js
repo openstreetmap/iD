@@ -4,6 +4,8 @@ import { setTimeout } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { fakeServer } from 'nise';
 
+import { ApiError } from '../../../modules/util/error';
+
 describe('iD.serviceOsm', function () {
     var context, connection, spy;
     var serverXHR;
@@ -727,6 +729,19 @@ describe('iD.serviceOsm', function () {
             it('gets API status', async () => {
                 const val = await promisify(connection.status).call(connection);
                 expect(val).toEqual('online');
+            });
+
+            it('reports the HTTP status when the API responds with an error', async () => {
+                fetchMock.reset();
+                fetchMock.mock(/\/api\/capabilities\.json$/, {
+                    body: 'Internal Server Error',
+                    status: 500,
+                    statusText: 'Internal Server Error',
+                });
+
+                const err = await new Promise(resolve => connection.status(resolve));
+                expect(err).toBeInstanceOf(ApiError);
+                expect(err.status).toEqual(500);
             });
         });
 

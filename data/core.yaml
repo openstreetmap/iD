@@ -596,6 +596,8 @@ en:
   osm_api_status:
     message:
       error: Unable to reach the OpenStreetMap API. Your edits are safe locally. Check your network connection.
+      server_error: The OpenStreetMap API is having technical problems. Your edits are safe locally. Please try again later.
+      service_unavailable: The OpenStreetMap API is down for maintenance. Your edits are safe locally. Please try again later.
       offline: The OpenStreetMap API is offline. Your edits are safe locally. Please come back later.
       readonly: The OpenStreetMap API is currently read-only. You can continue editing, but must wait to save your changes.
       rateLimit: The OpenStreetMap API is limiting anonymous connections. You can fix this by logging in.
