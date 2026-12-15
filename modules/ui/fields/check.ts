@@ -135,7 +135,7 @@ export function uiFieldCheck(field: any, context: iD.Context) {
             enter
                 .append('button')
                 .attr('class', 'reverser' + (reverserHidden() ? ' hide' : ''))
-                .call((uiTooltip() as any)
+                .call(uiTooltip<HTMLButtonElement>()
                      .title(() => t.append('inspector.check.reverser'))
                      .keys(() => [t('operations.reverse.key')])
                      .placement('top')
