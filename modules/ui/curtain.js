@@ -3,7 +3,6 @@ import { easeLinear as d3_easeLinear } from 'd3-ease';
 import {
     select as d3_select
 } from 'd3-selection';
-
 import { localizer } from '../core/localizer';
 import { uiToggle } from './toggle';
 
@@ -61,7 +60,7 @@ export function uiCurtain(containerNode) {
      * @param  {Object}    [options]
      * @param  {string}    [options.tooltipClass]    optional class to add to the tooltip
      * @param  {integer}   [options.duration]        transition time in milliseconds
-     * @param  {string}    [options.buttonText]      if set, create a button with this text label
+     * @param  {import('../core/localizer').LocalizedTextRenderer}    [options.buttonText]      if set, create a button with this text label
      * @param  {function}  [options.buttonCallback]  if set, the callback for the button
      * @param  {function}  [options.padding]         extra margin in px to put around bbox
      * @param  {String|ClientRect} [options.tooltipBox]  box for tooltip position, if different from box for the curtain
@@ -117,11 +116,6 @@ export function uiCurtain(containerNode) {
             html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');   // emphasis
             html = html.replace(/\{br\}/g, '<br/><br/>');       // linebreak
 
-            if (options.buttonText && options.buttonCallback) {
-                html += '<div class="button-section">' +
-                    '<button href="#" class="button action">' + options.buttonText + '</button></div>';
-            }
-
             var classes = 'curtain-tooltip popover tooltip arrowed in ' + (options.tooltipClass || '');
             tooltip
                 .classed(classes, true)
@@ -129,8 +123,13 @@ export function uiCurtain(containerNode) {
                 .html(html);
 
             if (options.buttonText && options.buttonCallback) {
-                var button = tooltip.selectAll('.button-section .button.action');
-                button
+                tooltip.select('.popover-inner')
+                    .append('div')
+                    .attr('class', 'button-section')
+                    .append('button')
+                    .attr('href', '#')
+                    .attr('class', 'button action')
+                    .call(options.buttonText)
                     .on('click', function(d3_event) {
                         d3_event.preventDefault();
                         options.buttonCallback();
