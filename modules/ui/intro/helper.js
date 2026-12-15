@@ -1,3 +1,4 @@
+import { escape } from 'es-toolkit/compat';
 import { t, localizer } from '../../core/localizer';
 import { geoSphericalDistance, geoVecNormalizedDot } from '../../geo';
 import { uiCmd } from '../cmd';
@@ -100,67 +101,67 @@ export function helpHtml(id, replacements) {
         shift: uiCmd.display('⇧'),
         alt: uiCmd.display('⌥'),
         return: uiCmd.display('↵'),
-        esc: localizer.t_html('shortcuts.key.esc'),
-        space: localizer.t_html('shortcuts.key.space'),
-        add_note_key: localizer.t_html('modes.add_note.key'),
-        help_key: localizer.t_html('help.key'),
-        shortcuts_key: localizer.t_html('shortcuts.toggle.key'),
+        esc: t('shortcuts.key.esc'),
+        space: t('shortcuts.key.space'),
+        add_note_key: t('modes.add_note.key'),
+        help_key: t('help.key'),
+        shortcuts_key: t('shortcuts.toggle.key'),
 
         // reference localized UI labels directly so that they'll always match
-        save: localizer.t_html('save.title'),
-        undo: localizer.t_html('undo.title'),
-        redo: localizer.t_html('redo.title'),
-        upload: localizer.t_html('commit.save'),
-        point: localizer.t_html('modes.add_point.title'),
-        line: localizer.t_html('modes.add_line.title'),
-        area: localizer.t_html('modes.add_area.title'),
-        note: localizer.t_html('modes.add_note.label'),
+        save: t('save.title'),
+        undo: t('undo.title'),
+        redo: t('redo.title'),
+        upload: t('commit.save'),
+        point: t('modes.add_point.title'),
+        line: t('modes.add_line.title'),
+        area: t('modes.add_area.title'),
+        note: t('modes.add_note.label'),
 
-        circularize: localizer.t_html('operations.circularize.title'),
-        continue: localizer.t_html('operations.continue.title'),
-        copy: localizer.t_html('operations.copy.title'),
-        delete: localizer.t_html('operations.delete.title'),
-        disconnect: localizer.t_html('operations.disconnect.title'),
-        downgrade: localizer.t_html('operations.downgrade.title'),
-        extract: localizer.t_html('operations.extract.title'),
-        merge: localizer.t_html('operations.merge.title'),
-        move: localizer.t_html('operations.move.title'),
-        orthogonalize: localizer.t_html('operations.orthogonalize.title'),
-        paste: localizer.t_html('operations.paste.title'),
-        reflect_long: localizer.t_html('operations.reflect.title.long'),
-        reflect_short: localizer.t_html('operations.reflect.title.short'),
-        reverse: localizer.t_html('operations.reverse.title'),
-        rotate: localizer.t_html('operations.rotate.title'),
-        split: localizer.t_html('operations.split.title'),
-        straighten: localizer.t_html('operations.straighten.title'),
+        circularize: t('operations.circularize.title'),
+        continue: t('operations.continue.title'),
+        copy: t('operations.copy.title'),
+        delete: t('operations.delete.title'),
+        disconnect: t('operations.disconnect.title'),
+        downgrade: t('operations.downgrade.title'),
+        extract: t('operations.extract.title'),
+        merge: t('operations.merge.title'),
+        move: t('operations.move.title'),
+        orthogonalize: t('operations.orthogonalize.title'),
+        paste: t('operations.paste.title'),
+        reflect_long: t('operations.reflect.title.long'),
+        reflect_short: t('operations.reflect.title.short'),
+        reverse: t('operations.reverse.title'),
+        rotate: t('operations.rotate.title'),
+        split: t('operations.split.title'),
+        straighten: t('operations.straighten.title'),
 
-        map_data: localizer.t_html('map_data.title'),
-        osm_notes: localizer.t_html('map_data.layers.notes.title'),
-        fields: localizer.t_html('inspector.fields'),
-        tags: localizer.t_html('inspector.tags'),
-        relations: localizer.t_html('inspector.relations'),
-        new_relation: localizer.t_html('inspector.new_relation'),
-        turn_restrictions: localizer.t_html('_tagging.presets.fields.restrictions.label'),
-        background_settings: localizer.t_html('background.description'),
-        imagery_offset: localizer.t_html('background.fix_misalignment'),
-        start_the_walkthrough: localizer.t_html('splash.walkthrough'),
-        help: localizer.t_html('help.title'),
-        ok: localizer.t_html('intro.ok')
+        map_data: t('map_data.title'),
+        osm_notes: t('map_data.layers.notes.title'),
+        fields: t('inspector.fields'),
+        tags: t('inspector.tags'),
+        relations: t('inspector.relations'),
+        new_relation: t('inspector.new_relation'),
+        turn_restrictions: t('_tagging.presets.fields.restrictions.label'),
+        background_settings: t('background.description'),
+        imagery_offset: t('background.fix_misalignment'),
+        start_the_walkthrough: t('splash.walkthrough'),
+        help: t('help.title'),
+        ok: t('intro.ok'),
+
         };
         /* eslint-enable sort-keys */
-        for (var key in helpStringReplacements) {
-            helpStringReplacements[key] = { html: helpStringReplacements[key] };
-        }
     }
 
-    var reps;
-    if (replacements) {
-        reps = Object.assign(replacements, helpStringReplacements);
-    } else {
-        reps = helpStringReplacements;
+    var reps = {};
+    for (const key in replacements) {
+        const value = replacements[key];
+        reps[key] = typeof value === 'string'
+            ? escape(value)
+            : value?.html || value;
     }
+    Object.assign(reps, helpStringReplacements);
 
-    return localizer.t_html(id, reps)
+    return t(id, reps)
          // use keyboard key styling for shortcuts
         .replace(/\`(.*?)\`/g, '<kbd>$1</kbd>');
 }

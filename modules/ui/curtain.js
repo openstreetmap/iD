@@ -4,6 +4,7 @@ import {
     select as d3_select
 } from 'd3-selection';
 import { localizer } from '../core/localizer';
+import { utilSanitizeHTML } from '../util/sanitize';
 import { uiToggle } from './toggle';
 
 
@@ -120,7 +121,7 @@ export function uiCurtain(containerNode) {
             tooltip
                 .classed(classes, true)
                 .selectAll('.popover-inner')
-                .html(html);
+                .html(utilSanitizeHTML(html));
 
             if (options.buttonText && options.buttonCallback) {
                 tooltip.select('.popover-inner')

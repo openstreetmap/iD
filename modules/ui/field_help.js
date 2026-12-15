@@ -55,15 +55,15 @@ export function uiFieldHelp(context, fieldName) {
     var fieldHelpHeadings = {};
 
     var replacements = {
-        distField: { html: localizer.t_html('restriction.controls.distance') },
-        viaField: { html: localizer.t_html('restriction.controls.via') },
-        fromShadow: { html: icon('#iD-turn-shadow', 'inline shadow from') },
-        allowShadow: { html: icon('#iD-turn-shadow', 'inline shadow allow') },
-        restrictShadow: { html: icon('#iD-turn-shadow', 'inline shadow restrict') },
-        onlyShadow: { html: icon('#iD-turn-shadow', 'inline shadow only') },
-        allowTurn: { html: icon('#iD-turn-yes', 'inline turn') },
-        restrictTurn: { html: icon('#iD-turn-no', 'inline turn') },
-        onlyTurn: { html: icon('#iD-turn-only', 'inline turn') }
+        distField: t('restriction.controls.distance'),
+        viaField: t('restriction.controls.via'),
+        fromShadow: icon('#iD-turn-shadow', 'inline shadow from'),
+        allowShadow: icon('#iD-turn-shadow', 'inline shadow allow'),
+        restrictShadow: icon('#iD-turn-shadow', 'inline shadow restrict'),
+        onlyShadow: icon('#iD-turn-shadow', 'inline shadow only'),
+        allowTurn: icon('#iD-turn-yes', 'inline turn'),
+        restrictTurn: icon('#iD-turn-no', 'inline turn'),
+        onlyTurn: icon('#iD-turn-only', 'inline turn')
     };
 
 
@@ -74,7 +74,7 @@ export function uiFieldHelp(context, fieldName) {
             var subkey = helpkey + '.' + part;
             var depth = fieldHelpHeadings[subkey];                     // is this subkey a heading?
             var hhh = depth ? Array(depth + 1).join('#') + ' ' : '';   // if so, prepend with some ##'s
-            return all + hhh + localizer.t_html(subkey, replacements) + '\n\n';
+            return all + hhh + t(subkey, replacements) + '\n\n';
         }, '');
 
         return {

@@ -1,4 +1,6 @@
-import { localizer } from '../../core/localizer';
+import { select as d3_select } from 'd3-selection';
+
+import { t, localizer } from '../../core/localizer';
 import { localize } from './helper';
 
 import { prefs } from '../../core/preferences';
@@ -195,7 +197,7 @@ export function uiIntro(context) {
 
     buttons
       .append('span')
-      .html(d => localizer.t_html(d.title));
+      .each(function(d) { d3_select(this).call(t.append(d.title)); });
 
     buttons
       .append('span')
