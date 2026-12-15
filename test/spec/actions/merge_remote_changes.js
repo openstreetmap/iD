@@ -413,6 +413,60 @@ describe('iD.actionMergeRemoteChanges', function () {
                 expect(result.entity('a').loc).toEqual(remoteLoc);
                 expect(action.conflicts()).toHaveLength(0);
             });
+
+            it('keeps non-conflicting tags from both sides with \'force_local\' option', function () {
+                var localTags = {foo: 'foo_local', name: 'foo'},   // changed foo, added name
+                    remoteTags = {foo: 'foo_remote', ref: 'bar'},  // changed foo, added ref
+                    mergedTags = {foo: 'foo_local', name: 'foo', ref: 'bar'},
+                    localLoc = [2, 2],                             // moved node
+                    remoteLoc = [3, 3],                            // moved node
+                    local = base.entity('a').update({tags: localTags, loc: localLoc}),
+                    remote = base.entity('a').update({tags: remoteTags, loc: remoteLoc, version: '2'}),
+                    localGraph = makeGraph([local]),
+                    remoteGraph = makeGraph([remote]),
+                    action = iD.actionMergeRemoteChanges('a', localGraph, remoteGraph, discardTags).withOption('force_local'),
+                    result = action(localGraph);
+
+                expect(result.entity('a').version).toEqual('2');
+                expect(result.entity('a').tags).toEqual(mergedTags);
+                expect(result.entity('a').loc).toEqual(localLoc);
+                expect(action.conflicts()).toHaveLength(0);
+            });
+
+            it('keeps non-conflicting tags from both sides with \'force_remote\' option', function () {
+                var localTags = {foo: 'foo_local', name: 'foo'},   // changed foo, added name
+                    remoteTags = {foo: 'foo_remote', ref: 'bar'},  // changed foo, added ref
+                    mergedTags = {foo: 'foo_remote', name: 'foo', ref: 'bar'},
+                    localLoc = [2, 2],                             // moved node
+                    remoteLoc = [3, 3],                            // moved node
+                    local = base.entity('a').update({tags: localTags, loc: localLoc}),
+                    remote = base.entity('a').update({tags: remoteTags, loc: remoteLoc, version: '2'}),
+                    localGraph = makeGraph([local]),
+                    remoteGraph = makeGraph([remote]),
+                    action = iD.actionMergeRemoteChanges('a', localGraph, remoteGraph, discardTags).withOption('force_remote'),
+                    result = action(localGraph);
+
+                expect(result.entity('a').version).toEqual('2');
+                expect(result.entity('a').tags).toEqual(mergedTags);
+                expect(result.entity('a').loc).toEqual(remoteLoc);
+                expect(action.conflicts()).toHaveLength(0);
+            });
+
+            it('applies tag deletions from the other side when forcing', function () {
+                var localTags = {foo: 'foo', name: 'foo'},   // added name
+                    remoteTags = {},                         // deleted foo
+                    localLoc = [2, 2],                       // moved node
+                    remoteLoc = [3, 3],                      // moved node
+                    local = base.entity('a').update({tags: localTags, loc: localLoc}),
+                    remote = base.entity('a').update({tags: remoteTags, loc: remoteLoc, version: '2'}),
+                    localGraph = makeGraph([local]),
+                    remoteGraph = makeGraph([remote]),
+                    forceLocal = iD.actionMergeRemoteChanges('a', localGraph, remoteGraph, discardTags).withOption('force_local'),
+                    forceRemote = iD.actionMergeRemoteChanges('a', localGraph, remoteGraph, discardTags).withOption('force_remote');
+
+                expect(forceLocal(localGraph).entity('a').tags).toEqual({name: 'foo'});
+                expect(forceRemote(localGraph).entity('a').tags).toEqual({name: 'foo'});
+            });
         });
 
 
@@ -453,6 +507,27 @@ describe('iD.actionMergeRemoteChanges', function () {
                 expect(result.hasEntity('r3')).toEqual(r3);
                 expect(result.hasEntity('r4')).toEqual(r4);
                 expect(action.conflicts()).toHaveLength(0);
+            });
+
+            it('keeps non-conflicting tags from both sides when forcing a way', function () {
+                var localTags   = {foo: 'foo', area: 'yes', name: 'foo'},  // added name
+                    remoteTags  = {foo: 'foo', area: 'yes', ref: 'bar'},   // added ref
+                    mergedTags  = {foo: 'foo', area: 'yes', name: 'foo', ref: 'bar'},
+                    localNodes  = ['p1', 'r1', 'r2', 'p3', 'p4', 'p1'],    // changed p2 -> r1, r2
+                    remoteNodes = ['p1', 'r3', 'r4', 'p3', 'p4', 'p1'],    // changed p2 -> r3, r4
+                    local = base.entity('w1').update({tags: localTags, nodes: localNodes}),
+                    remote = base.entity('w1').update({tags: remoteTags, nodes: remoteNodes, version: '2'}),
+                    localGraph = makeGraph([local, r1, r2]),
+                    remoteGraph = makeGraph([remote, r3, r4]),
+                    forceLocal = iD.actionMergeRemoteChanges('w1', localGraph, remoteGraph, discardTags).withOption('force_local'),
+                    forceRemote = iD.actionMergeRemoteChanges('w1', localGraph, remoteGraph, discardTags).withOption('force_remote'),
+                    localResult = forceLocal(localGraph),
+                    remoteResult = forceRemote(localGraph);
+
+                expect(localResult.entity('w1').tags).toEqual(mergedTags);
+                expect(localResult.entity('w1').nodes).toEqual(localNodes);
+                expect(remoteResult.entity('w1').tags).toEqual(mergedTags);
+                expect(remoteResult.entity('w1').nodes).toEqual(remoteNodes);
             });
 
             it('merges way childNodes with \'force_local\' option', function () {

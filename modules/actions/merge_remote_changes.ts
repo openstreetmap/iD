@@ -168,12 +168,12 @@ export function actionMergeRemoteChanges(id: EntityId, localGraph: coreGraph, re
     }
 
 
+    // Tags are always merged 3-way, also with the `force_local` and `force_remote`
+    // options: those only decide which value wins for tags changed on both sides,
+    // so that non-conflicting tag changes from either side are never dropped.
     function mergeTags(base: OsmEntity, remote: OsmEntity, target: OsmEntity): OsmEntity {
-        if (_option === 'force_local' || deepEqual(target.tags, remote.tags)) {
+        if (deepEqual(target.tags, remote.tags)) {
             return target;
-        }
-        if (_option === 'force_remote') {
-            return target.update({tags: remote.tags});
         }
 
         var ccount = _conflicts.length;
@@ -189,17 +189,22 @@ export function actionMergeRemoteChanges(id: EntityId, localGraph: coreGraph, re
             var k = keys[i];
 
             if (o[k] !== b[k] && a[k] !== b[k]) {    // changed remotely..
-                if (o[k] !== a[k]) {      // changed locally..
-                    _conflicts.push(t.append('merge_remote_changes.conflict.tags',
-                        { tag: k, local: a[k], remote: b[k], user: user(remote.user) }));
-                } else {                  // unchanged locally, accept remote change..
-                    if (Object.hasOwn(b, k)) {
-                        tags[k] = b[k];
-                    } else {
-                        delete tags[k];
+                if (o[k] !== a[k]) {      // changed locally too..
+                    if (_option === 'force_local') continue;    // keep local value
+                    if (_option === 'safe') {
+                        _conflicts.push(t.append('merge_remote_changes.conflict.tags',
+                            { tag: k, local: a[k], remote: b[k], user: user(remote.user) }));
+                        continue;
                     }
-                    changed = true;
+                    // 'force_remote': accept remote value..
                 }
+                // unchanged locally (or 'force_remote'), accept remote change..
+                if (Object.hasOwn(b, k)) {
+                    tags[k] = b[k];
+                } else {
+                    delete tags[k];
+                }
+                changed = true;
             }
         }
 
