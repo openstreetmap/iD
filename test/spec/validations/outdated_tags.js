@@ -2,9 +2,11 @@ import { select as d3_select } from 'd3-selection';
 import { setTimeout } from 'node:timers/promises';
 
 describe('iD.validations.outdated_tags', function () {
-    var context;
+    var context, _savedAreaKeys;
 
     beforeEach(() => {
+        _savedAreaKeys = iD.osmAreaKeys;
+        iD.osmSetAreaKeys({ landuse: {}, building: {} });
         iD.fileFetcher.cache().deprecated = [
           { old: { building: 'roof' }, replace: { building: 'roof', layer: '1' } },
           { old: { highway: 'no' } },
@@ -32,6 +34,7 @@ describe('iD.validations.outdated_tags', function () {
     });
 
     afterEach(() => {
+        iD.osmSetAreaKeys(_savedAreaKeys);
         iD.fileFetcher.cache().deprecated = [];
         delete iD.services.nsi;
     });
@@ -49,6 +52,20 @@ describe('iD.validations.outdated_tags', function () {
         context.perform(
             iD.actionAddEntity(n1),
             iD.actionAddEntity(n2),
+            iD.actionAddEntity(w)
+        );
+    }
+
+    function createClosedWay(tags) {
+        var n1 = new iD.osmNode({id: 'n-1', loc: [4,4]});
+        var n2 = new iD.osmNode({id: 'n-2', loc: [4,5]});
+        var n3 = new iD.osmNode({id: 'n-3', loc: [5,5]});
+        var w = new iD.osmWay({id: 'w-1', nodes: ['n-1', 'n-2', 'n-3', 'n-1'], tags: tags});
+
+        context.perform(
+            iD.actionAddEntity(n1),
+            iD.actionAddEntity(n2),
+            iD.actionAddEntity(n3),
             iD.actionAddEntity(w)
         );
     }
@@ -336,5 +353,60 @@ describe('iD.validations.outdated_tags', function () {
             building: 'roof',
             layer: '1', // tag already added
         });
+    });
+
+    it('flags redundant area=yes on a closed way with an area-implying tag and removes it on fix', async () => {
+        createClosedWay({ landuse: 'farmland', area: 'yes' });
+        const validator = iD.validationOutdatedTags(context);
+        await setTimeout(20);
+        const issues = validate(validator);
+
+        expect(issues).toHaveLength(1);
+        expect(issues[0]).toMatchObject({
+            type: 'outdated_tags',
+            subtype: 'redundant_area_tag',
+            severity: 'warning',
+            entityIds: ['w-1'],
+        });
+
+        issues[0].dynamicFixes()[0].onClick(context);
+        expect(context.graph().entity('w-1').tags).toStrictEqual({
+            landuse: 'farmland',
+        });
+    });
+
+    it('flags redundant area=yes on a closed way with highway=services', async () => {
+        createClosedWay({ highway: 'services', area: 'yes' });
+        const validator = iD.validationOutdatedTags(context);
+        await setTimeout(20);
+        const issues = validate(validator);
+
+        expect(issues).toHaveLength(1);
+        expect(issues[0].subtype).toBe('redundant_area_tag');
+    });
+
+    it('flags redundant area=yes on a multipolygon relation with an area-implying tag', async () => {
+        createRelation({}, { type: 'multipolygon', landuse: 'grass', area: 'yes' });
+        const validator = iD.validationOutdatedTags(context);
+        await setTimeout(20);
+        const issues = validate(validator);
+
+        expect(issues).toHaveLength(1);
+        expect(issues[0].subtype).toBe('redundant_area_tag');
+        expect(issues[0].entityIds).toEqual(['r-1']);
+    });
+
+    it('does not flag area=yes when no other tag implies an area (e.g. highway=pedestrian)', async () => {
+        createClosedWay({ highway: 'pedestrian', area: 'yes' });
+        const validator = iD.validationOutdatedTags(context);
+        await setTimeout(20);
+        expect(validate(validator)).toHaveLength(0);
+    });
+
+    it('does not flag redundant area=yes on an unclosed way', async () => {
+        createWay({ landuse: 'farmland', area: 'yes' });
+        const validator = iD.validationOutdatedTags(context);
+        await setTimeout(20);
+        expect(validate(validator)).toHaveLength(0);
     });
 });

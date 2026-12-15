@@ -8,11 +8,12 @@ import { actionUpgradeTags } from '../actions/upgrade_tags';
 import { fileFetcher } from '../core';
 import { presetManager } from '../presets';
 import { services } from '../services';
-import { utilArrayUniq, utilHashcode, utilTagDiff } from '../util';
+import { utilArrayUniq, utilHashcode, utilTagDiff, utilTagText } from '../util';
 import { utilSplitAtSemicolon } from '../util/util';
 import { utilDisplayLabel } from '../util/utilDisplayLabel';
 import { validationIssue, validationIssueFix } from '../core/validation';
 import { getDeprecatedTags } from '../osm/deprecated';
+import { osmTagSuggestingArea } from '../osm/tags';
 
 /** @import { TagDiff } from '../util/util'. */
 
@@ -181,6 +182,55 @@ export function validationOutdatedTags() {
           return fixes;
         }
       }));
+    }
+
+    if (
+      oldTags.area === 'yes' &&
+      ((entity.type === 'way' && entity.isClosed()) ||
+        (entity.type === 'relation' && entity.isMultipolygon()))
+    ) {
+      const areaRemovedTags = Object.assign({}, oldTags);
+      delete areaRemovedTags.area;
+      const impliedAreaTag = osmTagSuggestingArea(areaRemovedTags);
+
+      if (impliedAreaTag) {
+        const areaDiff = utilTagDiff(oldTags, areaRemovedTags);
+        issues.push(new validationIssue({
+          type: type,
+          subtype: 'redundant_area_tag',
+          severity: 'warning',
+          message: (context) => {
+            const currEntity = context.hasEntity(entity.id);
+            if (!currEntity) return '';
+            const feature = utilDisplayLabel(currEntity, context.graph(), /* verbose */ true);
+            return t.append('issues.outdated_tags.redundant_area_tag.message', { feature });
+          },
+          reference: selection => showTagDiffReference(
+            selection,
+            t.append('issues.outdated_tags.redundant_area_tag.reference', {
+              tag: utilTagText({ tags: impliedAreaTag })
+            }),
+            areaDiff
+          ),
+          entityIds: [entity.id],
+          hash: utilHashcode(JSON.stringify(areaDiff)),
+          dynamicFixes: () => [
+            new validationIssueFix({
+              icon: 'iD-operation-delete',
+              title: t.append('issues.fix.remove_named_tag.title', { tag: 'area=yes' }),
+              onClick: (context) => {
+                context.perform((graph) => {
+                  const currEntity = graph.hasEntity(entity.id);
+                  if (!currEntity) return graph;
+                  const tags = Object.assign({}, currEntity.tags);
+                  delete tags.area;
+                  return actionChangeTags(currEntity.id, tags)(graph);
+                }, t('issues.fix.remove_named_tag.annotation', { tag: 'area=yes' }));
+              }
+            })
+          ]
+        }));
+      }
     }
 
     return issues;
