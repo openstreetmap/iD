@@ -643,6 +643,23 @@ export function osmIntersection(graph: coreGraph, startVertexId: NodeId, maxDist
 }
 
 
+/** @returns the closest vertex of `way` which is at least `minDistance` metres from `origin` */
+function getVertexAtDistance(graph: coreGraph, way: osmWay, origin: osmNode, minDistance: number) {
+    // at this point it's safe to assume the turn restriction editor has already
+    // split the ways, so `vertex.id` must be the first or last node.
+    const method = origin.id === way.first() ? 'find' : 'findLast';
+
+    let match = way.nodes[method]((nId) => {
+        const distance = geoSphericalDistance(graph.entity(nId).loc, origin.loc);
+        return distance >= minDistance;
+    });
+
+    // fallback to the last node
+    match ||= origin.id === way.first() ? way.last() : way.first();
+
+    return graph.entity(match);
+}
+
 export function osmInferRestriction(graph: coreGraph, turn: osmTurn, projection: Projection) {
     var fromWay = graph.entity(turn.from.way);
     var fromNode = graph.entity(turn.from.node);
@@ -653,8 +670,21 @@ export function osmInferRestriction(graph: coreGraph, turn: osmTurn, projection:
 
     var fromOneWay = (fromWay.tags.oneway === 'yes');
     var toOneWay = (toWay.tags.oneway === 'yes');
-    var angle = (geoAngle(fromVertex, fromNode, projection) -
-                geoAngle(toVertex, toNode, projection)) * 180 / Math.PI;
+
+    // there's no mathematically relationship with impliedLineWidthMeters(), we're just
+    // using it as a rough heuristic, since narrows ways (like cycleways) tend to
+    // support sharper turns than wider ways (like motorways).
+    const metresAway = 10 * Math.max(
+        fromWay.impliedLineWidthMeters() || 3,
+        toWay.impliedLineWidthMeters() || 3,
+    );
+
+    // we use the closest vertex which is at least X metres away
+    const fromNextNode = getVertexAtDistance(graph, fromWay, fromVertex, metresAway);
+    const toNextNode = getVertexAtDistance(graph, toWay, toVertex, metresAway);
+
+    var angle = (geoAngle(fromVertex, fromNextNode, projection) -
+                geoAngle(toVertex, toNextNode, projection)) * 180 / Math.PI;
 
     while (angle < 0) {
         angle += 360;

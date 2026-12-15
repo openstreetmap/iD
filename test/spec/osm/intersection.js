@@ -1720,4 +1720,32 @@ describe('iD.osmInferRestriction', function() {
         }, projection);
         expect(r).toEqual('no_u_turn');
     });
+
+
+    it('uses a node ~30m from the vertex to infer the turn angle', () => {
+        //      *
+        //     / \
+        //    a   b
+        //    |   |
+        //  w1|   |w2
+        //    |   |
+        //    u   x
+        // angle a*b looks like a right-angle, but if we consider
+        // angle u*x, then it looks more like a u_turn.
+        const graph = new iD.coreGraph([
+            new iD.osmNode({ id: 'u', loc: [0, -0.001] }),
+            new iD.osmNode({ id: 'a', loc: [0, 0] }),
+            new iD.osmNode({ id: '*', loc: [0.0001, 0.0001] }),
+            new iD.osmNode({ id: 'b', loc: [0.0002, 0] }),
+            new iD.osmNode({ id: 'x', loc: [0.0002, -0.001] }),
+            new iD.osmWay({ id: 'w1', nodes: ['u', 'a', '*'], tags: { oneway: 'yes' } }),
+            new iD.osmWay({ id: 'w2', nodes: ['*', 'b', 'x'], tags: { oneway: 'yes' } })
+        ]);
+
+        const r = iD.osmInferRestriction(graph, {
+            from: { node: 'a', way: 'w1', vertex: '*' },
+            to:   { node: 'b', way: 'w2', vertex: '*' }
+        }, projection);
+        expect(r).toBe('no_u_turn');
+    });
 });
