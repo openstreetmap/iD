@@ -7,6 +7,7 @@ import { svgIcon } from '../../svg/icon';
 import { utilGetSetValue, utilNoAuto, utilRebind } from '../../util';
 import { uiCombobox } from '../combobox';
 import { t } from '../../core/localizer';
+import { formatMultipleValues } from './tag_title';
 
 
 export function uiFieldWikidata(field, context) {
@@ -302,7 +303,7 @@ export function uiFieldWikidata(field, context) {
         var isMixed = Array.isArray(tags[field.key]);
         _searchInput
             .attr('title', isMixed ? tags[field.key].filter(Boolean).join('\n') : null)
-            .attr('placeholder', isMixed ? t('inspector.multiple_values') : '')
+            .attr('placeholder', isMixed ? formatMultipleValues(tags, field.key) : '')
             .classed('mixed', isMixed);
 
         _qid = typeof tags[field.key] === 'string' && tags[field.key] || '';

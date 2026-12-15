@@ -4,7 +4,7 @@ import { select as d3_select } from 'd3-selection';
 import { uiCombobox } from '../combobox';
 import { utilGetSetValue, utilNoAuto, utilRebind } from '../../util';
 import { t } from '../../core/localizer';
-import { formatTag } from './tag_title';
+import { formatMultipleValues, formatTag } from './tag_title';
 
 export function uiFieldAccess(field, context) {
     var dispatch = d3_dispatch('change');
@@ -303,7 +303,9 @@ export function uiFieldAccess(field, context) {
                     // all objects have the same implied access
                     return placeholders[0];
                 } else {
-                    return t('inspector.multiple_values');
+                    return Array.isArray(tags[accessField])
+                        ? formatMultipleValues(tags, accessField)
+                        : t('inspector.multiple_values');
                 }
             });
 

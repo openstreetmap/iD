@@ -117,6 +117,25 @@ describe('iD.util', function() {
 
             expect(result.highway).toEqual('residential');
         });
+
+        it('tracks value and unset counts via utilCombinedTagCounts', function() {
+            var n1 = new iD.osmNode({ id: 'n-1', tags: { lit: 'yes' } });
+            var n2 = new iD.osmNode({ id: 'n-2', tags: { lit: 'yes' } });
+            var n3 = new iD.osmNode({ id: 'n-3', tags: { lit: 'no' } });
+            var n4 = new iD.osmNode({ id: 'n-4', tags: {} });
+            var graph = new iD.coreGraph([n1, n2, n3, n4]);
+            var result = iD.utilCombinedTags(['n-1', 'n-2', 'n-3', 'n-4'], graph);
+
+            var litCounts = iD.utilCombinedTagCounts(result, 'lit');
+            expect(litCounts).toBeDefined();
+            expect(litCounts.valueCount).toEqual(2);
+            expect(litCounts.unsetCount).toEqual(1);
+            expect(litCounts.counts.get('yes')).toEqual(2);
+            expect(litCounts.counts.get('no')).toEqual(1);
+            expect(litCounts.counts.get(undefined)).toEqual(1);
+
+            expect(iD.utilCombinedTagCounts({ lit: ['yes', 'no'] }, 'lit')).toBeUndefined();
+        });
     });
 
 
