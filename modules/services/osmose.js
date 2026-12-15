@@ -1,8 +1,6 @@
 import RBush from 'rbush';
 
 import { dispatch as d3_dispatch } from 'd3-dispatch';
-import { json as d3_json } from 'd3-fetch';
-
 import { marked } from 'marked';
 import { PbfReader } from 'pbf';
 import { VectorTile } from '@mapbox/vector-tile';
@@ -12,7 +10,7 @@ import { localizer } from '../core/localizer';
 import { geoExtent, geoVecAdd } from '../geo';
 import { QAItem } from '../osm';
 import { utilRebind, utilTiler, utilQsString } from '../util';
-import { ApiError } from '../util/error';
+import { ApiError, handleApiErrors } from '../util/error';
 
 const tiler = utilTiler();
 const dispatch = d3_dispatch('loaded');
@@ -204,7 +202,11 @@ export default {
       this.replaceItem(issue);
     };
 
-    return d3_json(url).then(cacheDetails).then(() => issue);
+    return fetch(url)
+      .then(handleApiErrors)
+      .then((r) => r.json())
+      .then(cacheDetails)
+      .then(() => issue);
   },
 
   loadStrings(locale=localizer.localeCode()) {
@@ -265,7 +267,10 @@ export default {
       // Osmose API falls back to English strings where untranslated or if locale doesn't exist
       const url = `${_osmoseUrlRoot}/items/${item}/class/${cl}?langs=${locale}`;
 
-      return d3_json(url).then(cacheData);
+      return fetch(url)
+        .then(handleApiErrors)
+        .then((r) => r.json())
+        .then(cacheData);
     }).filter(Boolean);
 
     return Promise.all(allRequests).then(() => _cache.strings[locale]);

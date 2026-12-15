@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 import { debounce } from 'es-toolkit';
 import type { Claim, Item, PropertyId, ItemId, MonolingualTextSnakDataValue, Site, SnakWithValue, WikibaseItemSnakDataValue } from 'wikibase-sdk';
-import { json as d3_json } from 'd3-fetch';
 import type { WikibaseApiResponse, WikibaseResult } from './wikidata';
 import { localizer } from '../core/localizer';
 import { utilQsString } from '../util';
+import { handleApiErrors } from '../util/error';
 
 
 var apibase = 'https://wiki.openstreetmap.org/w/api.php';
@@ -32,7 +32,9 @@ function request<T>(url: string, callback: Callback<T>) {
     var controller = new AbortController();
     _inflight[url] = controller;
 
-    d3_json<T>(url, { signal: controller.signal })
+    fetch(url, { signal: controller.signal })
+        .then(handleApiErrors)
+        .then((r): Promise<T> => r.json())
         .then(function(result) {
             delete _inflight[url];
             if (callback) callback(null, result!);

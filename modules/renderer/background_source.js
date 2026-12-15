@@ -1,6 +1,4 @@
 import { geoArea as d3_geoArea, geoMercatorRaw as d3_geoMercatorRaw } from 'd3-geo';
-import { json as d3_json } from 'd3-fetch';
-
 import { t, localizer } from '../core/localizer';
 import { geoExtent, geoSphericalDistance } from '../geo';
 import { utilQsString, utilStringQs } from '../util';
@@ -8,6 +6,7 @@ import { utilAesDecrypt } from '../util/aes';
 import { IntervalTasksQueue } from '../util/IntervalTasksQueue';
 import { localeDateString } from '../util/date';
 import { getSet } from '../util/class';
+import { handleApiErrors } from '../util/error';
 
 var isRetina = window.devicePixelRatio && window.devicePixelRatio >= 2;
 
@@ -285,7 +284,9 @@ rendererBackgroundSource.Bing = function(data, dispatch) {
 
     key
         .then(keyString => `https://dev.virtualearth.net/REST/v1/Imagery/Metadata/AerialOSM?include=ImageryProviders&uriScheme=https&key=${keyString}`)
-        .then(d3_json)
+        .then(fetch)
+        .then(handleApiErrors)
+        .then((r) => r.json())
         .then(function(json) {
             let imageryResource = json.resourceSets[0].resources[0];
 
@@ -358,7 +359,9 @@ rendererBackgroundSource.Bing = function(data, dispatch) {
         }
 
         taskQueue.enqueue(() => {
-            d3_json(url)
+            fetch(url)
+                .then(handleApiErrors)
+                .then((r) => r.json())
                 .then(function (result) {
                     delete inflight[tileID];
                     if (!result) {
@@ -422,7 +425,9 @@ rendererBackgroundSource.Esri = function(data) {
         var tilemapUrl = dummyUrl.replace(/tile\/[0-9]+\/[0-9]+\/[0-9]+\?blankTile=false/, 'tilemap') + '/' + z + '/' + y + '/' + x + '/8/8';
 
         // make the request and introspect the response from the tilemap server
-        d3_json(tilemapUrl)
+        fetch(tilemapUrl)
+            .then(handleApiErrors)
+            .then((r) => r.json())
             .then(function(tilemap) {
                 if (!tilemap) {
                     throw new Error('Unknown Error');
@@ -471,7 +476,9 @@ rendererBackgroundSource.Esri = function(data) {
         }
 
         inflight[tileID] = true;
-        d3_json(url)
+        fetch(url)
+            .then(handleApiErrors)
+            .then((r) => r.json())
             .then(function(result) {
                 delete inflight[tileID];
 
