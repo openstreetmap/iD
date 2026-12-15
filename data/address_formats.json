@@ -71,10 +71,9 @@
     ]
   },
   {
-    "countryCodes": ["fr", "lu"],
+    "countryCodes": ["fr"],
     "format": [
-      ["housenumber", "street+place"],
-      ["postcode", "city"]
+      ["housenumber", "street+place"]
     ]
   },
   {
@@ -83,6 +82,13 @@
       ["door", "floor"],
       ["unit", "housename"],
       ["housenumber", "street+place"]
+    ]
+  },
+  {
+    "countryCodes": ["lu"],
+    "format": [
+      ["housenumber", "street+place"],
+      ["postcode", "city"]
     ]
   },
   {

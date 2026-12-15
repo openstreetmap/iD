@@ -1,6 +1,5 @@
-import { json as d3_json } from 'd3-fetch';
-
 import { utilQsString } from '../util';
+import { handleApiErrors } from '../util/error';
 
 
 var endpoint = 'https://en.wikipedia.org/w/api.php?';
@@ -40,9 +39,10 @@ export default {
                 srsearch: query
             });
 
-        d3_json(url)
-            .then(function(_result) {
-                const result = _result as { error?: ApiError; query?: { search: Article[] }; };
+        fetch(url)
+            .then(handleApiErrors)
+            .then((r): Promise<{ error?: ApiError; query?: { search: Article[] }; }> => r.json())
+            .then(function(result) {
                 if (result && result.error) {
                     throw new Error(JSON.stringify(result.error));
                 } else if (!result || !result.query || !result.query.search) {
@@ -76,9 +76,10 @@ export default {
                 search: query
             });
 
-        d3_json(url)
-            .then(function(_result) {
-                const result = _result as [query: string, titles: string[]] & { error?: ApiError };
+        fetch(url)
+            .then(handleApiErrors)
+            .then((r): Promise<[query: string, titles: string[]] & { error?: ApiError }> => r.json())
+            .then(function(result) {
                 if (result && result.error) {
                     throw new Error(JSON.stringify(result.error));
                 } else if (!result || result.length < 2) {

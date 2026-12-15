@@ -10,12 +10,13 @@ import { fuzzyMatch, uiCombobox } from '../combobox';
 import { svgIcon } from '../../svg/icon';
 
 import { utilKeybinding } from '../../util/keybinding';
-import { utilArrayUniq, utilDetect, utilGetSetValue, utilNoAuto, utilRebind, utilTotalExtent, utilUnicodeCharsCount } from '../../util';
+import { utilArrayUniq, utilDetect, utilGetSetValue, utilNoAuto, utilBindDispatch, utilTotalExtent, utilUnicodeCharsCount } from '../../util';
 import { uiLengthIndicator } from '../length_indicator';
 import { deprecatedTagValuesByKey } from '../../osm/deprecated';
 import { osmIsoCountryKeys } from '../../osm/tags';
 import { formatTag } from './tag_title';
 import { utilSplitAtSemicolon as splitAtSemicolon } from '../../util/util';
+import { getSet } from '../../util/class';
 
 export {
     uiFieldCombo as uiFieldManyCombo,
@@ -1179,11 +1180,7 @@ export function uiFieldCombo(field, context) {
     };
 
 
-    combo.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
-        _entityIDs = val;
-        return combo;
-    };
+    combo.entityIDs = getSet(combo, () => _entityIDs, _ => _entityIDs = _);
 
 
     function combinedEntityExtent() {
@@ -1191,5 +1188,6 @@ export function uiFieldCombo(field, context) {
     }
 
 
-    return utilRebind(combo, dispatch, 'on');
+    combo.on = utilBindDispatch(combo, dispatch);
+    return combo;
 }

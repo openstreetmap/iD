@@ -4,9 +4,10 @@ import { select as d3_select } from 'd3-selection';
 import { actionChangeTags } from '../../actions/change_tags';
 import { services } from '../../services/index';
 import { svgIcon } from '../../svg/icon';
-import { utilGetSetValue, utilNoAuto, utilRebind } from '../../util';
+import { utilGetSetValue, utilNoAuto, utilBindDispatch } from '../../util';
 import { uiCombobox } from '../combobox';
 import { t } from '../../core/localizer';
+import { getSet } from '../../util/class';
 
 
 export function uiFieldWikidata(field, context) {
@@ -384,11 +385,7 @@ export function uiFieldWikidata(field, context) {
     }
 
 
-    wiki.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
-        _entityIDs = val;
-        return wiki;
-    };
+    wiki.entityIDs = getSet(wiki, () => _entityIDs, _ => _entityIDs = _);
 
 
     wiki.focus = function() {
@@ -396,5 +393,6 @@ export function uiFieldWikidata(field, context) {
     };
 
 
-    return utilRebind(wiki, dispatch, 'on');
+    wiki.on = utilBindDispatch(wiki, dispatch);
+    return wiki;
 }
