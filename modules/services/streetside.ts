@@ -801,7 +801,8 @@ export default new class BingStreetside implements IStreetSide {
 
     let captureInfo = line1
       .append('div')
-      .attr('class', 'attribution-capture-info');
+      .attr('class', 'attribution-capture-info')
+      .attr('dir', 'ltr');
 
     // Add capture date
     if (d.captured_by) {
