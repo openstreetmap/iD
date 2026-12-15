@@ -412,6 +412,7 @@ export default new class Kartaview implements IStreetSide {
 
 
     showViewer(context: coreContext) {
+        context.ui().photoviewer.restore();
         const wrap = context.container().select('.photoviewer');
         const isHidden = wrap.selectAll('.photo-wrapper.kartaview-wrapper.hide').size();
 
