@@ -136,6 +136,38 @@ export function actionMergePolygon(ids: EntityId[], newRelationId?: EntityId): A
     };
 
 
+    function hasSharedEdge(graph: coreGraph, entities: { closedWay: osmWay[]; multipolygon: osmRelation[]; }): boolean {
+        const seenEdges = new Set<string>();
+        const groups: osmWay[][] = [
+            ...entities.closedWay.map(way => [way]),
+            ...entities.multipolygon.map(relation =>
+                relation.members
+                    .filter(member => member.type === 'way')
+                    .map(member => graph.hasEntity(member.id))
+                    .filter((entity): entity is osmWay => Boolean(entity && entity.type === 'way'))
+            )
+        ];
+
+        for (const ways of groups) {
+            const entityEdges = new Set<string>();
+            for (const way of ways) {
+                for (let i = 0; i < way.nodes.length - 1; i++) {
+                    const a = way.nodes[i];
+                    const b = way.nodes[i + 1];
+                    if (a === b) continue;
+                    const edge = a < b ? `${a}\0${b}` : `${b}\0${a}`;
+                    if (seenEdges.has(edge)) return true;
+                    entityEdges.add(edge);
+                }
+            }
+            for (const edge of entityEdges) {
+                seenEdges.add(edge);
+            }
+        }
+        return false;
+    }
+
+
     action.disabled = function(graph) {
         var entities = groupEntities(graph);
         if (entities.other.length > 0 ||
@@ -144,6 +176,9 @@ export function actionMergePolygon(ids: EntityId[], newRelationId?: EntityId): A
         }
         if (!entities.multipolygon.every(function(r) { return r.isComplete(graph); })) {
             return 'incomplete_relation';
+        }
+        if (hasSharedEdge(graph, entities)) {
+            return 'not_eligible';
         }
 
         if (!entities.multipolygon.length) {
