@@ -29,7 +29,6 @@ import {
 } from '../util';
 import { getSet } from '../util/class';
 
-
 export function modeSelect(context, selectedIDs) {
     /** @type {any} */
     var mode = {};
