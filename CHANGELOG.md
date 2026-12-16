@@ -35,7 +35,15 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [@xxxx]: https://github.com/xxxx
 -->
 
-# Unreleased (2.43.0)
+# 2.43.1
+##### 2026-Dec-16
+
+* Fix every language from s-z not available in the name:* dropdown ([#13401], thanks [@k-yle])
+
+[#13401]: https://github.com/openstreetmap/iD/pull/13401
+
+
+# 2.43.0
 ##### 2026-Dec-09
 
 #### :sparkles: Usability & Accessibility

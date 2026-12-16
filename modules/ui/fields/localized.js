@@ -65,7 +65,7 @@ export function uiFieldLocalized(field, context) {
 
             let nativeName = dataLanguages[metaCode].nativeName;
             if (!nativeName && dataLanguages[metaCode].base) {
-                nativeName = dataLanguages[dataLanguages[metaCode].base].nativeName;
+                nativeName = dataLanguages[dataLanguages[metaCode].base]?.nativeName;
             }
             _languagesArray.push({
                 localName: localizer.languageName(metaCode, { localOnly: true }),
