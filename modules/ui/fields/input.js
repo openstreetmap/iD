@@ -51,7 +51,7 @@ export function uiFieldText(field, context) {
                 _phoneFormats = d;
                 updatePhonePlaceholder();
             })
-            .catch(function() { /* ignore */ });
+            .catch(console.error);
     }
 
 

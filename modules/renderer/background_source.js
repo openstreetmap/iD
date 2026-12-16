@@ -316,9 +316,7 @@ rendererBackgroundSource.Bing = function(data, dispatch) {
             });
             dispatch.call('change');
         })
-        .catch(function() {
-            /* ignore */
-        });
+        .catch(console.error);
 
 
     bing.copyrightNotices = function(zoom, extent) {
@@ -444,9 +442,7 @@ rendererBackgroundSource.Esri = function(data) {
                 // if any tiles are missing at level 20 we restrict maxZoom to 19
                 esri.zoomExtent[1] = (hasTiles ? 22 : 19);
             })
-            .catch(function() {
-                /* ignore */
-            });
+            .catch(console.error);
     };
 
 

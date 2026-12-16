@@ -39,7 +39,7 @@ export function uiFieldAddress(field, context) {
                 _selection.call(address);
             }
         })
-        .catch(function() { /* ignore */ });
+        .catch(console.error);
 
 
     function getNear(isAddressable, type, searchRadius, resultProp) {

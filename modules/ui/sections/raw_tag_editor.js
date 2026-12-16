@@ -38,7 +38,7 @@ export function uiSectionRawTagEditor(id, context) {
     let _discardTags = {};
     fileFetcher.get('discarded')
         .then((d) => { _discardTags = d; })
-        .catch(() => { /* ignore */ });
+        .catch(console.error);
 
     var _tagView = (prefs('raw-tag-editor-view') || 'list');   // 'list, 'text'
     var _readOnlyTags = [];

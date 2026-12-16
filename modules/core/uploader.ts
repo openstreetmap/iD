@@ -74,7 +74,7 @@ export function coreUploader(context: coreContext) {
     let _discardTags: Discarded = {};
     fileFetcher.get('discarded')
         .then(function(d) { _discardTags = d; })
-        .catch(function() { /* ignore */ });
+        .catch(console.error);
 
     const uploader = function() {};
 

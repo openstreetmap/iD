@@ -29,7 +29,7 @@ export function uiFieldWikipedia(field, context) {
       _dataWikipedia = d;
       if (_tags) updateForTags(_tags);
     })
-    .catch(() => { /* ignore */ });
+    .catch(console.error);
 
 
   const langCombo = uiCombobox(context, 'wikipedia-lang')

@@ -41,7 +41,7 @@ export function uiShortcuts(context) {
                 _dataShortcuts = data;
                 content.call(render);
             })
-            .catch(function() { /* ignore */ });
+            .catch(console.error);
     }
 
 

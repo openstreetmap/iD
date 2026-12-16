@@ -52,7 +52,7 @@ export function uiFieldCombo(field, context) {
     var _dataDeprecated = [];
     fileFetcher.get('deprecated')
         .then(function(d) { _dataDeprecated = d; })
-        .catch(function() { /* ignore */ });
+        .catch(console.error);
 
 
     // ensure multiCombo field.key ends with a ':'

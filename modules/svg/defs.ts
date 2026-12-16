@@ -331,9 +331,7 @@ export function svgDefs(context: iD.Context) {
                                 .attr('fill', 'currentColor');
                         }
                     })
-                    .catch(function() {
-                        /* ignore */
-                    });
+                    .catch(console.error);
             });
 
         spritesheets

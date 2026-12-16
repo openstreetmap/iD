@@ -504,9 +504,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
                 .then(function(data) {
                     drawData.setFile(extension, data);
                 })
-                .catch(function() {
-                    /* ignore */
-                });
+                .catch(console.error);
 
         } else {
             drawData.template(url);
