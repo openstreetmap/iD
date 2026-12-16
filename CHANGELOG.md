@@ -40,6 +40,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :sparkles: Usability & Accessibility
 * Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
 * Add loading indicators to buttons that call network API ([#13392], thanks [@k-yle])
+* Allow to open external link on `opening_hours` field even when the tag is still empty ([#13385], thanks [@maxwellward])
 #### :scissors: Operations
 #### :camera: Street-Level
 #### :white_check_mark: Validation
@@ -57,9 +58,12 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#13095]: https://github.com/openstreetmap/iD/pull/13095
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
 [#13355]: https://github.com/openstreetmap/iD/pull/13355
+[#13385]: https://github.com/openstreetmap/iD/pull/13385
 [#13392]: https://github.com/openstreetmap/iD/pull/13392
 [#13401]: https://github.com/openstreetmap/iD/pull/13401
 [@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
+[@maxwellward]: https://github.com/maxwellward
+
 
 
 # 2.43.0
