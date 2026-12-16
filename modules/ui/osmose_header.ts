@@ -1,11 +1,18 @@
 import { services } from '../services';
 import { t } from '../core/localizer';
+import { getSet } from '../util/class';
+import type { QAItem } from '../osm';
+
+export interface uiOsmoseHeader {
+    (selection: d3.Selection<HTMLDivElement>): void;
+    issue: GetSet<this, QAItem | undefined>;
+}
 
 
 export function uiOsmoseHeader() {
-  let _qaItem;
+  let _qaItem: QAItem | undefined;
 
-  function issueTitle(d) {
+  function issueTitle(d: QAItem) {
     const unknown = t('inspector.unknown');
 
     if (!d) return unknown;
@@ -15,8 +22,8 @@ export function uiOsmoseHeader() {
     return ('title' in s) ? s.title : unknown;
   }
 
-  function osmoseHeader(selection) {
-    const header = selection.selectAll('.qa-header')
+  const osmoseHeader: uiOsmoseHeader = (selection) => {
+    const header = selection.selectAll<HTMLDivElement, QAItem>('.qa-header')
       .data(
         (_qaItem ? [_qaItem] : []),
         d => `${d.id}-${d.status || 0}`
@@ -32,7 +39,7 @@ export function uiOsmoseHeader() {
     const svgEnter = headerEnter
       .append('div')
         .attr('class', 'qa-header-icon')
-        .classed('new', d => d.id < 0)
+        .classed('new', d => +d.id < 0)
       .append('svg')
         .attr('width', '20px')
         .attr('height', '30px')
@@ -57,13 +64,9 @@ export function uiOsmoseHeader() {
       .append('div')
         .attr('class', 'qa-header-label')
         .text(issueTitle);
-  }
-
-  osmoseHeader.issue = function(val) {
-    if (!arguments.length) return _qaItem;
-    _qaItem = val;
-    return osmoseHeader;
   };
+
+  osmoseHeader.issue = getSet(osmoseHeader, () => _qaItem, _ => _qaItem = _);
 
   return osmoseHeader;
 }

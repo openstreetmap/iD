@@ -10,10 +10,11 @@ import { uiTagReference } from '../tag_reference';
 import { prefs } from '../../core/preferences';
 import { t } from '../../core/localizer';
 import { utilArrayDifference, utilArrayIdentical } from '../../util/array';
-import { utilGetSetValue, utilNoAuto, utilRebind, utilTagDiff } from '../../util';
+import { utilGetSetValue, utilNoAuto, utilBindDispatch, utilTagDiff } from '../../util';
 import { allowUpperCaseTagValues } from '../../osm/tags';
 import { fileFetcher } from '../../core';
 import { utilDecodeLineBreaks, utilEncodeLineBreaks } from '../../util/util';
+import { getSet } from '../../util/class';
 
 
 export function uiSectionRawTagEditor(id, context) {
@@ -37,7 +38,7 @@ export function uiSectionRawTagEditor(id, context) {
     let _discardTags = {};
     fileFetcher.get('discarded')
         .then((d) => { _discardTags = d; })
-        .catch(() => { /* ignore */ });
+        .catch(console.error);
 
     var _tagView = (prefs('raw-tag-editor-view') || 'list');   // 'list, 'text'
     var _readOnlyTags = [];
@@ -630,11 +631,7 @@ export function uiSectionRawTagEditor(id, context) {
     };
 
 
-    section.tags = function(val) {
-        if (!arguments.length) return _tags;
-        _tags = val;
-        return section;
-    };
+    section.tags = getSet(section, () => _tags, _ => _tags = _);
 
 
     section.entityIDs = function(val) {
@@ -648,12 +645,9 @@ export function uiSectionRawTagEditor(id, context) {
 
 
     // pass an array of regular expressions to test against the tag key
-    section.readOnlyTags = function(val) {
-        if (!arguments.length) return _readOnlyTags;
-        _readOnlyTags = val;
-        return section;
-    };
+    section.readOnlyTags = getSet(section, () => _readOnlyTags, _ => _readOnlyTags = _);
 
 
-    return utilRebind(section, dispatch, 'on');
+    section.on = utilBindDispatch(section, dispatch);
+    return section;
 }

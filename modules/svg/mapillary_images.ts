@@ -6,6 +6,7 @@ import { services } from '../services';
 import type { Projection } from '../geo/raw_mercator';
 import type { MlyImage, MlySequence } from '../services/mapillary';
 import type { coreContext } from '../core';
+import { getSet } from '../util/class';
 
 
 export function svgMapillaryImages(projection: Projection, context: coreContext, dispatch: Dispatch<object>) {
@@ -308,8 +309,7 @@ export function svgMapillaryImages(projection: Projection, context: coreContext,
     }
 
 
-    drawImages.enabled = function(_: boolean) {
-        if (!arguments.length) return svgMapillaryImages.enabled;
+    drawImages.enabled = getSet(drawImages, () => svgMapillaryImages.enabled, _ => {
         svgMapillaryImages.enabled = _;
         if (svgMapillaryImages.enabled) {
             showLayer();
@@ -319,8 +319,7 @@ export function svgMapillaryImages(projection: Projection, context: coreContext,
             context.photos().on('change.mapillary_images', null);
         }
         dispatch.call('change');
-        return this;
-    };
+    });
 
 
     drawImages.supported = function() {

@@ -45,6 +45,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :white_check_mark: Validation
 #### :bug: Bugfixes
 * Do not render oneway-arrows on roads with `junction=circular` tag ([#13355], thanks [@Hirdyansh-bh])
+* Fix every language from s-z not available in the name:* dropdown ([#13401], thanks [@k-yle])
 #### :earth_asia: Localization
 * Don't show postcode and city for the address field in Belgium ([thread](https://community.openstreetmap.org/t/hide-postcode-and-city-fields-in-id-in-belgium/149493)) ([#13229])
 #### :hourglass: Performance
@@ -55,6 +56,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
 [#13355]: https://github.com/openstreetmap/iD/pull/13355
 [#13392]: https://github.com/openstreetmap/iD/pull/13392
+[#13401]: https://github.com/openstreetmap/iD/pull/13401
 [@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
 
 

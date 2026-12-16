@@ -2,16 +2,19 @@ import { dispatch as d3_dispatch } from 'd3-dispatch';
 
 import { prefs } from '../core/preferences';
 import { svgIcon } from '../svg/icon';
-import { utilRebind } from '../util/rebind';
+import { utilBindDispatch } from '../util/rebind';
 import { uiToggle } from './toggle';
 import { t, localizer } from '../core/localizer';
+import { getSet } from '../util/class';
 
 
 export function uiDisclosure(context, key, expandedDefault) {
     const dispatch = d3_dispatch('toggled');
     let _expanded;
+    /** @type {() => string | import('../core/localizer').LocalizedTextRenderer} */
     let _label = () => '';
     let _updatePreference = true;
+    /** @type {(selection: d3.Selection<HTMLElement>) => void} */
     let _content = function () {};
 
 
@@ -109,33 +112,15 @@ export function uiDisclosure(context, key, expandedDefault) {
     };
 
 
-    disclosure.label = function(val) {
-        if (!arguments.length) return _label;
-        _label = val;
-        return disclosure;
-    };
+    disclosure.label = getSet(disclosure, () => _label, _ => _label = _);
+
+    disclosure.expanded = getSet(disclosure, () => _expanded, _ => _expanded = _);
+
+    disclosure.updatePreference = getSet(disclosure, () => _updatePreference, _ => _updatePreference = _);
+
+    disclosure.content = getSet(disclosure, () => _content, _ => _content = _);
 
 
-    disclosure.expanded = function(val) {
-        if (!arguments.length) return _expanded;
-        _expanded = val;
-        return disclosure;
-    };
-
-
-    disclosure.updatePreference = function(val) {
-        if (!arguments.length) return _updatePreference;
-        _updatePreference = val;
-        return disclosure;
-    };
-
-
-    disclosure.content = function(val) {
-        if (!arguments.length) return _content;
-        _content = val;
-        return disclosure;
-    };
-
-
-    return utilRebind(disclosure, dispatch, 'on');
+    disclosure.on = utilBindDispatch(disclosure, dispatch);
+    return disclosure;
 }

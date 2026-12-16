@@ -7,6 +7,7 @@ import { t } from '../core/localizer';
 import type { Projection } from '../geo/raw_mercator';
 import type { MlyImage } from '../services/mapillary';
 import type { coreContext } from '../core';
+import { getSet } from '../util/class';
 
 export function svgMapillaryMapFeatures(projection: Projection, context: coreContext, dispatch: Dispatch<object>) {
     const throttledRedraw = throttle(function () { dispatch.call('change'); }, 1000);
@@ -193,8 +194,7 @@ export function svgMapillaryMapFeatures(projection: Projection, context: coreCon
     }
 
 
-    drawMapFeatures.enabled = function(_: boolean) {
-        if (!arguments.length) return svgMapillaryMapFeatures.enabled;
+    drawMapFeatures.enabled = getSet(drawMapFeatures, () => svgMapillaryMapFeatures.enabled, _ => {
         svgMapillaryMapFeatures.enabled = _;
         if (svgMapillaryMapFeatures.enabled) {
             showLayer();
@@ -204,8 +204,7 @@ export function svgMapillaryMapFeatures(projection: Projection, context: coreCon
             context.photos().on('change.mapillary_map_features', null);
         }
         dispatch.call('change');
-        return this;
-    };
+    });
 
 
     drawMapFeatures.supported = function() {

@@ -11,8 +11,6 @@ rendering the map data as well as many sorts of general DOM manipulation tasks
 for which jQuery would often be used.
 
 Notable features of d3 that are used by iD include
-[d3.fetch](https://d3js.org/d3-fetch), which is
-used to make the API requests to download data from openstreetmap.org and save changes;
 [d3.dispatch](https://d3js.org/d3-dispatch),
 which provides a callback-based [Observer
 pattern](https://en.wikipedia.org/wiki/Observer_pattern) between different

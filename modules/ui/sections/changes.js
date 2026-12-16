@@ -20,7 +20,7 @@ export function uiSectionChanges(context) {
     var _discardTags = {};
     fileFetcher.get('discarded')
         .then(function(d) { _discardTags = d; })
-        .catch(function() { /* ignore */ });
+        .catch(console.error);
 
     var section = uiSection('changes-list', context)
         .label(function() {

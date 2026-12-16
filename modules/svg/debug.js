@@ -82,7 +82,7 @@ export function svgDebug(projection, context) {
           .append('path')
           .attr('class', 'debug-imagery debug orange');
       })
-      .catch(() => { /* ignore */ });
+      .catch(console.error);
 
     // downloaded
     const osm = context.connection();

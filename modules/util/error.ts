@@ -7,3 +7,10 @@ export class ApiError extends Error {
         this.status = status;
     }
 }
+
+export function handleApiErrors(response: Response) {
+    if (!response.ok) {
+        throw new ApiError(`HTTP ${response.status} ${response.statusText}`, response.status);
+    }
+    return response;
+}

@@ -1,7 +1,6 @@
 import { throttle } from 'es-toolkit';
 
 import { dispatch as d3_dispatch } from 'd3-dispatch';
-import { json as d3_json } from 'd3-fetch';
 import { osmAuth } from 'osm-auth';
 import RBush from 'rbush';
 
@@ -11,7 +10,7 @@ import { osmIdManager, osmNode, osmNote, osmRelation, osmWay } from '../osm';
 import { utilArrayChunk, utilArrayGroupBy, utilArrayUniq, utilRebind, utilTiler, utilQsString } from '../util';
 import { localizer } from '../core/localizer.js';
 import { utilGzip } from '../util/util';
-import { ApiError } from '../util/error';
+import { ApiError, handleApiErrors } from '../util/error';
 import { osmApiConnections } from '../../config/id.js';
 
 
@@ -464,21 +463,15 @@ export default {
             var url = apiUrlroot + path;
             var controller = new AbortController();
 
-            d3_json(url, { signal: controller.signal })
+            fetch(url, { signal: controller.signal })
+                .then(handleApiErrors)
+                .then((r) => r.json())
                 .then(function(data) {
                     done(null, data);
                 })
                 .catch(function(err) {
                     if (err.name === 'AbortError') return;
-                    // d3-fetch includes status in the error message,
-                    // but we can't access the response itself
-                    // https://github.com/d3/d3-fetch/issues/27
-                    var match = err.message.match(/^\d{3}/);
-                    if (match) {
-                        done(new ApiError(err.message, +match[0], { cause: err }));
-                    } else {
-                        done(err.message);
-                    }
+                    done(err);
                 });
             return controller;
         }
@@ -791,7 +784,9 @@ export default {
     status: function(callback) {
         const url = `${apiUrlroot}/api/capabilities.json`;
         var errback = wrapcb(this, done, _connectionID);
-        d3_json(url)
+        fetch(url)
+            .then(handleApiErrors)
+            .then((r) => r.json())
             .then(function(data) { errback(null, data); })
             .catch(function(err) { errback(err.message); });
 

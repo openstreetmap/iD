@@ -11,13 +11,14 @@ import { t, localizer } from '../core/localizer.js';
 
 import { svgIcon } from '../svg/icon.js';
 import { uiDisclosure } from './disclosure.js';
-import { utilRebind } from '../util/rebind.js';
+import { utilBindDispatch } from '../util/rebind.js';
 import { utilSanitizeHTML } from '../util/sanitize.js';
 import { getOsmCalEvents } from '../services/osmcal.js';
 import { localeTimestamp } from '../util/date.js';
 import type { coreContext } from '../core/context.js';
 import type { Vec2 } from '../geo/vector.js';
 import type { osmChangeset } from '../osm/changeset.js';
+import { getSet } from '../util/class';
 
 
 type Resource = {
@@ -443,19 +444,11 @@ export function uiSuccess(context: coreContext) {
     }
 
 
-    success.changeset = function(val: osmChangeset) {
-        if (!arguments.length) return _changeset;
-        _changeset = val;
-        return success;
-    };
+    success.changeset = getSet(success, () => _changeset, _ => _changeset = _);
+
+    success.location = getSet(success, () => _location, _ => _location = _);
 
 
-    success.location = function(val: string) {
-        if (!arguments.length) return _location;
-        _location = val;
-        return success;
-    };
-
-
-    return utilRebind(success, dispatch, 'on');
+    success.on = utilBindDispatch(success, dispatch);
+    return success;
 }

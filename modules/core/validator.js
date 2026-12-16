@@ -4,7 +4,7 @@ import { prefs } from './preferences';
 import { coreDifference } from './difference';
 import { geoExtent } from '../geo/extent';
 import { modeSelect } from '../modes/select';
-import { utilArrayChunk, utilArrayDifference, utilArrayGroupBy, utilArrayIntersection, utilArrayUnion, utilEntityAndDeepMemberIDs, utilRebind } from '../util';
+import { utilArrayChunk, utilArrayDifference, utilArrayGroupBy, utilArrayIntersection, utilArrayUnion, utilEntityAndDeepMemberIDs, utilBindDispatch } from '../util';
 import * as Validations from '../validations/index';
 
 
@@ -530,7 +530,7 @@ export function coreValidator(context) {
     _headPromise = validateEntitiesAsync(entityIDs, _headCache)
       .then(() => updateResolvedIssues(entityIDs))
       .then(() => dispatch.call('validated'))
-      .catch(() => { /* ignore */ })
+      .catch(console.error)
       .then(() => {
         _headPromise = null;
         if (!_headIsCurrent) {
@@ -741,7 +741,7 @@ export function coreValidator(context) {
 
     cache.queuePromise = processQueue(cache)
       .then(() => revalidateProvisionalEntities(cache))
-      .catch(() => { /* ignore */ })
+      .catch(console.error)
       .finally(() => cache.queuePromise = null);
 
     return cache.queuePromise;
@@ -803,7 +803,8 @@ export function coreValidator(context) {
   }
 
 
-  return utilRebind(validator, dispatch, 'on');
+  validator.on = utilBindDispatch(validator, dispatch);
+  return validator;
 }
 
 

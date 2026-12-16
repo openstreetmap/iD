@@ -14,8 +14,9 @@ import { geoChooseEdge, geoHasSelfIntersections } from '../geo';
 import { modeBrowse } from '../modes/browse';
 import { modeSelect } from '../modes/select';
 import { osmNode } from '../osm/node';
-import { utilRebind } from '../util/rebind';
+import { utilBindDispatch } from '../util/rebind';
 import { utilKeybinding } from '../util';
+import { getSet } from '../util/class';
 
 export function behaviorDrawWay(context, wayID, mode, startGraph) {
     const keybinding = utilKeybinding('drawWay');
@@ -573,19 +574,13 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     };
 
 
-    drawWay.nodeIndex = function(val) {
-        if (!arguments.length) return _nodeIndex;
-        _nodeIndex = val;
-        return drawWay;
-    };
+    drawWay.nodeIndex = getSet(drawWay, () => _nodeIndex, _ => _nodeIndex = _);
 
-
-    drawWay.activeID = function() {
-        if (!arguments.length) return _drawNode && _drawNode.id;
+    drawWay.activeID = getSet(drawWay, () => _drawNode && _drawNode.id, () => {
         // no assign
-        return drawWay;
-    };
+    });
 
 
-    return utilRebind(drawWay, dispatch, 'on');
+    drawWay.on = utilBindDispatch(drawWay, dispatch);
+    return drawWay;
 }
