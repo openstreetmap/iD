@@ -221,4 +221,80 @@ describe('iD.svgLines', function () {
             expect(selection.empty()).toBe(true);
         });
     });
+
+    describe('targets and segment-edited', function () {
+        it('renders segment-edited paths separately from line targets when a vertex moves', function () {
+            var a = new iD.osmNode({id: 'a', loc: [0, 0]});
+            var b = new iD.osmNode({id: 'b', loc: [0.001, 0]});
+            var c = new iD.osmNode({id: 'c', loc: [0.002, 0]});
+            var d = new iD.osmNode({id: 'd', loc: [0.003, 0]});
+            var line = new iD.osmWay({id: 'l', tags: {highway: 'residential'}, nodes: ['a', 'b', 'c', 'd']});
+
+            context.history().merge([a, b, c, d, line]);
+            context.perform(function(graph) { return iD.actionMoveNode('c', [0.002, 0.001])(graph); });
+
+            surface.call(iD.svgLines(projection, context), context.graph(), [context.graph().entity('l')], all);
+
+            var targets = surface.selectAll('.layer-touch.lines path.line.target');
+            var edited = surface.selectAll('.layer-touch.lines path.line.segment-edited');
+
+            expect(targets.size()).toEqual(3);
+            expect(surface.selectAll('.layer-touch.lines path.line.target.segment-edited').size()).toEqual(0);
+            expect(edited.size()).toEqual(2);
+            edited.each(function () {
+                expect(d3_select(this).classed('target')).toBe(false);
+            });
+        });
+
+        it('keeps target-nope paths free of segment-edited and removes stale segment-edited on revert', function () {
+            var a = new iD.osmNode({id: 'a', loc: [0, 0]});
+            var b = new iD.osmNode({id: 'b', loc: [0.001, 0]});
+            var c = new iD.osmNode({id: 'c', loc: [0.002, 0]});
+            var d = new iD.osmNode({id: 'd', loc: [0.003, 0]});
+            var line = new iD.osmWay({id: 'l', tags: {highway: 'residential'}, nodes: ['a', 'b', 'c', 'd']});
+
+            context.history().merge([a, b, c, d, line]);
+            context.perform(function(graph) { return iD.actionMoveNode('c', [0.002, 0.001])(graph); });
+            context.activeID = function() { return 'a'; };
+
+            surface.call(iD.svgLines(projection, context), context.graph(), [context.graph().entity('l')], all);
+
+            expect(surface.selectAll('.layer-touch.lines path.line.target-nope').size()).toEqual(1);
+            expect(surface.selectAll('.layer-touch.lines path.line.target-allowed').size()).toEqual(1);
+            expect(surface.selectAll('.layer-touch.lines path.line.target.segment-edited').size()).toEqual(0);
+            expect(surface.selectAll('.layer-touch.lines path.line.segment-edited').size()).toEqual(2);
+
+            context.enter(iD.modeBrowse(context));
+            context.undo();
+            surface.call(iD.svgLines(projection, context), context.graph(), [context.graph().entity('l')], all);
+
+            expect(surface.selectAll('.layer-touch.lines path.line.segment-edited').size()).toEqual(0);
+        });
+
+        it('does not render segment-edited for newly added lines or lines with modified node lists', function () {
+            var a = new iD.osmNode({id: 'a', loc: [0, 0]});
+            var b = new iD.osmNode({id: 'b', loc: [0.001, 0]});
+            var c = new iD.osmNode({id: 'c', loc: [0.002, 0]});
+            var d = new iD.osmNode({id: 'd', loc: [0.0015, 0.001]});
+            var lBase = new iD.osmWay({id: 'lBase', tags: {highway: 'residential'}, nodes: ['a', 'b', 'c']});
+            var lNew = new iD.osmWay({id: 'lNew', tags: {highway: 'residential'}, nodes: ['a', 'b']});
+
+            context.history().merge([a, b, c, lBase]);
+            context.perform(
+                iD.actionAddEntity(d),
+                iD.actionAddVertex('lBase', 'd', 2),
+                iD.actionAddEntity(lNew)
+            );
+
+            surface.call(
+                iD.svgLines(projection, context),
+                context.graph(),
+                [context.graph().entity('lBase'), context.graph().entity('lNew')],
+                all
+            );
+
+            expect(surface.selectAll('.layer-touch.lines path.line.segment-edited').size()).toEqual(0);
+            expect(surface.selectAll('.layer-touch.lines path.line.target').size()).toBeGreaterThan(0);
+        });
+    });
 });
