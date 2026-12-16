@@ -32,7 +32,7 @@ export function actionMergeRemoteChanges(id: EntityId, localGraph: coreGraph, re
     }
 
 
-    function mergeLocation(remote: osmNode, target: osmNode): osmNode {
+    function mergeLocation(base: osmNode, remote: osmNode, target: osmNode): osmNode {
         function pointEqual(a: Vec2, b: Vec2) {
             var epsilon = 1e-6;
             return (Math.abs(a[0] - b[0]) < epsilon) && (Math.abs(a[1] - b[1]) < epsilon);
@@ -45,6 +45,15 @@ export function actionMergeRemoteChanges(id: EntityId, localGraph: coreGraph, re
             return target.update({loc: remote.loc});
         }
 
+        // 3-way merge against the common ancestor (`base`)
+        if (pointEqual(target.loc, base.loc)) {   // only moved remotely
+            return target.update({loc: remote.loc});
+        }
+        if (pointEqual(remote.loc, base.loc)) {   // only moved locally
+            return target;
+        }
+
+        // moved both locally and remotely
         _conflicts.push(t.append('merge_remote_changes.conflict.location', { user: user(remote.user) } ));
         return target;
     }
@@ -130,7 +139,7 @@ export function actionMergeRemoteChanges(id: EntityId, localGraph: coreGraph, re
             } else if (_option === 'safe' && local && remote && local.version !== remote.version) {
                 target = createEntity(local, { version: remote.version }) as osmNode;
                 if (remote.visible) {
-                    target = mergeLocation(remote, target);
+                    target = mergeLocation(graph.base().entities[id] as osmNode, remote, target);
                 } else {
                     _conflicts.push(t.append('merge_remote_changes.conflict.deleted', { user: user(remote.user) }));
                 }
@@ -244,7 +253,7 @@ export function actionMergeRemoteChanges(id: EntityId, localGraph: coreGraph, re
 
         // merge
         if (target.type === 'node' && remote.type === 'node') {
-            target = mergeLocation(remote, target);
+            target = mergeLocation(base as osmNode, remote, target);
 
         } else if (target.type === 'way' && remote.type === 'way' && base.type === 'way' && local.type === 'way') {
             // pull in any child nodes that may not be present locally..
