@@ -51,7 +51,9 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :hourglass: Performance
 #### :mortar_board: Walkthrough / Help
 #### :hammer: Development
+* Replace loading animation GIFs with animated SVGs ([#12787], thanks [@hlfan])
 
+[#12787]: https://github.com/openstreetmap/iD/pull/12787
 [#13095]: https://github.com/openstreetmap/iD/pull/13095
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
 [#13355]: https://github.com/openstreetmap/iD/pull/13355
