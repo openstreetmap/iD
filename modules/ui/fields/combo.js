@@ -418,7 +418,7 @@ export function uiFieldCombo(field, context) {
         }
 
         services.taginfo[fn](params, function(err, data) {
-            if (err) return;
+            if (err) { console.error(err); return; }
 
             // don't show the fallback value
             data = data.filter(d =>

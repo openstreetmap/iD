@@ -181,7 +181,7 @@ export function uiOsmoseDetails(context: coreContext) {
                     context.enter(modeSelect(context, [entityID]));
                   } else {
                     context.loadEntity(entityID, (err, result) => {
-                      if (err) return;
+                      if (err) { console.error(err); return; }
                       const entity = result!.data.find(e => e.id === entityID);
                       if (entity) context.enter(modeSelect(context, [entityID]));
                     });

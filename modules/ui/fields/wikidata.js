@@ -188,7 +188,7 @@ export function uiFieldWikidata(field, context) {
         var initEntityIDs = _entityIDs;
 
         wikidata.entityByQID(_qid, function(err, entity) {
-            if (err) return;
+            if (err) { console.error(err); return; }
 
             // If graph has changed, we can't apply this update.
             if (context.graph() !== initGraph) return;

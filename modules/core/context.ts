@@ -339,7 +339,7 @@ export function coreContext(this: object): coreContext {
     let loadedEntities: OsmEntity[] = [];
     const throttledZoomTo = throttle(() => _map.zoomTo(loadedEntities), 500);
     entityIDs.forEach(entityID => context.loadEntity(entityID, (err, result) => {
-      if (err) return;
+      if (err) { console.error(err); return; }
       const entity = result!.data.find(e => e.id === entityID);
       if (!entity) return;
       loadedEntities.push(entity);
@@ -365,7 +365,7 @@ export function coreContext(this: object): coreContext {
 
   context.moveToNote = (noteId, moveTo) => {
     context.loadNote(noteId, (err) => {
-      if (err) return;
+      if (err) { console.error(err); return; }
       // zoom to, used note loc
       const note = services.osm.getNote(noteId);
       if (!note) return;

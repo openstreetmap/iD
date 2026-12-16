@@ -279,7 +279,7 @@ export function uiCommit(context) {
         // always check if this has changed, but only update prose
         // if needed, because it can trigger a style recalculation
         osm.userDetails(function(err, user) {
-            if (err) return;
+            if (err) { console.error(err); return; }
 
             if (_userDetails === user) return;  // no change
             _userDetails = user;
