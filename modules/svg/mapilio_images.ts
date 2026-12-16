@@ -3,6 +3,7 @@ import { throttle } from 'es-toolkit';
 import { select as d3_select } from 'd3-selection';
 import { services } from '../services';
 import {svgPath, svgPointTransform} from './helpers';
+import { getSet } from '../util/class';
 import type { Projection } from '../geo/raw_mercator';
 import type { Dispatch } from 'd3';
 import type { MapilioImage, RawMapilioSequence } from '../services/mapilio';
@@ -303,8 +304,7 @@ export function svgMapilioImages(projection: Projection, context: coreContext, d
         }
     }
 
-    drawImages.enabled = function(_: boolean) {
-        if (!arguments.length) return svgMapilioImages.enabled;
+    drawImages.enabled = getSet(drawImages, () => svgMapilioImages.enabled, _ => {
         svgMapilioImages.enabled = _;
         if (svgMapilioImages.enabled) {
             showLayer();
@@ -314,8 +314,7 @@ export function svgMapilioImages(projection: Projection, context: coreContext, d
             context.photos().on('change.mapilio_images', null);
         }
         dispatch.call('change');
-        return this;
-    };
+    });
 
 
     drawImages.supported = function() {

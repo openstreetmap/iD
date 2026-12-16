@@ -1,3 +1,4 @@
+import { getSet } from '../util/class';
 export function svgOsm(projection, context, dispatch) {
     var enabled = true;
 
@@ -48,8 +49,7 @@ export function svgOsm(projection, context, dispatch) {
     }
 
 
-    drawOsm.enabled = function(val) {
-        if (!arguments.length) return enabled;
+    drawOsm.enabled = getSet(drawOsm, () => enabled, val => {
         enabled = val;
 
         if (enabled) {
@@ -59,8 +59,7 @@ export function svgOsm(projection, context, dispatch) {
         }
 
         dispatch.call('change');
-        return this;
-    };
+    });
 
 
     return drawOsm;

@@ -21,7 +21,7 @@ import { svgTouch } from './touch';
 import { utilArrayDifference, utilBindDispatch } from '../util';
 import { utilGetDimensions, utilSetDimensions } from '../util/dimensions';
 import type { Projection } from '../geo/raw_mercator';
-import type { Vec2 } from '../geo/vector';
+import { getSet } from '../util/class';
 
 export type LayerDispatch = Dispatch<object, {
     change: [];
@@ -133,11 +133,9 @@ export function svgLayers(projection: Projection, context: iD.Context) {
     };
 
 
-    drawLayers.dimensions = function(val: Vec2) {
-        if (!arguments.length) return utilGetDimensions(svg);
+    drawLayers.dimensions = getSet(drawLayers, () => utilGetDimensions(svg), val => {
         utilSetDimensions(svg, val);
-        return this;
-    };
+    });
 
 
     drawLayers.on = utilBindDispatch(drawLayers, dispatch);

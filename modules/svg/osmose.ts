@@ -8,6 +8,7 @@ import type { Projection } from '../geo/raw_mercator';
 import type { coreContext } from '../core';
 import type { Dispatch } from 'd3';
 import type { QAItem } from '../osm';
+import { getSet } from '../util/class';
 
 let _layerEnabled = false;
 let _qaService: typeof services.osmose | null = null;
@@ -211,9 +212,7 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
   }
 
   // Toggles the layer on and off
-  drawOsmose.enabled = function(val: boolean) {
-    if (!arguments.length) return _layerEnabled;
-
+  drawOsmose.enabled = getSet(drawOsmose, () => _layerEnabled, val => {
     _layerEnabled = val;
     if (_layerEnabled) {
       // Strings supplied by Osmose fetched before showing layer for first time
@@ -232,8 +231,7 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
     }
 
     dispatch.call('change');
-    return this;
-  };
+  });
 
   drawOsmose.supported = () => !!getService();
 
