@@ -11,6 +11,7 @@ import { services } from '../services';
 import type { Projection } from '../geo/raw_mercator';
 import type { PhotoFrame } from '../services/pannellum_photo';
 import type { Vec2 } from '../geo/vector';
+import { getSet } from '../util/class';
 
 var _initialized = false;
 var _enabled = false;
@@ -399,9 +400,7 @@ export function svgLocalPhotos(projection: Projection, context: coreContext, dis
             });
     }
 
-    drawPhotos.enabled = function(val: boolean) {
-        if (!arguments.length) return _enabled;
-
+    drawPhotos.enabled = getSet(drawPhotos, () => _enabled, val => {
         _enabled = val;
         if (_enabled) {
             showLayer();
@@ -410,8 +409,7 @@ export function svgLocalPhotos(projection: Projection, context: coreContext, dis
         }
 
         dispatch.call('change');
-        return this;
-    };
+    });
 
     drawPhotos.hasData = function() {
         return isArray(_photos) && _photos.length > 0;
