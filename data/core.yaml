@@ -25,6 +25,7 @@ en:
     recent: Recent
     favorites: Favorites
     add_feature: Add Feature
+    finish_drawing: Done
   title:
     format:
       context: "{base} – {context}"
