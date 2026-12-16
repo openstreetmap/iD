@@ -367,7 +367,16 @@ export function uiNoteEditor(context) {
         this.blur();    // avoid keeping focus on the button - #4641
         var osm = services.osm;
         if (osm) {
-            osm.postNoteCreate(note, (err, d) => dispatch.call('change', d));
+            const button = d3_select(this)
+                .classed('loading', true)
+                .attr('disabled', true);
+
+            osm.postNoteCreate(note, (err, d) => {
+                button
+                    .classed('loading', false)
+                    .attr('disabled', null);
+                dispatch.call('change', d);
+            });
         }
     }
 
@@ -376,7 +385,15 @@ export function uiNoteEditor(context) {
         this.blur();    // avoid keeping focus on the button - #4641
         var osm = services.osm;
         if (osm) {
+            const button = d3_select(this)
+                .classed('loading', true)
+                .attr('disabled', true);
+
             osm.postNoteUpdate(note, newStatus || note.status, function(err, d) {
+                button
+                    .classed('loading', false)
+                    .attr('disabled', null);
+
                 if (!err) {
                     dispatch.call('change', d);
                 } else if (err.status === 409) {
