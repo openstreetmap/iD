@@ -124,14 +124,16 @@ export function uiFieldHelp(context, fieldName) {
             .attr('class', function(d, i) { return tkeys[i]; });
 
         // insert special content for certain help sections
-        const helpGraphic = /^help\.field\.restrictions\.(\w+)ing$/.exec(d.key)?.[1];
-        const legendParagraph = content.select('svg.icon.inline').node()?.closest('p');
+        const [helpGraphic, legendParagraph] = {
+            'help.field.restrictions.inspecting': ['inspect', 'p.from_shadow'],
+            'help.field.restrictions.modifying': ['modify', 'p.allow_turn']
+        }[d.key] || [];
         if (helpGraphic && legendParagraph) {
             const srcset = ext => ['', '2x']
                 .map(suffix => context.imagePath(`tr/${helpGraphic}${suffix}.${ext}`) + ` ${suffix || '1x'}`)
                 .join(', ');
             const pic = content
-                .insert('picture', () => legendParagraph)
+                .insert('picture', legendParagraph)
                 .attr('class', 'field-help-image cf');
             pic.append('source')
                 .attr('type', 'image/avif')
