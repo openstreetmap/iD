@@ -256,7 +256,7 @@ export async function getLangNamesInNativeLang() {
   const fromTaginfo = await getNameTagsFromTaginfo();
   const ianaRegistryObject = Object.fromEntries(
     ianaRegistry
-        .filter(row => row.Type === 'language' && !row.Deprecated && !row.Macrolanguage && row.Scope !== 'collection')
+        .filter(row => row.Type === 'language' && !row.Deprecated && row.Scope !== 'collection')
         .map(row => [row.Subtag, row.Description[0]])
   );
 
