@@ -1,13 +1,17 @@
+import type { Panel } from '.';
+import type { coreContext } from '../../core';
 import { t, localizer } from '../../core/localizer';
+import type { OsmEntity, osmNote } from '../../osm';
+import type { services } from '../../services';
 import { svgIcon } from '../../svg';
 
 
-export function uiPanelHistory(context) {
-    var osm;
+export function uiPanelHistory(context: coreContext) {
+    var osm: typeof services.osm;
 
-    function displayTimestamp(timestamp) {
+    function displayTimestamp(timestamp: string | number | undefined) {
         if (!timestamp) return t('info_panels.history.unknown');
-        var options = {
+        var options: Intl.DateTimeFormatOptions = {
             day: 'numeric', month: 'short', year: 'numeric',
             hour: 'numeric', minute: 'numeric', second: 'numeric'
         };
@@ -17,7 +21,7 @@ export function uiPanelHistory(context) {
     }
 
 
-    function displayUser(selection, userName) {
+    function displayUser(selection: d3.Selection<HTMLLIElement>, userName: string | undefined) {
         if (!userName) {
             selection
                 .append('span')
@@ -53,7 +57,7 @@ export function uiPanelHistory(context) {
     }
 
 
-    function displayChangeset(selection, changeset) {
+    function displayChangeset(selection: d3.Selection<HTMLLIElement>, changeset: string | undefined) {
         if (!changeset) {
             selection
                 .append('span')
@@ -95,7 +99,7 @@ export function uiPanelHistory(context) {
     }
 
 
-    function redraw(selection) {
+    function redraw(selection: d3.Selection) {
         var selectedNoteID = context.selectedNoteID();
         osm = context.connection();
         var selected, note, entity;
@@ -138,7 +142,7 @@ export function uiPanelHistory(context) {
     }
 
 
-    function redrawNote(selection, note) {
+    function redrawNote(selection: d3.Selection, note: osmNote | undefined) {
         if (!note || note.isNew()) {
             selection
                 .append('div')
@@ -181,7 +185,7 @@ export function uiPanelHistory(context) {
     }
 
 
-    function redrawEntity(selection, entity) {
+    function redrawEntity(selection: d3.Selection, entity: OsmEntity) {
         if (!entity || entity.isNew()) {
             selection
                 .append('div')
@@ -216,7 +220,7 @@ export function uiPanelHistory(context) {
             .append('li')
             .call(t.append('info_panels.history.version', { suffix: ':' }))
             .append('span')
-            .text(entity.version);
+            .text(entity.version!);
 
         list
             .append('li')
@@ -236,7 +240,7 @@ export function uiPanelHistory(context) {
     }
 
 
-    var panel = function(selection) {
+    const panel: Panel = function(selection) {
         selection.call(redraw);
 
         context.map()

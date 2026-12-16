@@ -20,9 +20,8 @@ export function uiPane(id, context) {
 
     var _paneTooltip;
 
-    var pane = {
-        id: id
-    };
+    var pane = function (){};
+    pane.id = id;
 
     pane.label = getSet(pane, () => _label, _ => _label = _);
 
