@@ -994,7 +994,7 @@ en:
           tokens:
             proj: "`{proj}`: requested projection (`EPSG:3857` only)"
             wkid: "`{wkid}`: same as proj, but without the EPSG (`3857` only)"
-            dimensions: "`{width}`, `{height}`: requested image dimensions (`256` only)"
+            dimensions: "`{width}`, `{height}`: requested image dimensions (tile size, see below)"
             bbox: "`{bbox}`: requested bounding box (e.g. `minX,minY,maxX,maxY`)"
         tms:
           tokens_label: "Supported TMS tokens:"
@@ -1004,6 +1004,7 @@ en:
             switch: "`{switch:a,b,c}`: DNS server multiplexing"
             quadtile: "`{u}`: quadtile (Bing) scheme"
             scale_factor: "`{@2x}` or `{r}`: resolution scale factor"
+        tile_size: "Tile size is `256` pixels by default. For other sizes, prefix the template with `tms[512]:` or `wms[512]:`."
         example: "Example:"
       template:
         placeholder: Enter a URL template
