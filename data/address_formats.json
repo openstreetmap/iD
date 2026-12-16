@@ -47,12 +47,18 @@
   },
   {
     "countryCodes": [
-      "ad", "ba", "be", "dk", "es", "gr", "hr",
+      "ad", "ba", "dk", "es", "gr", "hr",
       "it", "pt", "se", "sm", "va"
     ],
     "format": [
       ["street+place", "housenumber", "unit"],
       ["postcode", "city"]
+    ]
+  },
+  {
+    "countryCodes": ["be"],
+    "format": [
+      ["street+place", "housenumber", "unit"]
     ]
   },
   {
@@ -65,7 +71,21 @@
     ]
   },
   {
-    "countryCodes": ["fr", "lu"],
+    "countryCodes": ["fr"],
+    "format": [
+      ["housenumber", "street+place"]
+    ]
+  },
+  {
+    "countryCodes": ["hk"],
+    "format": [
+      ["door", "floor"],
+      ["unit", "housename"],
+      ["housenumber", "street+place"]
+    ]
+  },
+  {
+    "countryCodes": ["lu"],
     "format": [
       ["housenumber", "street+place"],
       ["postcode", "city"]
@@ -90,8 +110,8 @@
   {
     "countryCodes": ["mo"],
     "format": [
-      ["housenumber", "street"],
-      ["postcode", "city"]
+      ["street", "housenumber", "unit"],
+      ["floor"]
     ]
   },
   {

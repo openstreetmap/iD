@@ -10,7 +10,8 @@ import { uiTooltip } from './tooltip';
 import { geoExtent } from '../geo/extent';
 import { uiPresetIcon } from './preset_icon';
 import { uiTagReference } from './tag_reference';
-import { utilKeybinding, utilNoAuto, utilRebind } from '../util';
+import { utilKeybinding, utilNoAuto, utilBindDispatch } from '../util';
+import { getSet } from '../util/class';
 
 
 export function uiPresetList(context) {
@@ -26,7 +27,7 @@ export function uiPresetList(context) {
 
         var presets = presetManager.matchAllGeometry(entityGeometries());
 
-        selection.html('');
+        selection.text('');
 
         var messagewrap = selection
             .append('div')
@@ -73,9 +74,7 @@ export function uiPresetList(context) {
 
         function keypress(d3_event) {
             // enter
-            var value = search.property('value');
-            if (d3_event.keyCode === 13 && // ↩ Return
-                value.length) {
+            if (d3_event.keyCode === 13) { // ↩ Return
                 list.selectAll('.preset-list-item:first-child')
                     .each(function(d) { d.choose.call(this); });
             }
@@ -471,11 +470,7 @@ export function uiPresetList(context) {
         });
     }
 
-    presetList.autofocus = function(val) {
-        if (!arguments.length) return _autofocus;
-        _autofocus = val;
-        return presetList;
-    };
+    presetList.autofocus = getSet(presetList, () => _autofocus, _ => _autofocus = _);
 
     presetList.entityIDs = function(val) {
         if (!arguments.length) return _entityIDs;
@@ -501,11 +496,7 @@ export function uiPresetList(context) {
         return presetList;
     };
 
-    presetList.presets = function(val) {
-        if (!arguments.length) return _currentPresets;
-        _currentPresets = val;
-        return presetList;
-    };
+    presetList.presets = getSet(presetList, () => _currentPresets, _ => _currentPresets = _);
 
     function entityGeometries() {
 
@@ -530,5 +521,6 @@ export function uiPresetList(context) {
         });
     }
 
-    return utilRebind(presetList, dispatch, 'on');
+    presetList.on = utilBindDispatch(presetList, dispatch);
+    return presetList;
 }

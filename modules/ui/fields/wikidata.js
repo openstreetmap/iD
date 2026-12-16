@@ -4,9 +4,10 @@ import { select as d3_select } from 'd3-selection';
 import { actionChangeTags } from '../../actions/change_tags';
 import { services } from '../../services/index';
 import { svgIcon } from '../../svg/icon';
-import { utilGetSetValue, utilNoAuto, utilRebind } from '../../util';
+import { utilGetSetValue, utilNoAuto, utilBindDispatch } from '../../util';
 import { uiCombobox } from '../combobox';
 import { t } from '../../core/localizer';
+import { getSet } from '../../util/class';
 
 
 export function uiFieldWikidata(field, context) {
@@ -149,7 +150,7 @@ export function uiFieldWikidata(field, context) {
 
         wikidata.itemsForSearchQuery(q, function(err, data) {
             if (err) {
-                if (err !== 'No query') console.error(err); // eslint-disable-line
+                if (err.message !== 'No query') console.error(err);
                 return;
             }
 
@@ -161,7 +162,12 @@ export function uiFieldWikidata(field, context) {
                         .attr('class', 'localized-text')
                         .attr('lang', item.display.label.language)
                         .text(item.display.label.value),
-                    description: item.display.description && item.display.description.value,
+                    description: item.display.description ? (
+                        selection => selection.append('span')
+                            .attr('class', 'localized-text')
+                            .attr('lang', item.display.description.language)
+                            .text(item.display.description.value)
+                    ) : undefined,
                     title: item.id + (item.aliases?.length > 0 ? ' (' + item.aliases.join(', ') + ')' : ''),
                     terms: item.aliases
                 };
@@ -182,7 +188,7 @@ export function uiFieldWikidata(field, context) {
         var initEntityIDs = _entityIDs;
 
         wikidata.entityByQID(_qid, function(err, entity) {
-            if (err) return;
+            if (err) { console.error(err); return; }
 
             // If graph has changed, we can't apply this update.
             if (context.graph() !== initGraph) return;
@@ -379,11 +385,7 @@ export function uiFieldWikidata(field, context) {
     }
 
 
-    wiki.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
-        _entityIDs = val;
-        return wiki;
-    };
+    wiki.entityIDs = getSet(wiki, () => _entityIDs, _ => _entityIDs = _);
 
 
     wiki.focus = function() {
@@ -391,5 +393,6 @@ export function uiFieldWikidata(field, context) {
     };
 
 
-    return utilRebind(wiki, dispatch, 'on');
+    wiki.on = utilBindDispatch(wiki, dispatch);
+    return wiki;
 }

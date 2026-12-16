@@ -1,6 +1,7 @@
 import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
-import { utilEditDistance, utilGetSetValue, utilRebind, utilTriggerEvent } from '../util';
+import { utilEditDistance, utilGetSetValue, utilBindDispatch, utilTriggerEvent } from '../util';
+import { getSet } from '../util/class';
 
 
 // This code assumes that the combobox values will not have duplicate entries.
@@ -65,7 +66,7 @@ export function uiCombobox(context, klass) {
             .on('blur.combo-input', blur)
             .on('keydown.combo-input', keydown)
             .on('keyup.combo-input', keyup)
-            .on('input.combo-input', change)
+            .on('input.combo-input', d3_event => change(d3_event))
             .on('mousedown.combo-input', mousedown)
             .on('mouseup.combo-input', mouseup)
             .each(function() {
@@ -183,8 +184,8 @@ export function uiCombobox(context, klass) {
                     input.on('input.combo-input', function() {
                         var start = input.property('selectionStart');
                         input.node().setSelectionRange(start, start);
-                        input.on('input.combo-input', change); // reset event handler
-                        change(false);
+                        input.on('input.combo-input', d3_event => change(d3_event)); // reset event handler
+                        change(undefined, false);
                     });
                     break;
 
@@ -229,8 +230,9 @@ export function uiCombobox(context, klass) {
 
 
         // Called whenever the input value is changed (e.g. on typing)
-        function change(doAutoComplete) {
+        function change(d3_event, doAutoComplete) {
             if (doAutoComplete === undefined) doAutoComplete = true;
+            if (d3_event?.isComposing) doAutoComplete = false;
             fetchComboData(value(), function(skipAutosuggest) {
                 _selected = null;
                 var val = input.property('value');
@@ -411,10 +413,14 @@ export function uiCombobox(context, klass) {
                     } else {
                         labelSpan.text(d.value);
                     }
-                    if (d.description) {
+                    if (typeof d.description === 'string') {
                         sel.append('span')
                             .attr('class', 'combobox-option-description')
                             .text(d.description);
+                    } else if (typeof d.description === 'function') {
+                        sel.append('span')
+                            .attr('class', 'combobox-option-description')
+                            .call(d.description);
                     }
                 });
 
@@ -487,49 +493,22 @@ export function uiCombobox(context, klass) {
     };
 
 
-    combobox.canAutocomplete = function(val) {
-        if (!arguments.length) return _canAutocomplete;
-        _canAutocomplete = val;
-        return combobox;
-    };
+    combobox.canAutocomplete = getSet(combobox, () => _canAutocomplete, _ => _canAutocomplete = _);
 
-    combobox.caseSensitive = function(val) {
-        if (!arguments.length) return _caseSensitive;
-        _caseSensitive = val;
-        return combobox;
-    };
+    combobox.caseSensitive = getSet(combobox, () => _caseSensitive, _ => _caseSensitive = _);
 
-    combobox.data = function(val) {
-        if (!arguments.length) return _data;
-        _data = val;
-        return combobox;
-    };
+    combobox.data = getSet(combobox, () => _data, _ => _data = _);
 
-    combobox.fetcher = function(val) {
-        if (!arguments.length) return _fetcher;
-        _fetcher = val;
-        return combobox;
-    };
+    combobox.fetcher = getSet(combobox, () => _fetcher, _ => _fetcher = _);
 
-    combobox.minItems = function(val) {
-        if (!arguments.length) return _minItems;
-        _minItems = val;
-        return combobox;
-    };
+    combobox.minItems = getSet(combobox, () => _minItems, _ => _minItems = _);
 
-    combobox.itemsMouseEnter = function(val) {
-        if (!arguments.length) return _mouseEnterHandler;
-        _mouseEnterHandler = val;
-        return combobox;
-    };
+    combobox.itemsMouseEnter = getSet(combobox, () => _mouseEnterHandler, _ => _mouseEnterHandler = _);
 
-    combobox.itemsMouseLeave = function(val) {
-        if (!arguments.length) return _mouseLeaveHandler;
-        _mouseLeaveHandler = val;
-        return combobox;
-    };
+    combobox.itemsMouseLeave = getSet(combobox, () => _mouseLeaveHandler, _ => _mouseLeaveHandler = _);
 
-    return utilRebind(combobox, dispatch, 'on');
+    combobox.on = utilBindDispatch(combobox, dispatch);
+    return combobox;
 }
 
 

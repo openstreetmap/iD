@@ -2,7 +2,7 @@ import { dispatch as d3_dispatch } from 'd3-dispatch';
 
 import { behaviorDraw } from './draw';
 import { modeBrowse } from '../modes/browse';
-import { utilRebind } from '../util/rebind';
+import { utilBindDispatch } from '../util/rebind';
 
 
 export function behaviorAddWay(context) {
@@ -25,17 +25,15 @@ export function behaviorAddWay(context) {
 
     behavior.off = function(surface) {
         surface.call(draw.off);
+        context.map().dblclickZoomEnable(true);
     };
 
 
     behavior.cancel = function() {
-        window.setTimeout(function() {
-            context.map().dblclickZoomEnable(true);
-        }, 1000);
-
         context.enter(modeBrowse(context));
     };
 
 
-    return utilRebind(behavior, dispatch, 'on');
+    behavior.on = utilBindDispatch(behavior, dispatch);
+    return behavior;
 }

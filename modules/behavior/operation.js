@@ -1,4 +1,5 @@
 import { t } from '../core';
+import { getSet } from '../util/class';
 
 /* Creates a keybinding behavior for an operation */
 export function behaviorOperation(context) {
@@ -15,8 +16,6 @@ export function behaviorOperation(context) {
 
         d3_event.preventDefault();
 
-        const disabled = _operation.disabled();
-
         if (!_operation.available()) {
             context.ui().flash
                 .duration(4000)
@@ -25,7 +24,12 @@ export function behaviorOperation(context) {
                 .label(t.append('operations._unavailable', {
                     operation: t.append(`operations.${_operation.id}.title`) || _operation.id
                 }))();
-        } else if (disabled) {
+            return;
+        }
+
+        const disabled = _operation.disabled();
+
+        if (disabled) {
             const interrupt = _operation.interrupts?.[disabled];
             if (interrupt) {
                 interrupt();
@@ -71,11 +75,7 @@ export function behaviorOperation(context) {
     };
 
 
-    behavior.which = function (_) {
-        if (!arguments.length) return _operation;
-        _operation = _;
-        return behavior;
-    };
+    behavior.which = getSet(behavior, () => _operation, _ => _operation = _);
 
 
     return behavior;

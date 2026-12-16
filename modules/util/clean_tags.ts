@@ -1,4 +1,4 @@
-export function utilCleanTags(tags: Tags) {
+export function utilCleanTags(tags: TagsUpdate) {
     var out: Tags = {};
     for (var k in tags) {
         if (!k) continue;
@@ -17,7 +17,7 @@ export function utilCleanTags(tags: Tags) {
         }
 
         function skip(k: string) {
-            return /^(description|note|fixme|inscription)(:.+)?$/.test(k);
+            return /^(description|note|fixme|inscription|image|wikimedia_commons)(:.+)?$/.test(k);
         }
 
         if (skip(k)) return v;

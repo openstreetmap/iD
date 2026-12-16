@@ -3,10 +3,9 @@ import { behaviorDrawWay } from '../behavior/draw_way';
 
 
 export function modeDrawLine(context, wayID, startGraph, button, affix, continuing) {
-    var mode = {
-        button: button,
-        id: 'draw-line'
-    };
+    var mode = {};
+    mode.button = button;
+    mode.id = 'draw-line';
 
     var behavior = behaviorDrawWay(context, wayID, mode, startGraph)
         .on('rejectedSelfIntersection.modeDrawLine', function() {
@@ -35,7 +34,7 @@ export function modeDrawLine(context, wayID, startGraph, button, affix, continui
     };
 
     mode.activeID = function() {
-        return (behavior && behavior.activeID()) || [];
+        return behavior?.activeID();
     };
 
     return mode;

@@ -11,7 +11,10 @@ import {
 import { presetManager } from '../presets';
 import { osmIdManager, osmIsInterestingTag } from '../osm';
 import { utilDetect } from '../util/detect';
-import { utilArrayDifference, utilArrayUniq, utilDisplayName, utilDisplayNameForPath, utilEntitySelector } from '../util';
+import {
+    utilArrayDifference, utilArrayUniq, utilDisplayName, utilDisplayNameForPath, utilEntitySelector,
+    utilUnicodeCharsCount, utilUnicodeCharsTruncated
+} from '../util';
 
 
 
@@ -48,6 +51,7 @@ export function svgLabels(projection, context) {
         ['area', 'tourism', '*', 12],
         ['area', 'camp_site', '*', 12],
         ['area', 'animal', 'horse_walker', 12],
+        ['area', 'playground', '*', 12],
         ['point', 'aeroway', '*', 10],
         ['point', 'amenity', '*', 10],
         ['point', 'building', '*', 10],
@@ -135,9 +139,6 @@ export function svgLabels(projection, context) {
 
 
     function drawPointLabels(selection, labels, filter, classes) {
-        if (classes.includes('pointlabel-halo')) {
-            labels = labels.filter(d => !d.position.isAddr);
-        }
         var texts = selection.selectAll('text.' + classes)
             .filter(d => filter(d.entity))
             .data(labels, d => osmIdManager.key(d.entity));
@@ -163,7 +164,7 @@ export function svgLabels(projection, context) {
         drawPointLabels(selection, labels, filter, classes);
 
         function hasText(d) {
-            return d.position.hasOwnProperty('x') && d.position.hasOwnProperty('y');
+            return Object.hasOwn(d.position, 'x') && Object.hasOwn(d.position, 'y');
         }
     }
 
@@ -343,8 +344,9 @@ export function svgLabels(projection, context) {
                     if (wireframe) continue;
                     var renderAs = renderNodeAs[entity.id];
                     if (renderAs.geometry === 'vertex' && zoom < 17) continue;
+                    let charsRemaining = utilUnicodeCharsCount(name) - 1;
                     while (renderAs.isAddr && width > 36) {
-                        name = `${name.substring(0, name.replace(/…$/, '').length - 1)}…`;
+                        name = `${utilUnicodeCharsTruncated(name.replace(/…$/, ''), charsRemaining--)}…`;
                         width = textWidth(name, fontSize, selection.select('g.layer-osm.labels').node());
                     }
 
@@ -445,7 +447,7 @@ export function svgLabels(projection, context) {
 
             // % along the line to attempt to place the label
             var lineOffsets = [50, 45, 55, 40, 60, 35, 65, 30, 70,
-                               25, 75, 20, 80, 15, 95, 10, 90, 5, 95];
+                               25, 75, 20, 80, 15, 85, 10, 90, 5, 95];
             var padding = 3;
 
             for (var i = 0; i < lineOffsets.length; i++) {

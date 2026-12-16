@@ -26,6 +26,7 @@ import { modeBrowse } from './browse';
 import { modeSelect } from './select';
 import { osmJoinWays, osmNode } from '../osm';
 import { utilArrayIntersection, utilKeybinding } from '../util';
+import { getSet } from '../util/class';
 
 
 
@@ -140,7 +141,7 @@ export function modeDragNode(context) {
                     .iconName('#iD-icon-no')
                     .label(t.append('modes.drag_node.connected_to_hidden'))();
             }
-            return drag.cancel();
+            return cancel();
         }
 
         if (_wasMidpoint) {
@@ -186,7 +187,7 @@ export function modeDragNode(context) {
     function doMove(d3_event, entity, nudge) {
         nudge = nudge || [0, 0];
 
-        var currPoint = (d3_event && d3_event.point) || context.projection(_lastLoc);
+        var currPoint = context.projection(_lastLoc);
         var currMouse = geoVecSubtract(currPoint, nudge);
         var loc = context.projection.invert(currMouse);
 
@@ -319,12 +320,15 @@ export function modeDragNode(context) {
                             return 'multipolygonMember';
                         }
                     }
-                    rings[k].coords = nodes.map(function(n) { return n.loc; });
                 }
 
                 // test active ring for intersections with other rings in the multipolygon
                 for (k = 0; k < rings.length; k++) {
                     if (k === activeIndex) continue;
+
+                    // if the node being dragged belongs to both rings,
+                    // then don't test for intersections (see #9777)
+                    if (rings[k].nodes.some(n => n.id === entity.id)) continue;
 
                     // make sure active ring doesn't cross passive rings
                     if (geoHasLineIntersections(rings[activeIndex].nodes, rings[k].nodes, entity.id)) {
@@ -492,25 +496,15 @@ export function modeDragNode(context) {
     };
 
 
-    mode.selectedIDs = function() {
-        if (!arguments.length) return _activeEntity ? [_activeEntity.id] : [];
+    mode.selectedIDs = getSet(mode, () => _activeEntity ? [_activeEntity.id] : [], () => {
         // no assign
-        return mode;
-    };
+    });
 
-
-    mode.activeID = function() {
-        if (!arguments.length) return _activeEntity && _activeEntity.id;
+    mode.activeID = getSet(mode, () => _activeEntity && _activeEntity.id, () => {
         // no assign
-        return mode;
-    };
+    });
 
-
-    mode.restoreSelectedIDs = function(_) {
-        if (!arguments.length) return _restoreSelectedIDs;
-        _restoreSelectedIDs = _;
-        return mode;
-    };
+    mode.restoreSelectedIDs = getSet(mode, () => _restoreSelectedIDs, _ => _restoreSelectedIDs = _);
 
 
     mode.behavior = drag;

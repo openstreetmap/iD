@@ -1,5 +1,6 @@
 import { t } from '../core/localizer';
 import { svgIcon } from '../svg/icon';
+import { getSet } from '../util/class';
 
 
 export function uiDataHeader() {
@@ -36,11 +37,7 @@ export function uiDataHeader() {
     }
 
 
-    dataHeader.datum = function(val) {
-        if (!arguments.length) return _datum;
-        _datum = val;
-        return this;
-    };
+    dataHeader.datum = getSet(dataHeader, () => _datum, _ => _datum = _);
 
 
     return dataHeader;

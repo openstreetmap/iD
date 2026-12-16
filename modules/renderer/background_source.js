@@ -1,12 +1,12 @@
 import { geoArea as d3_geoArea, geoMercatorRaw as d3_geoMercatorRaw } from 'd3-geo';
-import { json as d3_json } from 'd3-fetch';
-
 import { t, localizer } from '../core/localizer';
 import { geoExtent, geoSphericalDistance } from '../geo';
 import { utilQsString, utilStringQs } from '../util';
 import { utilAesDecrypt } from '../util/aes';
 import { IntervalTasksQueue } from '../util/IntervalTasksQueue';
 import { localeDateString } from '../util/date';
+import { getSet } from '../util/class';
+import { handleApiErrors } from '../util/error';
 
 var isRetina = window.devicePixelRatio && window.devicePixelRatio >= 2;
 
@@ -22,7 +22,7 @@ window.matchMedia?.(`
 
 
 function vintageRange(vintage) {
-    var s;
+    let s;
     if (vintage.start || vintage.end) {
         s = (vintage.start || '?');
         if (vintage.start !== vintage.end) {
@@ -34,22 +34,18 @@ function vintageRange(vintage) {
 
 
 export function rendererBackgroundSource(data) {
-    var source = Object.assign({}, data);   // shallow copy
-    var _offset = [0, 0];
-    var _name = source.name;
-    var _description = source.description;
-    var _best = !!source.best;
-    var _template = source.template;
+    const source = { ...data };   // shallow copy
+    let _offset = [0, 0];
+    const _name = source.name;
+    const _description = source.description;
+    const _best = !!source.best;
+    let _template = source.template;
 
     source.tileSize = data.tileSize || 256;
     source.zoomExtent = data.zoomExtent || [0, 22];
     source.overzoom = data.overzoom !== false;
 
-    source.offset = function(val) {
-        if (!arguments.length) return _offset;
-        _offset = val;
-        return source;
-    };
+    source.offset = getSet(source, () => _offset, _ => _offset = _);
 
 
     source.nudge = function(val, zoomlevel) {
@@ -60,26 +56,26 @@ export function rendererBackgroundSource(data) {
 
 
     source.name = function() {
-        var id_safe = source.id.replace(/\./g, '<TX_DOT>');
+        const id_safe = source.id.replace(/\./g, '<TX_DOT>');
         return t('imagery.' + id_safe + '.name', { default: _name });
     };
 
 
     source.label = function() {
-        var id_safe = source.id.replace(/\./g, '<TX_DOT>');
+        const id_safe = source.id.replace(/\./g, '<TX_DOT>');
         return t.append('imagery.' + id_safe + '.name', { default: _name });
     };
 
 
     source.hasDescription = function() {
-        var id_safe = source.id.replace(/\./g, '<TX_DOT>');
-        var descriptionText = localizer.tInfo('imagery.' + id_safe + '.description', { default: escape(_description) }).texts.join('');
+        const id_safe = source.id.replace(/\./g, '<TX_DOT>');
+        const descriptionText = localizer.tInfo('imagery.' + id_safe + '.description', { default: _description }).texts.join('');
         return !!descriptionText;
     };
 
 
     source.description = function() {
-        var id_safe = source.id.replace(/\./g, '<TX_DOT>');
+        const id_safe = source.id.replace(/\./g, '<TX_DOT>');
         return t.append('imagery.' + id_safe + '.description', { default: _description });
     };
 
@@ -91,7 +87,7 @@ export function rendererBackgroundSource(data) {
 
     source.area = function() {
         if (!data.polygon) return Number.MAX_VALUE;  // worldwide
-        var area = d3_geoArea({ type: 'MultiPolygon', coordinates: [ data.polygon ] });
+        const area = d3_geoArea({ type: 'MultiPolygon', coordinates: [ data.polygon ] });
         return isNaN(area) ? 0 : area;
     };
 
@@ -136,6 +132,7 @@ export function rendererBackgroundSource(data) {
                 var lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / zoomSize)));
 
                 switch (source.projection) {
+                    case 'CRS:84':
                     case 'EPSG:4326':
                         return {
                             x: lon * 180 / Math.PI,
@@ -165,7 +162,10 @@ export function rendererBackgroundSource(data) {
                 case 'wkid':
                     return projection.replace(/^EPSG:/, '');
                 case 'bbox':
-                    // WMS 1.3 flips x/y for some coordinate systems including EPSG:4326 - #7557
+                    // WMS versions prior 1.3.0 require easting / northing (x,y) coordinate order for bbox parameter
+                    // WMS version 1.3.0 requires axis ordering as specified in the CRS - #7557
+                    // E.g. http://epsg.io/4326 > Coordinate system: ... Orientations: north, east.
+                    //      http://epsg.io/3857 > Coordinate system: ... Orientations: east, north.
                     if (projection === 'EPSG:4326' &&
                         // The CRS parameter implies version 1.3 (prior versions use SRS)
                         /VERSION=1.3|CRS={proj}/.test(source.template().toUpperCase())) {
@@ -284,7 +284,9 @@ rendererBackgroundSource.Bing = function(data, dispatch) {
 
     key
         .then(keyString => `https://dev.virtualearth.net/REST/v1/Imagery/Metadata/AerialOSM?include=ImageryProviders&uriScheme=https&key=${keyString}`)
-        .then(d3_json)
+        .then(fetch)
+        .then(handleApiErrors)
+        .then((r) => r.json())
         .then(function(json) {
             let imageryResource = json.resourceSets[0].resources[0];
 
@@ -314,9 +316,7 @@ rendererBackgroundSource.Bing = function(data, dispatch) {
             });
             dispatch.call('change');
         })
-        .catch(function() {
-            /* ignore */
-        });
+        .catch(console.error);
 
 
     bing.copyrightNotices = function(zoom, extent) {
@@ -357,7 +357,9 @@ rendererBackgroundSource.Bing = function(data, dispatch) {
         }
 
         taskQueue.enqueue(() => {
-            d3_json(url)
+            fetch(url)
+                .then(handleApiErrors)
+                .then((r) => r.json())
                 .then(function (result) {
                     delete inflight[tileID];
                     if (!result) {
@@ -375,7 +377,7 @@ rendererBackgroundSource.Bing = function(data, dispatch) {
                 })
                 .catch(function (err) {
                     delete inflight[tileID];
-                    if (callback) callback(err.message);
+                    if (callback) callback(err);
                 });
         });
     };
@@ -421,7 +423,9 @@ rendererBackgroundSource.Esri = function(data) {
         var tilemapUrl = dummyUrl.replace(/tile\/[0-9]+\/[0-9]+\/[0-9]+\?blankTile=false/, 'tilemap') + '/' + z + '/' + y + '/' + x + '/8/8';
 
         // make the request and introspect the response from the tilemap server
-        d3_json(tilemapUrl)
+        fetch(tilemapUrl)
+            .then(handleApiErrors)
+            .then((r) => r.json())
             .then(function(tilemap) {
                 if (!tilemap) {
                     throw new Error('Unknown Error');
@@ -438,9 +442,7 @@ rendererBackgroundSource.Esri = function(data) {
                 // if any tiles are missing at level 20 we restrict maxZoom to 19
                 esri.zoomExtent[1] = (hasTiles ? 22 : 19);
             })
-            .catch(function() {
-                /* ignore */
-            });
+            .catch(console.error);
     };
 
 
@@ -470,12 +472,15 @@ rendererBackgroundSource.Esri = function(data) {
         }
 
         inflight[tileID] = true;
-        d3_json(url)
+        fetch(url)
+            .then(handleApiErrors)
+            .then((r) => r.json())
             .then(function(result) {
                 delete inflight[tileID];
 
-                result = result.features.map(f => f.attributes)
-                    .filter(a => a.MinMapLevel <= zoom && a.MaxMapLevel >= zoom)[0];
+                result = result.features
+                    .map(f => f.attributes)
+                    .find(a => a.MinMapLevel <= zoom && a.MaxMapLevel >= zoom);
 
                 if (!result) {
                     throw new Error('Unknown Error');
@@ -513,7 +518,7 @@ rendererBackgroundSource.Esri = function(data) {
             })
             .catch(function(err) {
                 delete inflight[tileID];
-                if (callback) callback(err.message);
+                if (callback) callback(err);
             });
 
 

@@ -1,8 +1,9 @@
 import { select as d3_select } from 'd3-selection';
 import { uiModal } from './modal';
+import { getSet } from '../util/class';
 
 
-export function uiLoading(context) {
+export function uiLoading() {
   let _modalSelection = d3_select(null);
   let _message = '';
   let _blocking = false;
@@ -17,9 +18,10 @@ export function uiLoading(context) {
       .attr('class', 'modal-section fillL');
 
     loadertext
-      .append('img')
-      .attr('class', 'loader')
-      .attr('src', context.imagePath('loader-white.gif'));
+      .append('svg')
+      .attr('class', 'spinner')
+      .append('use')
+      .attr('href', '#iD-spinner');
 
     if (typeof _message === 'string') {
       loadertext
@@ -38,18 +40,9 @@ export function uiLoading(context) {
   };
 
 
-  loading.message = function(val) {
-    if (!arguments.length) return _message;
-    _message = val;
-    return loading;
-  };
+  loading.message = getSet(loading, () => _message, _ => _message = _);
 
-
-  loading.blocking = function(val) {
-    if (!arguments.length) return _blocking;
-    _blocking = val;
-    return loading;
-  };
+  loading.blocking = getSet(loading, () => _blocking, _ => _blocking = _);
 
 
   loading.close = () => {

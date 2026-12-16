@@ -4,6 +4,7 @@ import { svgIcon } from '../svg/icon';
 import { stringifyProperties } from '../util/object';
 import { uiDataHeader } from './data_header';
 import { uiSectionRawTagEditor } from './sections/raw_tag_editor';
+import { getSet } from '../util/class';
 
 
 export function uiDataEditor(context) {
@@ -51,7 +52,7 @@ export function uiDataEditor(context) {
         // enter/update
         editor.enter()
             .append('div')
-            .attr('class', 'modal-section data-editor')
+            .attr('class', 'data-editor')
             .merge(editor)
             .call(dataHeader.datum(_datum));
 
@@ -64,7 +65,10 @@ export function uiDataEditor(context) {
             .attr('class', 'raw-tag-editor data-editor')
             .merge(rte)
             .call(rawTagEditor
-                .tags(stringifyProperties(_datum?.properties || {}))
+                // truncate long values: e.g. GPX tracks parsed by togeojson include
+                // per-coordinate arrays with thousands of entries, which would
+                // otherwise freeze the UI when rendered
+                .tags(stringifyProperties(_datum?.properties || {}, context.maxCharsForTagValue()))
                 .state('hover')
                 .render
             )
@@ -74,11 +78,7 @@ export function uiDataEditor(context) {
     }
 
 
-    dataEditor.datum = function(val) {
-        if (!arguments.length) return _datum;
-        _datum = val;
-        return this;
-    };
+    dataEditor.datum = getSet(dataEditor, () => _datum, _ => _datum = _);
 
 
     return dataEditor;

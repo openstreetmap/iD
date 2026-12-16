@@ -15,13 +15,13 @@ import { modeDragNote } from './drag_note';
 import { services } from '../services';
 import { uiNoteEditor } from '../ui/note_editor';
 import { utilKeybinding } from '../util';
+import { getSet } from '../util/class';
 
 
 export function modeSelectNote(context, selectedNoteID) {
-    var mode = {
-        id: 'select-note',
-        button: 'browse'
-    };
+    var mode = {};
+    mode.id = 'select-note';
+    mode.button = 'browse';
 
     var _keybinding = utilKeybinding('select-note');
     var _noteEditor = uiNoteEditor(context)
@@ -93,11 +93,7 @@ export function modeSelectNote(context, selectedNoteID) {
     };
 
 
-    mode.newFeature = function(val) {
-        if (!arguments.length) return _newFeature;
-        _newFeature = val;
-        return mode;
-    };
+    mode.newFeature = getSet(mode, () => _newFeature, _ => _newFeature = _);
 
 
     mode.enter = function() {

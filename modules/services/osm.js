@@ -1,16 +1,16 @@
 import { throttle } from 'es-toolkit';
 
 import { dispatch as d3_dispatch } from 'd3-dispatch';
-import { json as d3_json } from 'd3-fetch';
 import { osmAuth } from 'osm-auth';
 import RBush from 'rbush';
 
 import { JXON } from '../util/jxon';
 import { geoExtent, geoRawMercator, geoVecAdd, geoZoomToScale } from '../geo';
 import { osmIdManager, osmNode, osmNote, osmRelation, osmWay } from '../osm';
-import { utilArrayChunk, utilArrayGroupBy, utilArrayUniq, utilObjectOmit, utilRebind, utilTiler, utilQsString } from '../util';
+import { utilArrayChunk, utilArrayGroupBy, utilArrayUniq, utilRebind, utilTiler, utilQsString } from '../util';
 import { localizer } from '../core/localizer.js';
 import { utilGzip } from '../util/util';
+import { ApiError, handleApiErrors } from '../util/error';
 import { osmApiConnections } from '../../config/id.js';
 
 
@@ -178,17 +178,17 @@ var jsonparsers = {
 function parseJSON(payload, callback, options) {
     options = Object.assign({ skipSeen: true }, options);
     if (!payload)  {
-        return callback({ message: 'No JSON', status: -1 });
+        return callback(new ApiError('No JSON', -1));
     }
 
     var json = payload;
     if (typeof json !== 'object') json = JSON.parse(payload);
 
-    if (!json.elements) return callback({ message: 'No JSON', status: -1 });
+    if (!json.elements) return callback(new ApiError('No JSON', -1));
 
     if (typeof json.elements.at(-1)?.error === 'string') {
         const errorMessage = payload.elements.at(-1).error;
-        return callback({ message: errorMessage, status: -1 });
+        return callback(new ApiError(errorMessage, -1));
     }
 
     var children = json.elements;
@@ -224,13 +224,13 @@ function parseJSON(payload, callback, options) {
 function parseUserJSON(payload, callback, options) {
     options = Object.assign({ skipSeen: true }, options);
     if (!payload)  {
-        return callback({ message: 'No JSON', status: -1 });
+        return callback(new ApiError('No JSON', -1));
     }
 
     var json = payload;
     if (typeof json !== 'object') json = JSON.parse(payload);
 
-    if (!json.users && !json.user) return callback({ message: 'No JSON', status: -1 });
+    if (!json.users && !json.user) return callback(new ApiError('No JSON', -1));
 
     var objs = json.users || [json];
 
@@ -262,7 +262,7 @@ function parseUserJSON(payload, callback, options) {
 function parseNoteJSON(payload, callback, _options) {
     const options = { skipSeen: true, ..._options };
     if (!payload)  {
-        return callback({ message: 'No JSON', status: -1 });
+        return callback(new ApiError('No JSON', -1));
     }
 
     const features = payload.type === 'FeatureCollection' ? payload.features : [payload];
@@ -321,7 +321,7 @@ function wrapcb(thisArg, callback, cid) {
             return callback.call(thisArg, err);
 
         } else if (thisArg.getConnectionId() !== cid) {
-            return callback.call(thisArg, { message: 'Connection Switched', status: -1 });
+            return callback.call(thisArg, new ApiError('Connection Switched', -1));
 
         } else {
             return callback.call(thisArg, err, result);
@@ -426,7 +426,7 @@ export default {
 
         function done(err, payloadString) {
             if (that.getConnectionId() !== cid) {
-                if (callback) callback({ message: 'Connection Switched', status: -1 });
+                if (callback) callback(new ApiError('Connection Switched', -1));
                 return;
             }
 
@@ -439,7 +439,7 @@ export default {
 
             if (callback) {
                 if (err) {
-                    // eslint-disable-next-line no-console
+
                     console.error('API error:', err);
                     return callback(err);
                 } else {
@@ -463,21 +463,15 @@ export default {
             var url = apiUrlroot + path;
             var controller = new AbortController();
 
-            d3_json(url, { signal: controller.signal })
+            fetch(url, { signal: controller.signal })
+                .then(handleApiErrors)
+                .then((r) => r.json())
                 .then(function(data) {
                     done(null, data);
                 })
                 .catch(function(err) {
                     if (err.name === 'AbortError') return;
-                    // d3-fetch includes status in the error message,
-                    // but we can't access the response itself
-                    // https://github.com/d3/d3-fetch/issues/27
-                    var match = err.message.match(/^\d{3}/);
-                    if (match) {
-                        done({ status: +match[0], statusText: err.message });
-                    } else {
-                        done(err.message);
-                    }
+                    done(err);
                 });
             return controller;
         }
@@ -584,7 +578,7 @@ export default {
         var cid = _connectionID;
 
         if (_changeset.inflight) {
-            return callback({ message: 'Changeset already inflight', status: -2 }, changeset);
+            return callback(new ApiError('Changeset already inflight', -2), changeset);
 
         } else if (_changeset.open) {   // reuse existing open changeset..
             return createdChangeset.call(this, null, _changeset.open);
@@ -790,7 +784,9 @@ export default {
     status: function(callback) {
         const url = `${apiUrlroot}/api/capabilities.json`;
         var errback = wrapcb(this, done, _connectionID);
-        d3_json(url)
+        fetch(url)
+            .then(handleApiErrors)
+            .then((r) => r.json())
             .then(function(data) { errback(null, data); })
             .catch(function(err) { errback(err.message); });
 
@@ -1001,16 +997,15 @@ export default {
     // POST /api/0.6/notes?params
     postNoteCreate: function(note, callback) {
         if (!this.authenticated()) {
-            return callback({ message: 'Not Authenticated', status: -3 }, note);
+            return callback(new ApiError('Not Authenticated', -3), note);
         }
         if (_noteCache.inflightPost[note.id]) {
-            return callback({ message: 'Note update already inflight', status: -2 }, note);
+            return callback(new ApiError('Note update already inflight', -2), note);
         }
 
         if (!note.loc[0] || !note.loc[1] || !note.newComment) return; // location & description required
 
         var comment = note.newComment;
-        if (note.newCategory && note.newCategory !== 'None') { comment += ' #' + note.newCategory; }
 
         var path = '/api/0.6/notes.json?' + utilQsString({ lon: note.loc[0], lat: note.loc[1], text: comment });
 
@@ -1045,10 +1040,10 @@ export default {
     // POST /api/0.6/notes/#id/reopen?text=comment
     postNoteUpdate: function(note, newStatus, callback) {
         if (!this.authenticated()) {
-            return callback({ message: 'Not Authenticated', status: -3 }, note);
+            return callback(new ApiError('Not Authenticated', -3), note);
         }
         if (_noteCache.inflightPost[note.id]) {
-            return callback({ message: 'Note update already inflight', status: -2 }, note);
+            return callback(new ApiError('Note update already inflight', -2), note);
         }
 
         var action;
@@ -1116,10 +1111,7 @@ export default {
             };
         }
 
-        // Copy the existing options, but omit 'access_token'.
-        // (if we did preauth, access_token won't work on a different server)
-        const oldOptions = utilObjectOmit(oauth.options(), 'access_token');
-        oauth.options({...oldOptions, ...newOptions});
+        oauth.options({...oauth.options(), ...newOptions});
 
         this.reset();
         this.userChangesets(function() {});  // eagerly load user details/changesets
@@ -1151,7 +1143,7 @@ export default {
                 } else if (k === 'note') {
                     target.note = {};
                     Object.keys(source.note).forEach(function(id) {
-                        target.note[id] = osmNote(source.note[id]);   // copy notes
+                        target.note[id] = new osmNote(source.note[id]);   // copy notes
                     });
                 } else {
                     target[k] = JSON.parse(JSON.stringify(source[k]));   // clone deep
@@ -1208,7 +1200,10 @@ export default {
     },
 
 
-    /** @param {import('osm-auth').LoginOptions} options */
+    /**
+     * @param {Callback<unknown>} [callback]
+     * @param {import('osm-auth').LoginOptions} [options]
+     */
     authenticate: function(callback, options) {
         var that = this;
         var cid = _connectionID;
@@ -1221,7 +1216,7 @@ export default {
                 return;
             }
             if (that.getConnectionId() !== cid) {
-                if (callback) callback({ message: 'Connection Switched', status: -1 });
+                if (callback) callback(new ApiError('Connection Switched', -1));
                 return;
             }
             _rateLimitError = undefined;

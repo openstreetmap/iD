@@ -1,3 +1,5 @@
+import { select as d3_select } from 'd3-selection';
+
 import { t } from '../core/localizer';
 
 import { actionChangePreset } from '../actions/change_preset';
@@ -6,7 +8,8 @@ import { actionUpgradeTags } from '../actions/upgrade_tags';
 import { fileFetcher } from '../core';
 import { presetManager } from '../presets';
 import { services } from '../services';
-import {  utilHashcode, utilTagDiff } from '../util';
+import { utilArrayUniq, utilHashcode, utilTagDiff } from '../util';
+import { utilSplitAtSemicolon } from '../util/util';
 import { utilDisplayLabel } from '../util/utilDisplayLabel';
 import { validationIssue, validationIssueFix } from '../core/validation';
 import { getDeprecatedTags } from '../osm/deprecated';
@@ -22,7 +25,7 @@ export function validationOutdatedTags() {
   // fetch deprecated tags
   fileFetcher.get('deprecated')
     .then(d => _dataDeprecated = d)
-    .catch(() => { /* ignore */ })
+    .catch(console.error)
     .finally(() => _waitingForDeprecated = false);
 
 
@@ -91,22 +94,15 @@ export function validationOutdatedTags() {
         }
       });
     }
-    const deprecationDiff = utilTagDiff(oldTags, newTags);
     const deprecationDiffContext = Object.keys(oldTags)
         .filter(key => deprecatedTags?.some(deprecated => deprecated.replace?.[key] !== undefined))
-        .filter(key => newTags[key] === oldTags[key])
-        .map(key => ({
-          type: '~',
-          key,
-          oldVal: oldTags[key],
-          newVal: newTags[key],
-          display: decodeURIComponent('%C2%A0' /* &nbsp; */) + ' ' + key + '=' + oldTags[key]
-        }));
+        .filter(key => newTags[key] === oldTags[key]);
+    const deprecationDiff = utilTagDiff(oldTags, newTags, deprecationDiffContext);
 
     let issues = [];
     issues.provisional = (_waitingForDeprecated || waitingForNsi);
 
-    if (deprecationDiff.length) {
+    if (deprecationDiff.some(d => d.type !== '~')) {
       const isOnlyAddingTags = !deprecationDiff.some(d => d.type === '-');
       const prefix = isOnlyAddingTags ? 'incomplete.' : '';
 
@@ -125,7 +121,7 @@ export function validationOutdatedTags() {
         reference: selection => showTagDiffReference(
           selection,
           t.append(`issues.outdated_tags.${prefix}reference`),
-          [...deprecationDiff, ...deprecationDiffContext]
+          deprecationDiff
         ),
         entityIds: [entity.id],
         hash: utilHashcode(JSON.stringify(deprecationDiff)),
@@ -219,7 +215,14 @@ export function validationOutdatedTags() {
       const wd = item.mainTag;     // e.g. `brand:wikidata`
       const notwd = `not:${wd}`;   // e.g. `not:brand:wikidata`
       const qid = item.tags[wd];
-      newTags[notwd] = qid;
+      if (newTags[notwd]) {
+        newTags[notwd] = utilArrayUniq([
+            ...utilSplitAtSemicolon(newTags[notwd]),
+            qid,
+        ]).join(';');
+      } else {
+        newTags[notwd] = qid;
+      }
 
       if (newTags[wd] === qid) {   // if `brand:wikidata` was set to that qid
         const wp = item.mainTag.replace('wikidata', 'wikipedia');
@@ -272,5 +275,7 @@ export function showTagDiffReference(selection, reference, tagDiff) {
             return `${klass} tagDiff-cell-unchanged`;
         }
     })
-    .text(d => d.display);
+    .each(function(d) {
+        d3_select(this).call(d.render);
+    });
 }

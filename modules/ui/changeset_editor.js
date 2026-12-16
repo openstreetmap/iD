@@ -7,7 +7,7 @@ import { svgIcon } from '../svg/icon';
 import { uiCombobox} from './combobox';
 import { uiField } from './field';
 import { uiFormFields } from './form_fields';
-import { utilArrayUniqBy, utilCleanOsmString, utilDetect, utilRebind, utilTriggerEvent, utilUnicodeCharsCount } from '../util';
+import { utilArrayUniqBy, utilCleanOsmString, utilBindDispatch, utilTriggerEvent, utilUnicodeCharsCount } from '../util';
 import { getIncompatibleSources } from '../validations/incompatible_source';
 
 
@@ -73,21 +73,17 @@ export function uiChangesetEditor(context) {
             var osm = context.connection();
             if (osm) {
                 osm.userChangesets(function (err, changesets) {
-                    if (err) return;
+                    if (err) { console.error(err); return; }
 
                     var comments = changesets.map(function(changeset) {
                         var comment = changeset.tags.comment;
                         return comment ? { title: comment, value: comment } : null;
                     }).filter(Boolean);
 
-                    if (!utilDetect().isMobileFirefox) {
-                        // disable on mobile firefox, as it is buggy
-                        // https://github.com/openstreetmap/iD/issues/9011
-                        commentField
-                            .call(commentCombo
-                                .data(utilArrayUniqBy(comments, 'title'))
-                            );
-                    }
+                    commentField
+                        .call(commentCombo
+                            .data(utilArrayUniqBy(comments, 'title'))
+                        );
 
                     // add extra dropdown options to the `source` field
                     // based on the values used in recent changesets.
@@ -189,5 +185,6 @@ export function uiChangesetEditor(context) {
     };
 
 
-    return utilRebind(changesetEditor, dispatch, 'on');
+    changesetEditor.on = utilBindDispatch(changesetEditor, dispatch);
+    return changesetEditor;
 }

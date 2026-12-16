@@ -12,7 +12,7 @@ import { uiChangesetEditor } from './changeset_editor';
 import { uiSectionChanges } from './sections/changes';
 import { uiCommitWarnings } from './commit_warnings';
 import { uiSectionRawTagEditor } from './sections/raw_tag_editor';
-import { utilArrayGroupBy, utilRebind, utilUniqueDomId } from '../util';
+import { utilArrayGroupBy, utilBindDispatch, utilUniqueDomId } from '../util';
 import { utilDetect } from '../util/detect';
 import { getIncompatibleSources } from '../validations/incompatible_source';
 
@@ -276,10 +276,10 @@ export function uiCommit(context) {
             .call(t.addOrUpdate('commit.upload_explanation'))
             .merge(prose);
 
-        // always check if this has changed, but only update prose.html()
+        // always check if this has changed, but only update prose
         // if needed, because it can trigger a style recalculation
         osm.userDetails(function(err, user) {
-            if (err) return;
+            if (err) { console.error(err); return; }
 
             if (_userDetails === user) return;  // no change
             _userDetails = user;
@@ -478,13 +478,13 @@ export function uiCommit(context) {
 
 
     function changeTags(_, changed, onInput) {
-        if (changed.hasOwnProperty('comment')) {
+        if (Object.hasOwn(changed, 'comment')) {
             if (!onInput) {
                 prefs('comment', changed.comment);
                 prefs('commentDate', Date.now());
             }
         }
-        if (changed.hasOwnProperty('source')) {
+        if (Object.hasOwn(changed, 'source')) {
             if (changed.source === undefined) {
                 prefs('source', null);
             } else if (!onInput) {
@@ -574,7 +574,7 @@ export function uiCommit(context) {
 
         if (!onInput) {
             // when changing the comment, override hashtags with any found in comment.
-            var commentOnly = changed.hasOwnProperty('comment') && (changed.comment !== '');
+            var commentOnly = Object.hasOwn(changed, 'comment') && (changed.comment !== '');
             var arr = findHashtags(tags, commentOnly);
             if (arr.length) {
                 tags.hashtags = context.cleanTagValue(arr.join(';'));
@@ -623,5 +623,6 @@ export function uiCommit(context) {
     };
 
 
-    return utilRebind(commit, dispatch, 'on');
+    commit.on = utilBindDispatch(commit, dispatch);
+    return commit;
 }
