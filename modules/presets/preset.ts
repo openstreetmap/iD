@@ -6,6 +6,7 @@ import { utilSafeClassName, utilStripDiacritics } from '../util/util';
 import { locationManager } from '../core/location_manager';
 import type { presetField } from './field';
 import type { Vec2 } from '../geo/vector';
+import { getSet } from '../util/class';
 
 export interface presetPreset extends Omit<Preset,
   | 'fields'
@@ -229,15 +230,11 @@ export function presetPreset(
 
   _this.isFallback = () => {
     const tagCount = Object.keys(_this.tags).length;
-    return tagCount === 0 || (tagCount === 1 && _this.tags.hasOwnProperty('area'));
+    return tagCount === 0 || (tagCount === 1 && Object.hasOwn(_this.tags, 'area'));
   };
 
 
-  _this.addable = function(val) {
-    if (!arguments.length) return _addable;
-    _addable = val;
-    return _this;
-  } as presetPreset['addable'];
+  _this.addable = getSet(_this, () => _addable, _ => _addable = _);
 
 
   _this.reference = () => {
@@ -305,7 +302,7 @@ export function presetPreset(
     // 1. chosen preset could be either an area or a line (`barrier=city_wall`)
     // 2. chosen preset doesn't have a key in osmAreaKeys (`railway=station`),
     //    and is not an "exceptional area" tag (e.g. `waterway=dam`)
-    if (!addTags.hasOwnProperty('area')) {
+    if (!Object.hasOwn(addTags, 'area')) {
       delete tags.area;
       if (geometry === 'area') {
         let needsAreaTag = true;

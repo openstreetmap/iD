@@ -7,6 +7,7 @@ import { modeBrowse } from '../modes/browse';
 import { svgPointTransform } from './helpers';
 import { services } from '../services';
 import { utilStringQs } from '../util';
+import { getSet } from '../util/class';
 
 var hash = utilStringQs(window.location.hash);
 
@@ -242,9 +243,7 @@ export function svgNotes(projection, context, dispatch) {
 
 
     // Toggles the layer on and off
-    drawNotes.enabled = function(val) {
-        if (!arguments.length) return _notesEnabled;
-
+    drawNotes.enabled = getSet(drawNotes, () => _notesEnabled, val => {
         _notesEnabled = val;
         if (_notesEnabled) {
             layerOn();
@@ -256,8 +255,7 @@ export function svgNotes(projection, context, dispatch) {
         }
 
         dispatch.call('change');
-        return this;
-    };
+    });
 
 
     return drawNotes;

@@ -422,7 +422,14 @@ export function uiFeatureList(context) {
 
 
         function geocoderSearch() {
+            const button = d3_select(this)
+                .classed('loading', true)
+                .attr('disabled', true);
+
             services.geocoder.search(search.property('value'), function (err, resp) {
+                button
+                    .classed('loading', false)
+                    .attr('disabled', null);
                 _geocodeResults = resp || [];
                 drawList();
             });

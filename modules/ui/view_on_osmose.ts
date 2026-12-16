@@ -2,17 +2,23 @@ import { t } from '../core/localizer';
 import { services } from '../services';
 import { svgIcon } from '../svg/icon';
 import { QAItem } from '../osm';
+import { getSet } from '../util/class';
+
+export interface uiViewOnOsmose {
+    (selection: d3.Selection<HTMLDivElement>): void;
+    what: GetSet<this, QAItem | undefined>
+}
 
 export function uiViewOnOsmose() {
-  let _qaItem;
+  let _qaItem: QAItem | undefined;
 
-  function viewOnOsmose(selection) {
+  const viewOnOsmose: uiViewOnOsmose = (selection) => {
     let url;
     if (services.osmose && (_qaItem instanceof QAItem)) {
       url = services.osmose.itemURL(_qaItem);
     }
 
-    const link = selection.selectAll('.view-on-osmose')
+    const link = selection.selectAll<HTMLDivElement, string>('.view-on-osmose')
       .data(url ? [url] : []);
 
     // exit
@@ -31,13 +37,9 @@ export function uiViewOnOsmose() {
     linkEnter
       .append('span')
         .call(t.append('inspector.view_on_osmose'));
-  }
-
-  viewOnOsmose.what = function(val) {
-    if (!arguments.length) return _qaItem;
-    _qaItem = val;
-    return viewOnOsmose;
   };
+
+  viewOnOsmose.what = getSet(viewOnOsmose, () => _qaItem, _ => _qaItem = _);
 
   return viewOnOsmose;
 }

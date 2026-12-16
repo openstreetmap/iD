@@ -10,10 +10,11 @@ import { uiTagReference } from '../tag_reference';
 import { prefs } from '../../core/preferences';
 import { t } from '../../core/localizer';
 import { utilArrayDifference, utilArrayIdentical } from '../../util/array';
-import { utilGetSetValue, utilNoAuto, utilRebind, utilTagDiff } from '../../util';
+import { utilGetSetValue, utilNoAuto, utilBindDispatch, utilTagDiff } from '../../util';
 import { allowUpperCaseTagValues } from '../../osm/tags';
 import { fileFetcher } from '../../core';
 import { utilDecodeLineBreaks, utilEncodeLineBreaks } from '../../util/util';
+import { getSet } from '../../util/class';
 
 
 export function uiSectionRawTagEditor(id, context) {
@@ -37,7 +38,7 @@ export function uiSectionRawTagEditor(id, context) {
     let _discardTags = {};
     fileFetcher.get('discarded')
         .then((d) => { _discardTags = d; })
-        .catch(() => { /* ignore */ });
+        .catch(console.error);
 
     var _tagView = (prefs('raw-tag-editor-view') || 'list');   // 'list, 'text'
     var _readOnlyTags = [];
@@ -506,7 +507,7 @@ export function uiSectionRawTagEditor(id, context) {
         var kOld = d.key;
 
         // exit if we are currently about to delete this row anyway - #6366
-        if (_pendingChange && _pendingChange.hasOwnProperty(kOld) && _pendingChange[kOld] === undefined) return;
+        if (_pendingChange && Object.hasOwn(_pendingChange, kOld) && _pendingChange[kOld] === undefined) return;
 
         var kNew = context.cleanTagKey(this.value.trim());
 
@@ -571,7 +572,7 @@ export function uiSectionRawTagEditor(id, context) {
         if (Array.isArray(d.value) && !this.value) return;
 
         // exit if we are currently about to delete this row anyway - #6366
-        if (_pendingChange && _pendingChange.hasOwnProperty(d.key) && _pendingChange[d.key] === undefined) return;
+        if (_pendingChange && Object.hasOwn(_pendingChange, d.key) && _pendingChange[d.key] === undefined) return;
 
         _pendingChange = _pendingChange || {};
 
@@ -630,11 +631,7 @@ export function uiSectionRawTagEditor(id, context) {
     };
 
 
-    section.tags = function(val) {
-        if (!arguments.length) return _tags;
-        _tags = val;
-        return section;
-    };
+    section.tags = getSet(section, () => _tags, _ => _tags = _);
 
 
     section.entityIDs = function(val) {
@@ -648,12 +645,9 @@ export function uiSectionRawTagEditor(id, context) {
 
 
     // pass an array of regular expressions to test against the tag key
-    section.readOnlyTags = function(val) {
-        if (!arguments.length) return _readOnlyTags;
-        _readOnlyTags = val;
-        return section;
-    };
+    section.readOnlyTags = getSet(section, () => _readOnlyTags, _ => _readOnlyTags = _);
 
 
-    return utilRebind(section, dispatch, 'on');
+    section.on = utilBindDispatch(section, dispatch);
+    return section;
 }

@@ -7,13 +7,14 @@ import * as countryCoder from '@rapideditor/country-coder';
 import { presetManager } from '../../presets';
 import { fileFetcher } from '../../core/file_fetcher';
 import { t, localizer } from '../../core/localizer';
-import { utilDetect, utilGetSetValue, utilNoAuto, utilRebind, utilTotalExtent } from '../../util';
+import { utilDetect, utilGetSetValue, utilNoAuto, utilBindDispatch, utilTotalExtent } from '../../util';
 import { svgIcon } from '../../svg/icon';
 import { cardinal } from '../../osm/node';
 import { isColorValid } from '../../osm/tags';
 import { uiLengthIndicator } from '..';
 import { uiTooltip } from '../tooltip';
 import { utilIsValidURL } from '../../util/util';
+import { getSet } from '../../util/class';
 
 export {
     uiFieldText as uiFieldColour,
@@ -50,7 +51,7 @@ export function uiFieldText(field, context) {
                 _phoneFormats = d;
                 updatePhonePlaceholder();
             })
-            .catch(function() { /* ignore */ });
+            .catch(console.error);
     }
 
 
@@ -508,11 +509,7 @@ export function uiFieldText(field, context) {
     }
 
 
-    i.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
-        _entityIDs = val;
-        return i;
-    };
+    i.entityIDs = getSet(i, () => _entityIDs, _ => _entityIDs = _);
 
     i.tags = function(tags) {
         _tags = tags;
@@ -601,5 +598,6 @@ export function uiFieldText(field, context) {
         return _entityIDs && _entityIDs.length && utilTotalExtent(_entityIDs, context.graph());
     }
 
-    return utilRebind(i, dispatch, 'on');
+    i.on = utilBindDispatch(i, dispatch);
+    return i;
 }

@@ -25,7 +25,7 @@ export function validationOutdatedTags() {
   // fetch deprecated tags
   fileFetcher.get('deprecated')
     .then(d => _dataDeprecated = d)
-    .catch(() => { /* ignore */ })
+    .catch(console.error)
     .finally(() => _waitingForDeprecated = false);
 
 

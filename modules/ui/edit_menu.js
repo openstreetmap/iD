@@ -4,10 +4,11 @@ import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { geoVecAdd } from '../geo';
 import { localizer } from '../core/localizer';
 import { uiTooltip } from './tooltip';
-import { utilRebind } from '../util/rebind';
+import { utilBindDispatch } from '../util/rebind';
 import { utilHighlightEntities } from '../util/util';
 import { utilGetDimensions } from '../util/dimensions';
 import { svgIcon } from '../svg/icon';
+import { getSet } from '../util/class';
 
 
 export function uiEditMenu(context) {
@@ -118,7 +119,7 @@ export function uiEditMenu(context) {
                 .scrollContainer(context.container().select('.over-map'))
                 .heading(() => d.title)
                 .title(d.tooltip)
-                .keys([d.keys[0]]);
+                .keys(() => [d.keys[0]]);
 
             _tooltips.push(tooltip);
 
@@ -328,19 +329,12 @@ export function uiEditMenu(context) {
         return editMenu;
     };
 
-    editMenu.triggerType = function(val) {
-        if (!arguments.length) return _triggerType;
-        _triggerType = val;
-        return editMenu;
-    };
+    editMenu.triggerType = getSet(editMenu, () => _triggerType, _ => _triggerType = _);
 
-    editMenu.operations = function(val) {
-        if (!arguments.length) return _operations;
-        _operations = val;
-        return editMenu;
-    };
+    editMenu.operations = getSet(editMenu, () => _operations, _ => _operations = _);
 
-    return utilRebind(editMenu, dispatch, 'on');
+    editMenu.on = utilBindDispatch(editMenu, dispatch);
+    return editMenu;
 }
 
 

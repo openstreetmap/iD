@@ -35,7 +35,33 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [@xxxx]: https://github.com/xxxx
 -->
 
-# Unreleased (2.43.0-dev)
+# Unreleased (2.44.0-dev)
+
+#### :sparkles: Usability & Accessibility
+* Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
+* Add loading indicators to buttons that call network API ([#13392], thanks [@k-yle])
+#### :scissors: Operations
+#### :camera: Street-Level
+#### :white_check_mark: Validation
+#### :bug: Bugfixes
+* Do not render oneway-arrows on roads with `junction=circular` tag ([#13355], thanks [@Hirdyansh-bh])
+* Fix every language from s-z not available in the name:* dropdown ([#13401], thanks [@k-yle])
+#### :earth_asia: Localization
+* Don't show postcode and city for the address field in Belgium ([thread](https://community.openstreetmap.org/t/hide-postcode-and-city-fields-in-id-in-belgium/149493)) ([#13229])
+#### :hourglass: Performance
+#### :mortar_board: Walkthrough / Help
+#### :hammer: Development
+
+[#13095]: https://github.com/openstreetmap/iD/pull/13095
+[#13229]: https://github.com/openstreetmap/iD/pull/13229
+[#13355]: https://github.com/openstreetmap/iD/pull/13355
+[#13392]: https://github.com/openstreetmap/iD/pull/13392
+[#13401]: https://github.com/openstreetmap/iD/pull/13401
+[@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
+
+
+# 2.43.0
+##### 2026-Dec-09
 
 #### :sparkles: Usability & Accessibility
 * Include upcoming events from [OpenStreetMap Calendar](osmcal.org) in post-upload dialog ([#12678])
@@ -55,7 +81,6 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Treat `conveying=*` the same as `oneway=*` when reversing a line ([#13027], thanks [@k-yle])
 * Add shortcut tooltip to reverse direction button ([#12961], thanks [@SaifuddinM23])
 * Prevent _merge_ operation creating a self-referencing relation under certain conditions ([#7983])
-#### :camera: Street-Level
 #### :white_check_mark: Validation
 * Warn about `goo.gl` shortlinks as sources, alongside full Google URLs ([#12740])
 * Allow (address) points at the same coordinate if they have different `addr:floor` ([#8424])
@@ -87,7 +112,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Fix bug where `ref=*` labels did not appear for relation members ([#13097], thanks [@k-yle])
 * Fix the browser freezing when hovering over or selecting large GPX tracks loaded as custom map data, by truncating very long property values ([#13169], thanks [@jonorossi])
 #### :earth_asia: Localization
-* Support 835 new languages in the dropdown when adding a `name:*` tag ([#12802])
+* Support 835 new languages in the dropdown when adding a `name:*` tag ([#12803])
 * Fix the streetside photo resizer backwards in RTL layouts ([#13180], thanks [@k-yle])
 * Support territory-level address hints ([#12704], thanks [@Vectorial1024])
 * Fix various css issues in RTL mode ([#13206], thanks [@k-yle])
@@ -99,7 +124,6 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Fix translated tag values leaking into tags when a field has limited options ([#13233])
 #### :hourglass: Performance
 * Don't fetch data of disabled vector tile overlays ([#7951])
-#### :mortar_board: Walkthrough / Help
 #### :rocket: Presets
 * Show reasonable default on `access` field for `barrier=stile` nodes ([#12971], thanks [@matkoniecz])
 * Allow the field UI for `oneway=*` to be reused by other tags like `conveying=*` ([#13029], thanks [@k-yle])
@@ -132,7 +156,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12758]: https://github.com/openstreetmap/iD/pull/12758
 [#12760]: https://github.com/openstreetmap/iD/pull/12760
 [#12800]: https://github.com/openstreetmap/iD/pull/12800
-[#12802]: https://github.com/openstreetmap/iD/pull/12802
+[#12803]: https://github.com/openstreetmap/iD/pull/12803
 [#12858]: https://github.com/openstreetmap/iD/issues/12858
 [#12828]: https://github.com/openstreetmap/iD/pull/12828
 [#12830]: https://github.com/openstreetmap/iD/pull/12830
@@ -142,6 +166,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12971]: https://github.com/openstreetmap/iD/pull/12971
 [#13018]: https://github.com/openstreetmap/iD/pull/13018
 [#12958]: https://github.com/openstreetmap/iD/pull/12958
+[#12961]: https://github.com/openstreetmap/iD/pull/12961
 [#13009]: https://github.com/openstreetmap/iD/pull/13009
 [#13014]: https://github.com/openstreetmap/iD/pull/13014
 [#13016]: https://github.com/openstreetmap/iD/pull/13016
