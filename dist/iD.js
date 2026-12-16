@@ -49143,7 +49143,7 @@ ${formatTag(field.key, v3, _isMulti)}` : formatTag(field.key, v3, _isMulti),
     "package.json"() {
       package_default = {
         name: "@openstreetmap/id",
-        version: "2.43.0",
+        version: "2.43.1",
         description: "A friendly editor for OpenStreetMap",
         main: "dist/iD.min.js",
         repository: {
@@ -63250,7 +63250,7 @@ ${formatTag(field.key, v3, _isMulti)}` : formatTag(field.key, v3, _isMulti),
         if (replacements[code]) metaCode = replacements[code];
         let nativeName = dataLanguages[metaCode].nativeName;
         if (!nativeName && dataLanguages[metaCode].base) {
-          nativeName = dataLanguages[dataLanguages[metaCode].base].nativeName;
+          nativeName = dataLanguages[dataLanguages[metaCode].base]?.nativeName;
         }
         _languagesArray.push({
           localName: _mainLocalizer.languageName(metaCode, { localOnly: true }),
