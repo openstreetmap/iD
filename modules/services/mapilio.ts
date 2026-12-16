@@ -408,6 +408,7 @@ export default new class {
         patchHash({ photo: 'mapilio/' + d.id });
 
         let wrap = context.container().select<HTMLDivElement>('.photoviewer .mapilio-wrapper');
+        wrap.insert('svg', ':first-child').attr('class', 'photo-spinner').append('use').attr('href', '#iD-spinner');
         let attribution = wrap.selectAll('.photo-attribution').text('\u00A0');
 
         let _username = '';
