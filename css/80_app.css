@@ -2653,7 +2653,7 @@ div.combobox:has(.has-description) {
     margin-bottom: 5px;
 }
 
-.field-help-content .field-help-image {
+.field-help-content .field-help-image, .field-help-content .field-help-image img {
     width: 100%;
     margin-bottom: 15px;
 }
