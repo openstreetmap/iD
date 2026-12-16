@@ -496,19 +496,13 @@ export function modeDragNode(context) {
     };
 
 
-    mode.selectedIDs = function() {
-        if (!arguments.length) return _activeEntity ? [_activeEntity.id] : [];
+    mode.selectedIDs = getSet(mode, () => _activeEntity ? [_activeEntity.id] : [], () => {
         // no assign
-        return mode;
-    };
+    });
 
-
-    mode.activeID = function() {
-        if (!arguments.length) return _activeEntity?.id;
+    mode.activeID = getSet(mode, () => _activeEntity && _activeEntity.id, () => {
         // no assign
-        return mode;
-    };
-
+    });
 
     mode.restoreSelectedIDs = getSet(mode, () => _restoreSelectedIDs, _ => _restoreSelectedIDs = _);
 
