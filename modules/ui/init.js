@@ -39,6 +39,7 @@ import { uiTooltip } from './tooltip';
 import { uiTopToolbar } from './top_toolbar';
 import { uiVersion } from './version';
 import { uiZoom } from './zoom';
+import { uiMapRotation } from './map_rotation';
 import { uiZoomToSelection } from './zoom_to_selection';
 import { uiCmd } from './cmd';
 
@@ -197,6 +198,11 @@ export function uiInit(context) {
             .append('div')
             .attr('class', 'map-control zoombuttons')
             .call(uiZoom(context));
+
+        controls
+            .append('div')
+            .attr('class', 'map-control map-rotation-control')
+            .call(uiMapRotation(context));
 
         controls
             .append('div')
