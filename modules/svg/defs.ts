@@ -28,22 +28,42 @@ export function svgDefs(context: iD.Context) {
         // positioning for different tags)
 
         function addOnewayMarker(name: string, colour: string) {
-            _defsSelection
+            const VARIANTS = [
+                {
+                    id: 'normal',
+                    viewBox: '0 0 10 5',
+                    refX: 4,
+                    d: 'M 6,3 L 0,3 L 0,2 L 6,2 L 5,0 L 10,2.5 L 5,5 z', // -->
+                    markerWidth: 2,
+                    markerHeight: 2,
+                },
+                {
+                    id: 'priority',
+                    viewBox: '0 0 25 5',
+                    refX: 12.5,
+                    d: 'M 0,2.5 L 5,0 L 4,2 L 17,2 L 16,0 L 21,2 L 20,0 L 25,2.5 L 20,5 L 21,3 L 16,5 L 17,3 L 4,3 L 5,5 z', // <---->>
+                    markerWidth: 5,
+                    markerHeight: 1,
+                },
+            ];
+            for (const variant of VARIANTS) {
+              _defsSelection
                 .append('marker')
-                .attr('id', `ideditor-oneway-marker-${name}`)
-                .attr('viewBox', '0 0 10 5')
-                .attr('refX', 4)
+                .attr('id', `ideditor-oneway-marker-${name}-${variant.id}`)
+                .attr('viewBox', variant.viewBox)
+                .attr('refX', variant.refX)
                 .attr('refY', 2.5)
-                .attr('markerWidth', 2)
-                .attr('markerHeight', 2)
+                .attr('markerWidth', variant.markerWidth)
+                .attr('markerHeight', variant.markerHeight)
                 .attr('markerUnits', 'strokeWidth')
                 .attr('orient', 'auto')
                 .append('path')
                 .attr('class', 'oneway-marker-path')
-                .attr('d', 'M 6,3 L 0,3 L 0,2 L 6,2 L 5,0 L 10,2.5 L 5,5 z')
+                .attr('d', variant.d)
                 .attr('stroke', 'none')
                 .attr('fill', colour)
                 .attr('opacity', '1');
+            }
         }
         addOnewayMarker('black', '#333'); // default
         addOnewayMarker('white', '#fff'); // for dark lines (bridges under construction, railways, etc.)

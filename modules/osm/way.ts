@@ -168,6 +168,26 @@ export class osmWay extends OsmAbstractEntity {
         return !!utilCheckTagDictionary(this.tags, osmOneWayBiDirectionalTags);
     }
 
+    /**
+     * returns 'forward' or 'backward' for bidirectional ways that have
+     * a defined priority in one direction.
+     */
+    priorityDirection(): 'forward' | 'backward' | undefined {
+        if (!this.isBiDirectional()) return undefined;
+
+        if (this.tags.priority === 'forward' || this.tags.priority === 'backward') {
+            return this.tags.priority;
+        }
+        const preferred = this.tags['railway:preferred_direction'];
+        if (
+            (preferred === 'forward' || preferred === 'backward') &&
+            ['regular', 'possible', 'signals'].includes(this.tags['railway:bidirectional']!)
+        ) {
+            return preferred;
+        }
+        return undefined;
+    }
+
     isOneWay() {
         if (this.tags.oneway === 'no') return false;
 

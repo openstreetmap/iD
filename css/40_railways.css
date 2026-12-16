@@ -17,6 +17,10 @@ path.line.stroke.tag-railway.tag-oneway {
     stroke-dasharray: 10, 26;
     stroke-dashoffset: 5;
 }
+path.line.stroke.tag-railway.tag-oneway.oneway-priority {
+    /* longer gap for oneway railways, since it needs to align with the oneway arrows */
+    stroke-dasharray: 10, 44;
+}
 .low-zoom path.line.shadow.tag-railway {
     stroke-width: 12;
 }

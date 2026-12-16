@@ -211,7 +211,10 @@ export const osmOneWayForwardTags: TagDictionary<boolean> = {
         'spillway': true,
         'stream': true,
         'tidal_channel': true
-    }
+    },
+    'railway:preferred_direction': {
+        'forward': true,
+    },
 };
 export const osmOneWayBackwardTags: TagDictionary<boolean> = {
     'conveying': {
@@ -219,6 +222,9 @@ export const osmOneWayBackwardTags: TagDictionary<boolean> = {
     },
     'oneway': {
         '-1': true,
+    },
+    'railway:preferred_direction': {
+        'backward': true,
     },
 };
 export const osmOneWayBiDirectionalTags: TagDictionary<boolean> = {
@@ -228,6 +234,9 @@ export const osmOneWayBiDirectionalTags: TagDictionary<boolean> = {
     'oneway': {
         'alternating': true,
         'reversible': true,
+    },
+    'railway:preferred_direction': {
+        'both': true,
     },
 };
 export const osmOneWayTags = merge(
