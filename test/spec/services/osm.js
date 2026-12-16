@@ -1,3 +1,4 @@
+import { ApiError } from '../../../modules/util/error';
 import { fn } from '@vitest/spy';
 import fetchMock from 'fetch-mock';
 import { setTimeout } from 'node:timers/promises';
@@ -58,6 +59,98 @@ describe('iD.serviceOsm', function () {
         serverXHR.restore();
     });
 
+
+
+    describe('context.zoomToEntity', function() {
+        let flash, entityRequests, relationRequests;
+        let entitySpy, relationSpy, zoomSpy;
+
+        beforeEach(function() {
+            flash = fn();
+            flash.label = fn();
+            flash.iconName = fn();
+            flash.iconClass = fn();
+            context.ui().flash = flash;
+
+            entityRequests = new Map();
+            relationRequests = new Map();
+
+            entitySpy = vi.spyOn(connection, 'loadEntity')
+                .mockImplementation((id, callback) => {
+                    entityRequests.set(id, callback);
+                });
+
+            relationSpy = vi.spyOn(connection, 'loadEntityRelations')
+                .mockImplementation((id, callback) => {
+                    relationRequests.set(id, callback);
+                });
+
+            zoomSpy = vi.spyOn(context.map(), 'zoomTo')
+                .mockReturnValue(context.map());
+        });
+
+        afterEach(function() {
+            entitySpy.mockRestore();
+            relationSpy.mockRestore();
+            zoomSpy.mockRestore();
+        });
+
+        it.each([404, 410])('reports a missing entity for HTTP %i', function(status) {
+            context.zoomToEntity('n123');
+
+            relationRequests.get('n123')(new ApiError('API error', status));
+            expect(flash).not.toHaveBeenCalled();
+
+            entityRequests.get('n123')(new ApiError('API error', status));
+
+            expect(flash).toHaveBeenCalledTimes(1);
+            expect(flash.label).toHaveBeenCalledWith(
+                'The element n123 does not exist or has been deleted.'
+            );
+            expect(zoomSpy).not.toHaveBeenCalled();
+        });
+
+        it('does not report HTTP 500 as a missing entity', function() {
+            context.zoomToEntity('n123');
+
+            entityRequests.get('n123')(new ApiError('Server error', 500));
+
+            expect(flash).not.toHaveBeenCalled();
+        });
+
+        it('does not report a missing entity when only parent relations fail', function() {
+            context.zoomToEntity('n123', false);
+
+            relationRequests.get('n123')(new ApiError('Not found', 404));
+
+            const node = new iD.osmNode({ id: 'n123', loc: [0, 0] });
+            entityRequests.get('n123')(null, { data: [node] });
+
+            expect(flash).not.toHaveBeenCalled();
+            expect(context.hasEntity('n123')).toBeTruthy();
+        });
+
+        it('zooms to an existing entity without displaying an error', function() {
+            context.zoomToEntity('n123');
+
+            const node = new iD.osmNode({ id: 'n123', loc: [0, 0] });
+            entityRequests.get('n123')(null, { data: [node] });
+
+            expect(zoomSpy).toHaveBeenCalledWith([node]);
+            expect(flash).not.toHaveBeenCalled();
+        });
+
+        it('ignores missing entity errors from an older zoom request', function() {
+            context.zoomToEntity('n123');
+            context.zoomToEntity('n124');
+
+            entityRequests.get('n123')(new ApiError('Not found', 404));
+            expect(flash).not.toHaveBeenCalled();
+
+            entityRequests.get('n124')(new ApiError('Not found', 404));
+            expect(flash).toHaveBeenCalledTimes(1);
+        });
+    });
 
     it('is instantiated', function () {
         expect(connection).toBeTruthy();

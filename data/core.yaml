@@ -747,6 +747,7 @@ en:
     unknown: Unknown
     incomplete: <not downloaded>
     feature_list: Search features
+    entity_not_found: "The element {id} does not exist or has been deleted."
     edit: Edit feature
     edit_features: Edit features
     check:
