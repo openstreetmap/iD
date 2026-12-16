@@ -566,6 +566,101 @@ describe('iD.coreHistory', function () {
             expect(iD.osmIdManager.next).toEqual({node: -1, way: -2, relation: -3});
             expect(history.difference().deleted().length).toEqual(1);
         });
+
+        it('keeps spatial tree synced when called on an active session with deleted base entities', function() {
+            var n1 = new iD.osmNode({id: 'n1', loc: [1, 1]});
+            var n2 = new iD.osmNode({id: 'n2', loc: [1, 1]});
+            var extent = iD.geoExtent([0, 0], [2, 2]);
+
+            history.merge([n1, n2]);
+            history.perform(function(g) { return g.remove(n1); }, 'Deleted n1.');
+            history.perform(function(g) { return g.replace(new iD.osmNode({id: 'n-1', loc: [1, 1]})); }, 'Added n-1.');
+            expect(history.intersects(extent).map(function(e) { return e.id; })).toEqual(['n2', 'n-1']);
+
+            // Drop the n-1 creation frame and reload via fromJSON while n1 remains deleted
+            var json = history.toJSON();
+            json.stack = json.stack.slice(0, 2);
+            json.entities = json.entities.filter(function(e) { return e.id !== 'n-1'; });
+            json.index = 1;
+
+            history.fromJSON(json, false);
+            expect(history.graph().hasEntity('n1')).toBeUndefined();
+            expect(history.graph().hasEntity('n-1')).toBeUndefined();
+            expect(history.intersects(extent)).toEqual([n2]);
+
+            history.undo();
+            expect(history.intersects(extent)).toEqual([n2, n1]);
+        });
+
+        it('restores deleted base entity in spatial tree when deletion frame is dropped via fromJSON', function() {
+            var n1 = new iD.osmNode({id: 'n1', loc: [1, 1]});
+            var extent = iD.geoExtent([0, 0], [2, 2]);
+
+            history.merge([n1]);
+            history.perform(function(g) { return g.remove(n1); }, 'Deleted n1.');
+            history.perform(function(g) { return g.replace(new iD.osmNode({id: 'n-1', loc: [1, 1]})); }, 'Added n-1.');
+            expect(history.intersects(extent).map(function(e) { return e.id; })).toEqual(['n-1']);
+
+            var json = history.toJSON();
+            json.stack = [json.stack[0], {
+                modified: json.stack[2].modified,
+                annotation: json.stack[2].annotation
+            }];
+            json.index = 1;
+
+            history.fromJSON(json, false);
+            expect(history.graph().hasEntity('n1')).toEqual(n1);
+            expect(history.intersects(extent).map(function(e) { return e.id; }).sort()).toEqual(['n-1', 'n1']);
+        });
+
+        it('keeps spatial tree synced across loadChildNodes when missing children are deleted or moved', function() {
+            var n1 = new iD.osmNode({id: 'n1', loc: [1, 1]});
+            var n2 = new iD.osmNode({id: 'n2', loc: [1.5, 1.5]});
+            var n3 = new iD.osmNode({id: 'n3', loc: [2, 2]});
+            var n2Moved = n2.move([10, 10]);
+            var way = new iD.osmWay({id: 'w1', nodes: ['n1', 'n2', 'n3'], tags: {highway: 'service'}});
+            var modifiedWay = way.update({nodes: ['n1', 'n2'], v: 1});
+            var origConnection = context.connection;
+            var deferredCallback;
+
+            try {
+                context.connection = function() {
+                    return {
+                        loadMultiple: function(ids, callback) {
+                            deferredCallback = callback;
+                        }
+                    };
+                };
+
+                var json = {
+                    version: 3,
+                    baseEntities: [way],
+                    entities: [modifiedWay, n2Moved],
+                    stack: [
+                        {},
+                        {modified: [iD.osmIdManager.key(modifiedWay), iD.osmIdManager.key(n2Moved)], deleted: ['n3'], annotation: 'Edited way.'}
+                    ],
+                    nextIDs: {node: -1, way: -1, relation: -1},
+                    index: 1
+                };
+
+                history.fromJSON(json, true);
+
+                // Advance _tree head to _stack[1].graph before the async child-node response arrives
+                expect(history.intersects(iD.geoExtent([9, 9], [11, 11])).map(function(e) { return e.id; }).sort()).toEqual(['n2', 'w1']);
+
+                deferredCallback(null, { data: [n1, n2, n3] });
+
+                expect(history.graph().hasEntity('n3')).toBeUndefined();
+                expect(history.intersects(iD.geoExtent([0, 0], [3, 3])).map(function(e) { return e.id; }).sort()).toEqual(['n1', 'w1']);
+                expect(history.intersects(iD.geoExtent([9, 9], [11, 11])).map(function(e) { return e.id; }).sort()).toEqual(['n2', 'w1']);
+
+                history.undo();
+                expect(history.intersects(iD.geoExtent([0, 0], [3, 3])).map(function(e) { return e.id; }).sort()).toEqual(['n1', 'n2', 'n3', 'w1']);
+            } finally {
+                context.connection = origConnection;
+            }
+        });
     });
 
     describe('#replaceLocalStorageWithIndexedDB', function() {
