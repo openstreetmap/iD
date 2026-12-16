@@ -4,6 +4,19 @@ describe('iD.rendererBackgroundSource', function() {
         expect(source.url([0,1,2])).toEqual('');
     });
 
+    it.each([
+        ['2020-01-01', '2020-12-31', '2020'],
+        ['2019-01-01', '2021-12-31', '2019–2021'],
+        [undefined, '2022-01-01', '2022'],
+        ['invalid', undefined, undefined]
+    ])('reports imagery years for %s through %s', (startDate, endDate, years) => {
+        const source = iD.rendererBackgroundSource({ startDate, endDate, template: '' });
+        source.getMetadata(null, null, (error, metadata) => {
+            expect(error).toBeNull();
+            expect(metadata.vintage.years).toBe(years);
+        });
+    });
+
     it('supports tms replacement tokens', function() {
         var source = iD.rendererBackgroundSource({
             type: 'tms',
@@ -71,6 +84,48 @@ describe('iD.rendererBackgroundSource', function() {
         expect(source.validZoom(10)).toBe(true);
         expect(source.validZoom(3)).toBe(false);
         expect(source.validZoom(17)).toBe(false);
+    });
+});
+
+describe('iD.rendererBackgroundSource.Esri', () => {
+    it('shares the capture year with concurrent callers for the same tile', async () => {
+        const fetchMetadata = vi.fn().mockResolvedValue({
+            ok: true,
+            json: () => Promise.resolve({
+                features: [{
+                    attributes: {
+                        MinMapLevel: 0,
+                        MaxMapLevel: 22,
+                        SRC_DATE2: Date.UTC(2021, 0, 1),
+                        NICE_NAME: 'Test imagery',
+                        NICE_DESC: 'Test metadata',
+                        SRC_RES: 1,
+                        SRC_ACC: 2
+                    }
+                }]
+            })
+        });
+        vi.stubGlobal('fetch', fetchMetadata);
+        try {
+            const source = iD.rendererBackgroundSource.Esri({
+                id: 'EsriWorldImagery',
+                template: 'https://example.org/{z}/{y}/{x}'
+            });
+            const read = () => new Promise((resolve, reject) => {
+                source.getMetadata([0, 0], [1, 2, 18], (err, metadata) => {
+                    if (err) reject(err);
+                    else resolve(metadata);
+                });
+            });
+
+            const [first, second] = await Promise.all([read(), read()]);
+            expect(first.vintage.years).toBe('2021');
+            expect(second).toEqual(first);
+            expect(await read()).toEqual(first);
+            expect(fetchMetadata).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 });
 

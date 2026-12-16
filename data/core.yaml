@@ -820,6 +820,7 @@ en:
         already_set: "This photo is already tagged on the selected map feature"
         too_far: "This photo is too far away from the selected map feature"
   background:
+    imagery_vintage: "Imagery ({years})"
     title: Background
     description: Background Settings
     key: B
