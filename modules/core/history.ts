@@ -606,7 +606,7 @@ export class coreHistory extends EventDispatcher<EventMap> {
 
 
         fromJSON(h: SerialisedHistory, loadChildNodes?: boolean) {
-            var loadComplete = true;
+            var pendingChildLoad: (() => void) | null = null;
 
             osmIdManager.next = h.nextIDs;
             this._index = h.index;
@@ -626,7 +626,6 @@ export class coreHistory extends EventDispatcher<EventMap> {
                     var baseEntities = h.baseEntities.map(function(d) { return createEntity(d) as OsmEntity; });
                     var stack = this._stack.map(function(state) { return state.graph; });
                     this._stack[0].graph.rebase(baseEntities, stack, true);
-                    this._tree.rebase(baseEntities, true);
 
                     // When we restore a modified way, we also need to fetch any missing
                     // childnodes that would normally have been downloaded with it.. #2142
@@ -640,7 +639,6 @@ export class coreHistory extends EventDispatcher<EventMap> {
                             .filter((n) => { return !this._stack[0].graph.hasEntity(n); });
 
                         if (missing.length && osm) {
-                            loadComplete = false;
                             this.context.map().redrawEnable(false);
 
                             var loading = uiLoading().blocking(true);
@@ -674,7 +672,7 @@ export class coreHistory extends EventDispatcher<EventMap> {
                                 }
                             };
 
-                            osm.loadMultiple(missing, childNodesLoaded);
+                            pendingChildLoad = () => osm.loadMultiple(missing, childNodesLoaded);
                         }
                     }
                 }
@@ -721,12 +719,22 @@ export class coreHistory extends EventDispatcher<EventMap> {
                 });
             }
 
+            // Rebuild _tree so its diff head starts from _stack[0] rather than the replaced stack
+            this._tree = coreTree(this._stack[0].graph);
+            const rebasedEntities = Object.values(this._stack[0].graph.base().entities)
+                .filter((entity): entity is OsmEntity => Boolean(entity));
+            if (rebasedEntities.length) {
+                this._tree.rebase(rebasedEntities, true);
+            }
+
             var transform = this._stack[this._index].transform;
             if (transform) {
                 this.context.map().transformEase(transform, 0);   // 0 = immediate, no easing
             }
 
-            if (loadComplete) {
+            if (pendingChildLoad) {
+                pendingChildLoad();
+            } else {
                 this.dispatch.call('change');
                 this.dispatch.call('restore', this);
             }

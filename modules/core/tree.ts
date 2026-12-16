@@ -102,13 +102,23 @@ export function coreTree(head: coreGraph) {
             var entity = entities[i];
             if (!entity.visible) continue;
 
-            if (Object.hasOwn(head.entities, entity.id) || _bboxes[entity.id]) {
+            const hasOwnEntity = Object.hasOwn(head.entities, entity.id);
+            const headEntity = hasOwnEntity ? head.entities[entity.id] : entity;
+
+            if (hasOwnEntity || _bboxes[entity.id]) {
                 if (!force) {
                     continue;
-                } else if (_bboxes[entity.id]) {
+                }
+                if (_bboxes[entity.id]) {
                     removeEntity(entity);
                 }
             }
+
+            // Keep head's deletion or local modification instead of overwriting with base entity
+            if (!headEntity) {
+                continue;
+            }
+            entity = headEntity;
 
             insertions[entity.id] = entity;
             updateParents(entity, insertions, {});
