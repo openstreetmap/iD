@@ -73,7 +73,7 @@ export function uiChangesetEditor(context) {
             var osm = context.connection();
             if (osm) {
                 osm.userChangesets(function (err, changesets) {
-                    if (err) return;
+                    if (err) { console.error(err); return; }
 
                     var comments = changesets.map(function(changeset) {
                         var comment = changeset.tags.comment;

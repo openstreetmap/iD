@@ -253,7 +253,7 @@ export function uiNoteEditor(context) {
             .merge(prose);
 
         osm.userDetails(function(err, user) {
-            if (err) return;
+            if (err) { console.error(err); return; }
 
             const userLink = selection => {
                 if (user.image_url) {

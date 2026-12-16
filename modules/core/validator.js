@@ -530,7 +530,7 @@ export function coreValidator(context) {
     _headPromise = validateEntitiesAsync(entityIDs, _headCache)
       .then(() => updateResolvedIssues(entityIDs))
       .then(() => dispatch.call('validated'))
-      .catch(() => { /* ignore */ })
+      .catch(console.error)
       .then(() => {
         _headPromise = null;
         if (!_headIsCurrent) {
@@ -741,7 +741,7 @@ export function coreValidator(context) {
 
     cache.queuePromise = processQueue(cache)
       .then(() => revalidateProvisionalEntities(cache))
-      .catch(() => { /* ignore */ })
+      .catch(console.error)
       .finally(() => cache.queuePromise = null);
 
     return cache.queuePromise;

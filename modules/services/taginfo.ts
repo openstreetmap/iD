@@ -274,7 +274,7 @@ export default {
             lang: localizer.languageCode()
         };
         this.keys(params, function(err, data) {
-            if (err) return;
+            if (err) { console.error(err); return; }
             data!.forEach(function(d) {
                 if (d.value === 'opening_hours') return;  // exception
                 _popularKeys[d.value] = true;
