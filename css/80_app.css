@@ -4262,6 +4262,21 @@ li.issue-fix-item button:not(.actionable) .fix-icon {
     width: 600px;
 }
 
+.pane-resizer {
+    position: absolute;
+    top: 0;
+    left: -10px;
+    width: 10px;
+    height: 100%;
+    cursor: col-resize;
+    /* disable drag-to-select */
+    user-select: none;
+}
+.ideditor[dir='rtl'] .pane-resizer {
+    left: auto;
+    right: -10px;
+}
+
 .pane-heading {
     display: flex;
     flex-flow: row nowrap;
