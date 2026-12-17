@@ -451,6 +451,7 @@ export default new class {
             attribution
               .append('span')
               .attr('class', 'captured_by')
+              .attr('title', _username)
               .text('@' + _username);
 
             attribution

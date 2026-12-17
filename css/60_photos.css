@@ -138,6 +138,29 @@ li.list-item-photos.active:after {
     text-wrap: nowrap;
 }
 
+/* keep the date and links in view, and cut long author names short with an ellipsis */
+.kartaview-wrapper .photo-attribution,
+.mapilio-wrapper .photo-attribution {
+    display: flex;
+    justify-content: flex-end;
+}
+.panoramax-wrapper .photo-attribution .attribution-details {
+    display: inline-flex;
+    max-width: 100%;
+    vertical-align: bottom;
+}
+.kartaview-wrapper .photo-attribution > :not(.captured_by),
+.mapilio-wrapper .photo-attribution > :not(.captured_by),
+.panoramax-wrapper .photo-attribution .attribution-details > :not(.captured_by) {
+    flex-shrink: 0;
+}
+.photo-attribution .captured_by {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* markers and sequences */
 .viewfield-group {
     pointer-events: none;
