@@ -555,32 +555,28 @@ export default new class Panoramax implements IStreetSide {
             .append('span')
             .call(t.append('panoramax.hd'));
 
-        let details = attribution
-            .append('div')
-            .attr('class', 'attribution-details');
-
         if (d.capture_time) {
-            details
+            attribution
                 .append('span')
                 .attr('class', 'captured_at')
                 .text(localeDateString(d.capture_time));
 
-            details
+            attribution
                 .append('span')
                 .text('|');
         }
 
-        details
+        attribution
             .append('a')
             .attr('class', 'report-photo')
             .attr('href', 'mailto:signalement.ign@panoramax.fr')
             .call(t.append('panoramax.report'));
 
-        details
+        attribution
             .append('span')
             .text('|');
 
-        details
+        attribution
             .append('a')
             .attr('class', 'image-link')
             .attr('target', '_blank')
@@ -621,17 +617,18 @@ export default new class Panoramax implements IStreetSide {
         });
 
         if (d.account_id) {
-            details
+            attribution
                 .append('span')
                 .text('|');
 
-            let capturedBy = details
+            let line2 = attribution
                 .append('span')
-                .attr('class', 'captured_by');
+                .attr('class', 'attribution-row');
 
             getUsername(d.account_id).then(function(username){
-                capturedBy
-                    .attr('title', username)
+                line2
+                    .append('span')
+                    .attr('class', 'captured_by')
                     .text('@' + username);
             });
         }

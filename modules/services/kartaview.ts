@@ -504,7 +504,6 @@ export default new class Kartaview implements IStreetSide {
                 attribution
                     .append('a')
                     .attr('class', 'captured_by')
-                    .attr('title', d.captured_by)
                     .attr('target', '_blank')
                     .attr('href', 'https://kartaview.org/user/' + encodeURIComponent(d.captured_by))
                     .text('@' + d.captured_by);
