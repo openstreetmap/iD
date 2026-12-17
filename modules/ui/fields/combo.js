@@ -47,6 +47,8 @@ export function uiFieldCombo(field, context) {
     var _countryCode;
     var _staticPlaceholder;
     var _customOptions = [];
+    /** @type {Map<string, string> | undefined} taginfo descriptions of the static options, see #13003 */
+    var _taginfoDescriptions;
 
     // initialize deprecated tags array
     var _dataDeprecated = [];
@@ -272,7 +274,23 @@ export function uiFieldCombo(field, context) {
         } else {
             selection.call(_combobox, attachTo);
             setTimeout(() => setStaticValues(setPlaceholder), 0);
+            fetchTaginfoDescriptions();
         }
+    }
+
+    // Fields without taginfo suggestions still show the taginfo (OSM Wiki)
+    // descriptions of their static options as hover text, see #13003
+    function fetchTaginfoDescriptions() {
+        if (_taginfoDescriptions || !services.taginfo || _isMulti || !field.options?.length) return;
+
+        _taginfoDescriptions = new Map();
+        services.taginfo.values({ debounce: false, key: field.key, query: '' }, (err, data) => {
+            if (err) return;
+            for (const d of data) {
+                if (d.title && d.title !== d.value) _taginfoDescriptions.set(d.value, d.title);
+            }
+            setStaticValues();
+        });
     }
 
     /** Preset description for this option value. @param {string} value @returns {string|undefined} */
@@ -344,11 +362,15 @@ export function uiFieldCombo(field, context) {
 
         const result = (field.options || []).map(function(v) {
             const labelId = getLabelId(field, v);
+            const label = field.t(labelId, { default: v });
+            const presetDesc = getFieldValueDescription(v);
+            const taginfoDesc = _taginfoDescriptions?.get(v);
+            const tag = formatTag(field.key, v, _isMulti);
             return {
                 key: v,
-                value: field.t(labelId, { default: v }),
-                title: formatTag(field.key, v, _isMulti),
-                description: getFieldValueDescription(v),
+                value: label,
+                title: !presetDesc && taginfoDesc && taginfoDesc !== label ? `${taginfoDesc}\n${tag}` : tag,
+                description: presetDesc,
                 display: addComboboxIcons(field.t.append(labelId, { default: v }), v),
                 klass: field.hasTextForStringId(labelId) ? '' : 'raw-option'
             };
