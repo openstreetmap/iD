@@ -49,7 +49,7 @@
     "test:spec": "vitest --no-isolate",
     "test:once": "vitest run --no-isolate",
     "test:coverage": "vitest run --no-isolate --coverage.enabled",
-    "translations": "node scripts/update_locales.js"
+    "translations": "node scripts/update_locales.ts"
   },
   "dependencies": {
     "@mapbox/sexagesimal": "1.2.0",
