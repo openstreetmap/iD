@@ -727,7 +727,8 @@ export default new class {
                 id: image.id,
                 loc: [image.originalLngLat.lng, image.originalLngLat.lat],
                 is_pano: image.cameraType === 'spherical',
-                sequence_id: image.sequenceId
+                sequence_id: image.sequenceId,
+                captured_at: image.capturedAt ? new Date(image.capturedAt).toISOString() : undefined
             };
         } else {
             _mlyActiveImage = null;
