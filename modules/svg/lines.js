@@ -87,6 +87,10 @@ export function svgLines(projection, context) {
             .attr('class', function(d) {
                 return 'way line target target-allowed ' + targetClass + d.id;
             })
+            .classed('target-weak', function(d) {
+                var tags = d.properties.entity.tags;
+                return Boolean(tags.boundary || tags.power === 'line' || tags.power === 'minor_line' || tags.power === 'cable');
+            })
             .classed('segment-edited', segmentWasEdited);
 
         // NOPE

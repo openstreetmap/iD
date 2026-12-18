@@ -64,8 +64,11 @@ export function svgAreas(projection, context) {
             .merge(targets)
             .attr('d', getPath)
             .attr('class', function(d) { return 'way area target target-allowed ' + targetClass + d.id; })
+            .classed('target-weak', function(d) {
+                var tags = d.properties.entity.tags;
+                return Boolean(tags.boundary || tags.power === 'line' || tags.power === 'minor_line' || tags.power === 'cable');
+            })
             .classed('segment-edited', segmentWasEdited);
-
 
         // NOPE
         var nopeData = data.nopes.filter(getPath);

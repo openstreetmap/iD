@@ -79,6 +79,23 @@
     stroke-width: 10;
 }
 
+/* Make boundaries and power lines less sticky while drawing or dragging */
+.ideditor.mode-draw-line .way.target.target-weak,
+.ideditor.mode-draw-area .way.target.target-weak,
+.ideditor.mode-drag-node .way.target.target-weak {
+    stroke-width: 4;
+}
+.ideditor[pointer='pen'].mode-draw-line .way.target.target-weak,
+.ideditor[pointer='pen'].mode-draw-area .way.target.target-weak,
+.ideditor[pointer='pen'].mode-drag-node .way.target.target-weak {
+    stroke-width: 6;
+}
+.ideditor[pointer='touch'].mode-draw-line .way.target.target-weak,
+.ideditor[pointer='touch'].mode-draw-area .way.target.target-weak,
+.ideditor[pointer='touch'].mode-drag-node .way.target.target-weak {
+    stroke-width: 10;
+}
+
 /* `.target-nope` objects are explicitly forbidden to join to */
 .surface:not(.nope-disabled) .node.target.target-nope,
 .surface:not(.nope-disabled) .way.target.target-nope {
