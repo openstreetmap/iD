@@ -736,6 +736,7 @@ en:
     empty: (empty)
     multiple_values: Multiple Values
     multiple_types: Multiple Types
+    non_searchable_preset: Not shown in preset search
     unshared_value_tooltip: not shared by all features
     hidden_preset:
       manual: "{features} are hidden. Enable them in the Map Data pane."

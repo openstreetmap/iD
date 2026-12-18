@@ -99,6 +99,10 @@ export function uiSectionFeatureType(context) {
             _presets[0].subtitleLabel()
         ].filter(Boolean) : [ t.append('inspector.multiple_types') ];
 
+        if (_presets.length === 1 && _presets[0].searchable === false) {
+            names.push(t.append('inspector.non_searchable_preset'));
+        }
+
         var label = selection.select('.label-inner');
         var nameparts = label.selectAll('.namepart')
             .data(names, d => d.stringId);
