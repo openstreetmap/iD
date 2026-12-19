@@ -41,6 +41,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
 * Add loading indicators to buttons that call network API ([#13392], thanks [@k-yle])
 * Allow to open external link on `opening_hours` field even when the tag is still empty ([#13385], thanks [@maxwellward])
+* Show when drawing a line or area has started, and show the other mode buttons as disabled while drawing ([#13386], thanks [@julcnx])
 #### :scissors: Operations
 #### :camera: Street-Level
 #### :white_check_mark: Validation
@@ -59,9 +60,11 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
 [#13355]: https://github.com/openstreetmap/iD/pull/13355
 [#13385]: https://github.com/openstreetmap/iD/pull/13385
+[#13386]: https://github.com/openstreetmap/iD/issues/13386
 [#13392]: https://github.com/openstreetmap/iD/pull/13392
 [#13401]: https://github.com/openstreetmap/iD/pull/13401
 [@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
+[@julcnx]: https://github.com/julcnx
 [@maxwellward]: https://github.com/maxwellward
 
 

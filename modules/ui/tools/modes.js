@@ -58,6 +58,17 @@ export function uiToolDrawModes(context) {
         return context.editable();
     }
 
+    // While a line or area is being drawn, show the other buttons as disabled
+    function blockedByDrawing(mode) {
+        var currMode = context.mode();
+        return !!currMode && utilIsDrawing(currMode.id) && currMode.button !== mode.button;
+    }
+
+    function isDrawing(mode) {
+        var currMode = context.mode();
+        return !!currMode && utilIsDrawing(currMode.id) && currMode.button === mode.button;
+    }
+
     modes.forEach(function(mode) {
         context.keybinding().on(mode.key, function(d3_event) {
             if (!enabled(mode)) return;
@@ -145,10 +156,11 @@ export function uiToolDrawModes(context) {
             // update
             buttons
                 .merge(buttonsEnter)
-                .attr('aria-disabled', function(d) { return !enabled(d); })
-                .classed('disabled', function(d) { return !enabled(d); })
+                .attr('aria-disabled', function(d) { return !enabled(d) || blockedByDrawing(d); })
+                .classed('disabled', function(d) { return !enabled(d) || blockedByDrawing(d); })
                 .attr('aria-pressed', function(d) { return context.mode() && context.mode().button === d.button; })
-                .classed('active', function(d) { return context.mode() && context.mode().button === d.button; });
+                .classed('active', function(d) { return context.mode() && context.mode().button === d.button; })
+                .classed('drawing', isDrawing);
         }
     };
 

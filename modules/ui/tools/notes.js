@@ -111,8 +111,8 @@ export function uiToolNotes(context) {
             // update
             buttons
                 .merge(buttonsEnter)
-                .classed('disabled', function() { return !enabled(); })
-                .attr('aria-disabled', function() { return !enabled(); })
+                .classed('disabled', function() { return !enabled() || (!!context.mode() && utilIsDrawing(context.mode().id)); })
+                .attr('aria-disabled', function() { return !enabled() || (!!context.mode() && utilIsDrawing(context.mode().id)); })
                 .classed('active', function(d) { return context.mode() && context.mode().button === d.button; })
                 .attr('aria-pressed', function(d) { return context.mode() && context.mode().button === d.button; });
         }
