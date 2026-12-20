@@ -235,18 +235,32 @@ export function svgLines(projection, context) {
 
 
         var getPath = svgPath(projection, graph);
+        var getRelationMemberTags = svgRelationMemberTags(graph);
+        var tagClasses = svgTagClasses();
+        var boundariesHidden = context.features().hidden('boundaries');
         var ways = [];
         var onewaydata = {};
         var sideddata = {};
         var oldMultiPolygonOuters = {};
 
+        function isBoundaryArea(entity) {
+            if (boundariesHidden || entity.type !== 'way') return false;
+            var tags = getRelationMemberTags(entity);
+            if (!tags.boundary || tags.boundary === 'no') return false;
+            return /\btag-boundary\b/.test(tagClasses.getClassesString(tags, ''));
+        }
+
         for (var i = 0; i < entities.length; i++) {
             var entity = entities[i];
-            if (entity.geometry(graph) === 'line'
+            var geometry = entity.geometry(graph);
+            if (geometry === 'line'
                        // to render side-markers for coastlines (see
                        // https://github.com/openstreetmap/iD/issues/9293)
-                    || entity.geometry(graph) === 'area' && entity.sidednessIdentifier
-                        && entity.sidednessIdentifier() === 'coastline') {
+                    || (geometry === 'area' && entity.sidednessIdentifier
+                        && entity.sidednessIdentifier() === 'coastline')
+                       // to render boundary outlines for closed area ways (see
+                       // https://github.com/openstreetmap/iD/issues/11900)
+                    || (geometry === 'area' && isBoundaryArea(entity))) {
                 ways.push(entity);
             }
         }

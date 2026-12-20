@@ -69,6 +69,78 @@ describe('iD.svgLines', function () {
         expect(surface.select('.stroke').classed('tag-natural-wood')).toBe(true);
     });
 
+    describe('boundary areas (#11900)', function() {
+        var _savedAreaKeys;
+
+        beforeEach(function() {
+            _savedAreaKeys = iD.osmAreaKeys;
+            iD.osmSetAreaKeys({ building: {}, landuse: {}, natural: {} });
+        });
+
+        afterEach(function() {
+            iD.osmSetAreaKeys(_savedAreaKeys);
+        });
+
+        it('renders boundary line for closed area way in a boundary relation', function() {
+            var a = new iD.osmNode({ id: 'a', loc: [0, 0] });
+            var b = new iD.osmNode({ id: 'b', loc: [1, 0] });
+            var c = new iD.osmNode({ id: 'c', loc: [1, 1] });
+            var way = new iD.osmWay({ id: 'w1', nodes: ['a', 'b', 'c', 'a'], tags: { landuse: 'residential' } });
+            var rel = new iD.osmRelation({ id: 'r1', members: [{ id: 'w1', role: 'outer' }], tags: { type: 'boundary', boundary: 'neighbourhood' } });
+            var graph = new iD.coreGraph([a, b, c, way, rel]);
+
+            expect(way.geometry(graph)).toBe('area');
+
+            surface.call(iD.svgLines(projection, context), graph, [way], all);
+
+            expect(surface.select('path.line.casing.w1').classed('tag-boundary')).toBe(true);
+            expect(surface.select('path.line.stroke.w1').classed('tag-boundary')).toBe(true);
+            expect(surface.select('path.line.stroke.w1').classed('tag-boundary-neighbourhood')).toBe(true);
+        });
+
+        it('renders boundary line for closed area way with its own boundary tag', function() {
+            var a = new iD.osmNode({ id: 'a', loc: [0, 0] });
+            var b = new iD.osmNode({ id: 'b', loc: [1, 0] });
+            var c = new iD.osmNode({ id: 'c', loc: [1, 1] });
+            var way = new iD.osmWay({ id: 'w1', nodes: ['a', 'b', 'c', 'a'], tags: { landuse: 'forest', boundary: 'protected_area' } });
+            var graph = new iD.coreGraph([a, b, c, way]);
+
+            expect(way.geometry(graph)).toBe('area');
+
+            surface.call(iD.svgLines(projection, context), graph, [way], all);
+
+            expect(surface.select('path.line.casing.w1').classed('tag-boundary-protected_area')).toBe(true);
+            expect(surface.select('path.line.stroke.w1').classed('tag-boundary')).toBe(true);
+        });
+
+        it('does not render boundary line for building area way in a boundary relation', function() {
+            var a = new iD.osmNode({ id: 'a', loc: [0, 0] });
+            var b = new iD.osmNode({ id: 'b', loc: [1, 0] });
+            var c = new iD.osmNode({ id: 'c', loc: [1, 1] });
+            var way = new iD.osmWay({ id: 'w1', nodes: ['a', 'b', 'c', 'a'], tags: { building: 'yes' } });
+            var rel = new iD.osmRelation({ id: 'r1', members: [{ id: 'w1', role: 'outer' }], tags: { type: 'boundary', boundary: 'administrative' } });
+            var graph = new iD.coreGraph([a, b, c, way, rel]);
+
+            surface.call(iD.svgLines(projection, context), graph, [way], all);
+
+            expect(surface.select('path.line.stroke.w1').empty()).toBe(true);
+        });
+
+        it('does not render boundary line for area way when boundaries feature is disabled', function() {
+            var a = new iD.osmNode({ id: 'a', loc: [0, 0] });
+            var b = new iD.osmNode({ id: 'b', loc: [1, 0] });
+            var c = new iD.osmNode({ id: 'c', loc: [1, 1] });
+            var way = new iD.osmWay({ id: 'w1', nodes: ['a', 'b', 'c', 'a'], tags: { landuse: 'residential' } });
+            var rel = new iD.osmRelation({ id: 'r1', members: [{ id: 'w1', role: 'outer' }], tags: { type: 'boundary', boundary: 'neighbourhood' } });
+            var graph = new iD.coreGraph([a, b, c, way, rel]);
+
+            context.features().disable('boundaries');
+            surface.call(iD.svgLines(projection, context), graph, [way], all);
+
+            expect(surface.select('path.line.stroke.w1').empty()).toBe(true);
+        });
+    });
+
     describe('z-indexing', function() {
         var graph = new iD.coreGraph([
             new iD.osmNode({id: 'a', loc: [0, 0]}),
