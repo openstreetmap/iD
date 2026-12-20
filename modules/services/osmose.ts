@@ -22,6 +22,7 @@ const dispatch = d3_dispatch('loaded');
 const _tileZoom = 14;
 const _osmoseUrlRoot = 'https://osmose.openstreetmap.fr/api/0.3';
 let _osmoseData: QAData['osmose'] = { icons: {}, items: [] };
+let _qaDataPromise: Promise<void> | null = null;
 
 export interface QAData {
     osmose: {
@@ -145,7 +146,7 @@ class Osmose {
     title = 'osmose';
 
   init() {
-    fileFetcher.get('qa_data')
+    _qaDataPromise = fileFetcher.get('qa_data')
       .then(d => {
         _osmoseData = d.osmose;
         _osmoseData.items = Object.keys(d.osmose.icons)
@@ -281,14 +282,18 @@ class Osmose {
       .then(() => issue);
   }
 
-  loadStrings(locale=localizer.localeCode()) {
+  async loadStrings(locale=localizer.localeCode()) {
+    if (_qaDataPromise) {
+      await _qaDataPromise;
+    }
+
     const items = Object.keys(_osmoseData.icons);
 
     if (
       locale in _cache.strings
       && Object.keys(_cache.strings[locale]).length === items.length
     ) {
-        return Promise.resolve(_cache.strings[locale]);
+        return _cache.strings[locale];
     }
 
     // May be partially populated already if some requests were successful
@@ -347,7 +352,10 @@ class Osmose {
         .then(cacheData);
     }).filter(Boolean);
 
-    return Promise.all(allRequests).then(() => _cache.strings[locale]);
+    return Promise.allSettled(allRequests).then(() => {
+      dispatch.call('loaded');
+      return _cache.strings[locale];
+    });
   }
 
   getStrings(itemType: string, locale=localizer.localeCode()) {

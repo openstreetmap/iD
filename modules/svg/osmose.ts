@@ -34,7 +34,7 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
 
   // Loosely-coupled osmose service for fetching issues
   function getService() {
-    if (services.osmose && !_qaService) {
+    if (services.osmose && _qaService !== services.osmose) {
       _qaService = services.osmose;
       _qaService.on('loaded', throttledRedraw);
     } else if (!services.osmose && _qaService) {
@@ -131,7 +131,6 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
 
     markersEnter
       .append('polygon')
-        .attr('fill', d => service!.getColor(d.item))
         .call(markerPath, 'qaItem-fill');
 
     markersEnter
@@ -143,11 +142,14 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
         .attr('xlink:href', d => d.icon ? '#' + d.icon : '');
 
     // update
-    markers
+    const markersUpdate = markers
       .merge(markersEnter)
       .sort(sortY)
         .classed('selected', d => d.id === selectedID)
         .attr('transform', getTransform);
+
+    markersUpdate.select<SVGPolygonElement>('polygon.qaItem-fill')
+      .attr('fill', d => service!.getColor(d.item));
 
     // Draw targets..
     if (touchLayer.empty()) return;
@@ -219,7 +221,11 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
       // NOTE: Currently no way to change locale in iD at runtime, would need to re-call this method if that's ever implemented
       // Also, If layer is toggled quickly multiple requests are sent
       getService()!.loadStrings()
-        .then(layerOn)
+        .then(() => {
+          if (_layerEnabled) {
+            layerOn();
+          }
+        })
         .catch(err => {
           console.error(err);
         });
