@@ -111,5 +111,45 @@ describe('iD.uiSectionRawTagEditor', function() {
 
             expect(await tags).toEqual({name: 'Main Street'});
         });
+
+        it('displays double quotes in values without escaping (#9886)', function() {
+            element.remove();
+            render({ old_name: 'Viaduto José Ramos de Oliveira "Zé Cocada"' });
+            var textarea = element.select('textarea.tag-text');
+            expect(textarea.property('value')).toBe('old_name=Viaduto José Ramos de Oliveira "Zé Cocada"\n');
+        });
+
+        it('preserves double quotes in values when editing in text view', async () => {
+            element.remove();
+            render({ old_name: 'Viaduto "Zé Cocada"' });
+            const tags = new Promise(cb => {
+                taglist.on('change', (_, tags) => cb(tags));
+            });
+            var textarea = element.select('textarea.tag-text').node();
+            textarea.focus();
+            textarea.value = 'old_name=Viaduto "Zé Cocada"\nname=New "Name"';
+            textarea.blur();
+
+            expect(await tags).toEqual({ name: 'New "Name"' });
+        });
+
+        it('displays values containing = without surrounding quotes', function() {
+            element.remove();
+            render({ website: 'https://example.com/?a=1&b=2' });
+            var textarea = element.select('textarea.tag-text');
+            expect(textarea.property('value')).toBe('website=https://example.com/?a=1&b=2\n');
+        });
+
+        it('still quotes values with newlines or surrounding double quotes so they round-trip', function() {
+            element.remove();
+            render({
+                inscription: 'Line 1\nLine 2',
+                name: '"Quoted Name"'
+            });
+            var textarea = element.select('textarea.tag-text');
+            expect(textarea.property('value')).toBe(
+                'inscription="Line 1\\nLine 2"\nname="\\"Quoted Name\\""\n'
+            );
+        });
     });
 });

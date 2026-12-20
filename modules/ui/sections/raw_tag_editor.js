@@ -330,10 +330,14 @@ export function uiSectionRawTagEditor(id, context) {
         selection.style('height', lineCount * lineHeight + 'px');
     }
 
-    function stringify(s) {
-        const stringified = JSON.stringify(s).slice(1, -1);   // without leading/trailing "
-        if (stringified !== s || s.includes('=')) {
-            return `"${stringified}"`;
+    function stringify(s, isKey) {
+        const needsQuoting = (
+            /[\r\n\t]/.test(s) ||
+            (s.length > 1 && s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') ||
+            (isKey && s.includes('='))
+        );
+        if (needsQuoting) {
+            return JSON.stringify(s);
         } else {
             return s;
         }
@@ -358,8 +362,8 @@ export function uiSectionRawTagEditor(id, context) {
             .map(function(row) {
                 var rawVal = row.value;
                 if (Array.isArray(rawVal)) rawVal = '*';
-                var val = rawVal ? stringify(rawVal) : '';
-                return stringify(row.key) + '=' + val;
+                var val = rawVal ? stringify(rawVal, false) : '';
+                return stringify(row.key, true) + '=' + val;
             })
             .join('\n');
 
