@@ -22,6 +22,8 @@ export interface presetField extends Omit<Field, 'label' | 'terms' | 'placeholde
   allKeys(tags: Tags): TagKey[];
   overrideLabel?: string;
   locationSetID?: string;
+  optionsLocationSet?: Record<string, NonNullable<Field['locationSet']>>;
+  optionsLocationSetID?: Record<string, string>;
 }
 
 //
