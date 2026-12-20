@@ -16,7 +16,7 @@ import { svgIcon } from '../../svg/icon';
 import { services } from '../../services';
 import { uiCombobox } from '../combobox';
 import { uiSection } from '../section';
-import { utilDisplayName, utilDisplayType, utilHighlightEntities, utilNoAuto, utilUniqueDomId } from '../../util';
+import { utilDisplayName, utilDisplayType, utilGetSetValue, utilHighlightEntities, utilNoAuto, utilUniqueDomId } from '../../util';
 import { prefs } from '../../core';
 import { getSet } from '../../util/class';
 
@@ -155,8 +155,8 @@ export function uiSectionRawMemberEditor(context) {
 
         var items = list.selectAll('li')
             .data(memberships, function(d) {
-                return osmIdManager.key(d.relation) + ',' + d.index + ',' +
-                    (d.member ? osmIdManager.key(d.member) : 'incomplete');
+                return d.relation.id + ',' + d.index + ',' +
+                    (d.member ? osmIdManager.key(d.member) : 'incomplete-' + d.id);
             });
 
         items.exit()
@@ -306,7 +306,7 @@ export function uiSectionRawMemberEditor(context) {
             .order();
 
         items.select('input.member-role')
-            .property('value', function(d) { return d.role; })
+            .call(utilGetSetValue, function(d) { return d.role; })
             .on('blur', changeRole)
             .on('change', changeRole);
 
@@ -385,7 +385,6 @@ export function uiSectionRawMemberEditor(context) {
         function bindTypeahead(d) {
             var row = d3_select(this);
             var role = row.selectAll('input.member-role');
-            var origValue = role.property('value');
 
             function sort(value, data) {
                 var sameletter = [];
@@ -417,7 +416,8 @@ export function uiSectionRawMemberEditor(context) {
                         geometry = 'point';
                     }
 
-                    var rtype = entity.tags.type;
+                    var currentEntity = context.hasEntity(entityID);
+                    var rtype = currentEntity && currentEntity.tags.type;
                     taginfo.roles({
                         debounce: true,
                         rtype: rtype || '',
@@ -428,7 +428,7 @@ export function uiSectionRawMemberEditor(context) {
                     });
                 })
                 .on('cancel', function() {
-                    role.property('value', origValue);
+                    role.property('value', role.datum().role);
                 })
             );
         }
