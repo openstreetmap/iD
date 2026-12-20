@@ -214,6 +214,62 @@ describe('iD.actionReverse', function () {
             expect(iD.actionReverse('dummy', {reverseOneway: true})(graph)
                 .entity('dummy').tags).toEqual({oneway: 'dummy'}, 'dummy');
         });
+
+        it('reverses oneway:conditional on reversible and two-way roads (#9955)', function () {
+            const graph = new iD.coreGraph([
+                new iD.osmWay({
+                    id: 'reversible',
+                    tags: {
+                        oneway: 'reversible',
+                        'oneway:conditional': 'yes @ 05:00-13:30; -1 @ 13:30-5:00'
+                    }
+                }),
+                new iD.osmWay({
+                    id: 'twoway',
+                    tags: {
+                        'oneway:conditional': 'yes @ (Mo-Fr 07:00-09:00; Sa 08:00-12:00); no @ (22:00-06:00); -1 @ (Mo-Fr 16:00-18:00)'
+                    }
+                }),
+                new iD.osmWay({
+                    id: 'bicycle',
+                    tags: {
+                        'oneway:bicycle:conditional': 'yes @ (08:00-18:00)'
+                    }
+                })
+            ]);
+
+            expect(iD.actionReverse('reversible')(graph).entity('reversible').tags).toEqual({
+                oneway: 'reversible',
+                'oneway:conditional': '-1 @ 05:00-13:30; yes @ 13:30-5:00'
+            });
+            expect(iD.actionReverse('twoway')(graph).entity('twoway').tags).toEqual({
+                'oneway:conditional': '-1 @ (Mo-Fr 07:00-09:00; Sa 08:00-12:00); no @ (22:00-06:00); yes @ (Mo-Fr 16:00-18:00)'
+            });
+            expect(iD.actionReverse('bicycle')(graph).entity('bicycle').tags).toEqual({
+                'oneway:bicycle:conditional': '-1 @ (08:00-18:00)'
+            });
+        });
+
+        it('preserves oneway:conditional on single-direction oneway unless reverseOneway is true', function () {
+            const graph = new iD.coreGraph([
+                new iD.osmWay({
+                    id: 'oneway',
+                    tags: {
+                        oneway: 'yes',
+                        'oneway:conditional': '-1 @ (16:00-19:00)'
+                    }
+                })
+            ]);
+
+            expect(iD.actionReverse('oneway')(graph).entity('oneway').tags).toEqual({
+                oneway: 'yes',
+                'oneway:conditional': '-1 @ (16:00-19:00)'
+            });
+            expect(iD.actionReverse('oneway', { reverseOneway: true })(graph).entity('oneway').tags).toEqual({
+                oneway: '-1',
+                'oneway:conditional': 'yes @ (16:00-19:00)'
+            });
+        });
     });
 
 

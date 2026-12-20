@@ -119,11 +119,48 @@ export function actionReverse(entityID: EntityId, options?: ReverseOptions): Act
     }
 
 
+    function reverseConditionalOneway(value: TagValue): TagValue {
+        const parts: string[] = [];
+        let depth = 0;
+        let start = 0;
+        for (let i = 0; i < value.length; i++) {
+            const ch = value[i];
+            if (ch === '(') depth++;
+            else if (ch === ')' && depth > 0) depth--;
+            else if (ch === ';' && depth === 0) {
+                parts.push(value.slice(start, i));
+                start = i + 1;
+            }
+        }
+        parts.push(value.slice(start));
+
+        return parts.map(part => {
+            const atIndex = part.indexOf('@');
+            if (atIndex === -1) return part;
+            const valPart = part.slice(0, atIndex);
+            const condPart = part.slice(atIndex);
+            const reversedVal = valPart.replace(/^\s*(yes|-1)\s*$/, (match, token) =>
+                match.replace(token, token === 'yes' ? '-1' : 'yes')
+            );
+            return reversedVal + condPart;
+        }).join(';');
+    }
+
+
     function reverseValue(key: TagKey, value: TagValue, includeAbsolute: boolean, allTags: Tags) {
         for (let { keyRegex, prerequisiteTags } of keyValuesToKeepUnchanged) {
             if (keyRegex.test(key) && osmMatchTags(prerequisiteTags, allTags)) {
                 return value;
             }
+        }
+
+        const isConditionalOneway = key === 'oneway:conditional' || (key.startsWith('oneway:') && key.endsWith(':conditional'));
+        if (isConditionalOneway) {
+            const isSingleDirectionOneway = allTags.oneway === 'yes' || allTags.oneway === '-1';
+            if (options?.reverseOneway || !isSingleDirectionOneway) {
+                return reverseConditionalOneway(value);
+            }
+            return value;
         }
 
         const forwardValues = osmOneWayForwardTags[key];
