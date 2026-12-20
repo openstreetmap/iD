@@ -5,7 +5,7 @@ import { actionChangeTags } from '../actions/change_tags';
 import { actionMergeNodes } from '../actions/merge_nodes';
 import { actionSplit } from '../actions/split';
 import { modeSelect } from '../modes/select';
-import { geoAngle, geoExtent, geoLatToMeters, geoLonToMeters, geoLineIntersection,
+import { geoAngle, geoExtent, geoLatToMeters, geoLonToMeters, geoLineIntersection, geoPointInPolygon,
     geoSphericalClosestNode, geoSphericalDistance, geoVecAngle, geoVecLength, geoMetersToLat, geoMetersToLon } from '../geo';
 import { osmNode } from '../osm/node';
 import { osmFlowingWaterwayTagValues, osmPathHighwayTagValues, osmRailwayTrackTagValues, osmRoutableAerowayTags, osmRoutableHighwayTagValues } from '../osm/tags';
@@ -13,7 +13,7 @@ import { t } from '../core/localizer';
 import { utilDisplayLabel } from '../util/utilDisplayLabel';
 import { validationIssue, validationIssueFix } from '../core/validation';
 import type { CreateValidator, Validator } from '../core/validation/models';
-import type { OsmEntity, osmWay, WayId } from '../osm';
+import type { EntityId, OsmEntity, osmWay, WayId } from '../osm';
 import type { coreGraph, coreTree } from '../core';
 import type { Vec2 } from '../geo/vector';
 import type { Action } from '../core/history';
@@ -253,6 +253,97 @@ export const validationCrossingWays: CreateValidator = (context) => {
     }
 
 
+    function isPointOnSegment(pt: Vec2, a: Vec2, b: Vec2): boolean {
+        const eps = 1e-9;
+        if (pt[0] < Math.min(a[0], b[0]) - eps || pt[0] > Math.max(a[0], b[0]) + eps ||
+            pt[1] < Math.min(a[1], b[1]) - eps || pt[1] > Math.max(a[1], b[1]) + eps) {
+            return false;
+        }
+        const dx = b[0] - a[0];
+        const dy = b[1] - a[1];
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) {
+            return Math.hypot(pt[0] - a[0], pt[1] - a[1]) <= eps;
+        }
+        const cross = Math.abs((pt[0] - a[0]) * dy - (pt[1] - a[1]) * dx);
+        return cross / Math.sqrt(lenSq) <= eps;
+    }
+
+    function isPointOnRing(pt: Vec2, ring: Vec2[]): boolean {
+        for (let i = 0; i < ring.length - 1; i++) {
+            if (isPointOnSegment(pt, ring[i], ring[i + 1])) return true;
+        }
+        return false;
+    }
+
+    function pointStrictlyInRing(pt: Vec2, ring: Vec2[]): boolean {
+        if (ring.length < 4) return false;
+        if (isPointOnRing(pt, ring)) return false;
+        return geoPointInPolygon(pt, ring);
+    }
+
+    function pointInOrOnRing(pt: Vec2, ring: Vec2[]): boolean {
+        if (ring.length < 4) return false;
+        return isPointOnRing(pt, ring) || geoPointInPolygon(pt, ring);
+    }
+
+    function getBuildingPolygons(entity: OsmEntity, graph: coreGraph): Vec2[][][] {
+        if (entity.type === 'way') {
+            if (!entity.isClosed()) return [];
+            const ring = graph.childNodes(entity).map(n => n.loc);
+            return ring.length >= 4 ? [[ring]] : [];
+        } else if (entity.type === 'relation' && entity.isMultipolygon()) {
+            const gj = entity.asGeoJSON(graph);
+            if (gj.type === 'MultiPolygon') {
+                return gj.coordinates as Vec2[][][];
+            }
+        }
+        return [];
+    }
+
+    function pointStrictlyInPolygons(pt: Vec2, polygons: Vec2[][][]): boolean {
+        return polygons.some(poly => {
+            if (!poly.length || !pointStrictlyInRing(pt, poly[0])) return false;
+            for (let i = 1; i < poly.length; i++) {
+                if (pointInOrOnRing(pt, poly[i])) return false;
+            }
+            return true;
+        });
+    }
+
+    function findBuildingOverlapPoint(entityA: OsmEntity, entityB: OsmEntity, graph: coreGraph): Vec2 | null {
+        // Canonical ordering ensures validating either building returns the exact same point & issue ID
+        const [first, second] = entityA.id < entityB.id ? [entityA, entityB] : [entityB, entityA];
+        const polysFirst = getBuildingPolygons(first, graph);
+        const polysSecond = getBuildingPolygons(second, graph);
+        if (!polysFirst.length || !polysSecond.length) return null;
+
+        function checkRingsInside(candidatePolys: Vec2[][][], containerPolys: Vec2[][][]): Vec2 | null {
+            for (const poly of candidatePolys) {
+                for (const ring of poly) {
+                    for (let i = 0; i < ring.length - 1; i++) {
+                        if (pointStrictlyInPolygons(ring[i], containerPolys)) {
+                            return ring[i];
+                        }
+                    }
+                    for (let i = 0; i < ring.length - 1; i++) {
+                        const mid: Vec2 = [
+                            (ring[i][0] + ring[i + 1][0]) / 2,
+                            (ring[i][1] + ring[i + 1][1]) / 2
+                        ];
+                        if (pointStrictlyInPolygons(mid, containerPolys)) {
+                            return mid;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        return checkRingsInside(polysFirst, polysSecond) || checkRingsInside(polysSecond, polysFirst);
+    }
+
+
     function findCrossingsByWay(way1: osmWay, graph: coreGraph, tree: coreTree): Crossing[] {
         var edgeCrossInfos: Crossing[] = [];
         if (way1.type !== 'way') return edgeCrossInfos;
@@ -354,6 +445,58 @@ export const validationCrossingWays: CreateValidator = (context) => {
                 }
             }
         }
+
+        // For closed building areas, also check for overlapping buildings that do not have
+        // crossing edges (e.g. sharing nodes with interior vertices, or one inside another) - #10137
+        if (way1FeatureType === 'building' && way1.isClosed() && way1Nodes.length >= 4) {
+            const checkedTaggedFeatures: Record<EntityId, boolean> = {};
+            for (const crossedWayId of Object.keys(checkedSingleCrossingWays) as WayId[]) {
+                const crossedWay = graph.hasEntity(crossedWayId);
+                if (crossedWay) {
+                    checkedTaggedFeatures[getFeatureWithFeatureTypeTagsForWay(crossedWay, graph).id] = true;
+                }
+            }
+            const nearbyEntities = tree.intersects(way1.extent(graph), graph);
+
+            for (const candidate of nearbyEntities) {
+                if (candidate.type !== 'way' || candidate.id === way1.id) continue;
+                if (checkedSingleCrossingWays[candidate.id]) continue;
+
+                const candidateTagged = getFeatureWithFeatureTypeTagsForWay(candidate, graph);
+                if (candidateTagged.id === taggedFeature1.id) continue;
+                if (checkedTaggedFeatures[candidateTagged.id]) continue;
+
+                const candidateType = getFeatureType(candidateTagged, graph);
+                if (candidateType !== 'building') continue;
+
+                checkedTaggedFeatures[candidateTagged.id] = true;
+
+                if (isLegitCrossing(taggedFeature1.tags, way1FeatureType, candidateTagged.tags, candidateType)) {
+                    continue;
+                }
+
+                const overlapPoint = findBuildingOverlapPoint(taggedFeature1, candidateTagged, graph);
+                if (overlapPoint) {
+                    checkedSingleCrossingWays[candidate.id] = true;
+                    edgeCrossInfos.push({
+                        wayInfos: [
+                            {
+                                way: way1,
+                                featureType: way1FeatureType,
+                                edge: [way1.nodes[0], way1.nodes[1]]
+                            },
+                            {
+                                way: candidate,
+                                featureType: candidateType,
+                                edge: [candidate.nodes[0], candidate.nodes[1]]
+                            }
+                        ],
+                        crossPoint: overlapPoint
+                    });
+                }
+            }
+        }
+
         return edgeCrossInfos;
     }
 

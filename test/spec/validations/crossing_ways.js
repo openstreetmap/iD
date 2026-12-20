@@ -588,4 +588,123 @@ describe('iD.validations.crossing_ways', function () {
         createWaysWithOneCrossingPoint({ aeroway: 'runway' }, { building: 'hangar' });
         verifySingleCrossingIssue(validate(), null);
     });
+
+    describe('overlapping buildings without edge crossings (#10137)', function() {
+        function addPolygonWay(id, coords, tags) {
+            const nodeIds = coords.map((loc, idx) => {
+                const nid = `${id}-n${idx}`;
+                context.perform(iD.actionAddEntity(new iD.osmNode({ id: nid, loc })));
+                return nid;
+            });
+            nodeIds.push(nodeIds[0]);
+            context.perform(iD.actionAddEntity(new iD.osmWay({ id, nodes: nodeIds, tags })));
+        }
+
+        function assertBuildingOverlapIssue(issues, expectedLoc) {
+            expect(issues[0].id).toEqual(issues[1].id);
+            for (const issue of issues) {
+                expect(issue.type).toEqual('crossing_ways');
+                expect(issue.subtype).toEqual('building-building');
+                expect(issue.entityIds).toHaveLength(2);
+                expect(issue.loc).toEqual(expectedLoc);
+                expect(issue.data.connectionTags).toBeNull();
+            }
+        }
+
+        it('flags overlapping buildings sharing nodes without edge crossings', function() {
+            // Building 1: square [0,0]-[4,0]-[4,4]-[0,4]
+            // Building 2: shares [0,0] and [4,0], third vertex [2,2] is inside Building 1
+            context.perform(
+                iD.actionAddEntity(new iD.osmNode({ id: 'n1', loc: [0, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n2', loc: [4, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n3', loc: [4, 4] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n4', loc: [0, 4] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n5', loc: [2, 2] })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-1', nodes: ['n1', 'n2', 'n3', 'n4', 'n1'], tags: { building: 'yes' } })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-2', nodes: ['n1', 'n2', 'n5', 'n1'], tags: { building: 'yes' } }))
+            );
+
+            const issues = validate();
+            expect(issues).toHaveLength(2);
+            assertBuildingOverlapIssue(issues, [2, 2]);
+        });
+
+        it('flags building completely inside another building', function() {
+            addPolygonWay('w-1', [[0, 0], [4, 0], [4, 4], [0, 4]], { building: 'yes' });
+            addPolygonWay('w-2', [[1, 1], [3, 1], [3, 3], [1, 3]], { building: 'yes' });
+
+            const issues = validate();
+            expect(issues).toHaveLength(2);
+            assertBuildingOverlapIssue(issues, [1, 1]);
+        });
+
+        it('flags overlapping building sharing all vertices via interior diagonal', function() {
+            context.perform(
+                iD.actionAddEntity(new iD.osmNode({ id: 'n1', loc: [0, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n2', loc: [4, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n3', loc: [4, 4] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n4', loc: [0, 4] })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-1', nodes: ['n1', 'n2', 'n3', 'n4', 'n1'], tags: { building: 'yes' } })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-2', nodes: ['n1', 'n2', 'n3', 'n1'], tags: { building: 'yes' } }))
+            );
+
+            const issues = validate();
+            expect(issues).toHaveLength(2);
+            assertBuildingOverlapIssue(issues, [2, 2]);
+        });
+
+        it('ignores adjacent buildings sharing a wall', function() {
+            context.perform(
+                iD.actionAddEntity(new iD.osmNode({ id: 'n1', loc: [0, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n2', loc: [2, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n3', loc: [2, 2] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n4', loc: [0, 2] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n5', loc: [4, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n6', loc: [4, 2] })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-1', nodes: ['n1', 'n2', 'n3', 'n4', 'n1'], tags: { building: 'yes' } })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-2', nodes: ['n2', 'n5', 'n6', 'n3', 'n2'], tags: { building: 'yes' } }))
+            );
+
+            expect(validate()).toHaveLength(0);
+        });
+
+        it('ignores adjacent concave L-shaped building touching another in its notch', function() {
+            context.perform(
+                iD.actionAddEntity(new iD.osmNode({ id: 'n1', loc: [0, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n2', loc: [4, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n3', loc: [4, 2] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n4', loc: [2, 2] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n5', loc: [2, 4] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n6', loc: [0, 4] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n7', loc: [4, 4] })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-1', nodes: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n1'], tags: { building: 'yes' } })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-2', nodes: ['n4', 'n3', 'n7', 'n5', 'n4'], tags: { building: 'yes' } }))
+            );
+
+            expect(validate()).toHaveLength(0);
+        });
+
+        it('ignores a building inside the inner courtyard of a building multipolygon', function() {
+            addPolygonWay('w-outer', [[0, 0], [10, 0], [10, 10], [0, 10]], {});
+            addPolygonWay('w-inner', [[2, 2], [8, 2], [8, 8], [2, 8]], {});
+            context.perform(iD.actionAddEntity(new iD.osmRelation({
+                id: 'r-1',
+                members: [
+                    { id: 'w-outer', type: 'way', role: 'outer' },
+                    { id: 'w-inner', type: 'way', role: 'inner' }
+                ],
+                tags: { type: 'multipolygon', building: 'yes' }
+            })));
+            addPolygonWay('w-courtyard-building', [[3, 3], [7, 3], [7, 7], [3, 7]], { building: 'yes' });
+
+            expect(validate()).toHaveLength(0);
+        });
+
+        it('ignores enclosed building on a different layer', function() {
+            addPolygonWay('w-1', [[0, 0], [4, 0], [4, 4], [0, 4]], { building: 'yes' });
+            addPolygonWay('w-2', [[1, 1], [3, 1], [3, 3], [1, 3]], { building: 'yes', layer: '1' });
+
+            expect(validate()).toHaveLength(0);
+        });
+    });
 });
