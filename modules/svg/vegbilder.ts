@@ -107,6 +107,7 @@ export function svgVegbilder(projection: Projection, context: coreContext, dispa
    * mouseover().
    */
   function mouseover(d3_event: MouseEvent, d: VegbilderImage) {
+    if (d3_event.buttons) return;
     const service = getService();
     if (service) service.setStyles(context, d);
   }

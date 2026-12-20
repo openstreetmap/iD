@@ -53,8 +53,23 @@ export function utilZoomPan() {
       interpolate = interpolateZoom,
       dispatch = d3_dispatch('start', 'zoom', 'end'),
       _wheelDelay = 150,
+      _clickDistance2 = 16,
       _transform = d3_zoomIdentity,
       _activeGesture;
+
+  function suppressNextClick() {
+    var cleanupTimer;
+    function suppressClick(d3_event) {
+      d3_event.preventDefault();
+      d3_event.stopImmediatePropagation();
+      window.removeEventListener('click', suppressClick, true);
+      window.clearTimeout(cleanupTimer);
+    }
+    window.addEventListener('click', suppressClick, true);
+    cleanupTimer = window.setTimeout(function() {
+      window.removeEventListener('click', suppressClick, true);
+    }, 0);
+  }
 
   function zoom(selection) {
     selection
@@ -250,10 +265,13 @@ export function utilZoomPan() {
     var p = [loc, _transform.invert(loc), d3_event.pointerId];
     if (!g.pointer0) {
        g.pointer0 = p;
+       g.startLoc = loc;
+       g.moved = false;
        started = true;
 
     } else if (!g.pointer1 && g.pointer0[2] !== p[2]) {
        g.pointer1 = p;
+       g.moved = true;
     }
 
     if (started) {
@@ -287,8 +305,19 @@ export function utilZoomPan() {
     var loc = _pointerLocGetter(d3_event);
     var t, p, l;
 
-    if (isPointer0) g.pointer0[0] = loc;
-    else if (isPointer1) g.pointer1[0] = loc;
+    if (isPointer0) {
+      g.pointer0[0] = loc;
+      if (!g.moved && g.startLoc) {
+        var dx = loc[0] - g.startLoc[0];
+        var dy = loc[1] - g.startLoc[1];
+        if (dx * dx + dy * dy > _clickDistance2) {
+          g.moved = true;
+        }
+      }
+    } else if (isPointer1) {
+      g.pointer1[0] = loc;
+      g.moved = true;
+    }
 
     t = _transform;
     if (g.pointer1) {
@@ -329,6 +358,9 @@ export function utilZoomPan() {
     if (g.pointer0) {
       g.pointer0[1] = _transform.invert(g.pointer0[0]);
     } else {
+      if (g.moved) {
+        suppressNextClick();
+      }
       g.end(d3_event);
     }
   }
@@ -359,6 +391,10 @@ export function utilZoomPan() {
 
   zoom.interpolate = function(_) {
     return arguments.length ? (interpolate = _, zoom) : interpolate;
+  };
+
+  zoom.clickDistance = function(_) {
+    return arguments.length ? (_clickDistance2 = (_ = +_) * _, zoom) : Math.sqrt(_clickDistance2);
   };
 
   zoom._transform = function(_) {

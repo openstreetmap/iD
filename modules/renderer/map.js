@@ -72,6 +72,7 @@ export function rendererMap(context) {
     var _zoomerPanner = _zoomerPannerFunction()
         .scaleExtent([kMin, kMax])
         .interpolate(d3_interpolate)
+        .clickDistance(4)
         .filter(zoomEventFilter)
         .on('zoom.map', zoomPan)
         .on('start.map', function(d3_event) {

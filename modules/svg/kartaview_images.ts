@@ -90,6 +90,7 @@ export function svgKartaviewImages(projection: Projection, context: coreContext,
 
 
     function mouseover(d3_event: MouseEvent, d: KartaviewImage) {
+        if (d3_event.buttons) return;
         var service = getService();
         if (service) service.setStyles(context, d);
     }

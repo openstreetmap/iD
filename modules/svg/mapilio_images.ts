@@ -148,6 +148,7 @@ export function svgMapilioImages(projection: Projection, context: coreContext, d
     }
 
     function mouseover(d3_event: MouseEvent, image: MapilioImage) {
+        if (d3_event.buttons) return;
         const service = getService();
         if (service) service.setStyles(context, image);
     }

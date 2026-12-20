@@ -217,6 +217,7 @@ export function svgPanoramaxImages(projection: Projection, context: coreContext,
     }
 
     function mouseover(d3_event: MouseEvent, image: PanoramaxImage) {
+        if (d3_event.buttons) return;
         const service = getService();
         if (service) service.setStyles(context, image);
     }

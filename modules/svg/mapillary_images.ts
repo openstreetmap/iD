@@ -91,6 +91,7 @@ export function svgMapillaryImages(projection: Projection, context: coreContext,
 
 
     function mouseover(d3_event: MouseEvent, image: MlyImage) {
+        if (d3_event.buttons) return;
         const service = getService();
 
         if (service) service.setStyles(context, image);

@@ -204,7 +204,7 @@ export function svgLocalPhotos(projection: Projection, context: coreContext, dis
         const groupsEnter = groups.enter()
             .append('g')
             .attr('class', 'viewfield-group')
-            .on('mouseenter', (d3_event, d) => setStyles(d))
+            .on('mouseenter', (d3_event, d) => { if (!d3_event.buttons) setStyles(d); })
             .on('mouseleave', () => setStyles(null))
             .on('click', click);
 

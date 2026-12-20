@@ -117,6 +117,7 @@ export function svgStreetside(projection: Projection, context: coreContext, disp
      * mouseover().
      */
     function mouseover(d3_event: MouseEvent, d: Bubble) {
+        if (d3_event.buttons) return;
         var service = getService();
         if (service) service.setStyles(context, d);
     }
