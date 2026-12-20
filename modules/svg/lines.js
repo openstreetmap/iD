@@ -39,7 +39,50 @@ export function svgLines(projection, context) {
     };
 
 
-    function drawTargets(selection, graph, entities, filter) {
+    function makeWaystack(graph) {
+        var selected = context.selectedIDs();
+        var boundaryCache = new Map();
+
+        function isBoundaryOnly(way) {
+            if (boundaryCache.has(way.id)) return boundaryCache.get(way.id);
+
+            var tags = way.tags;
+            var result = false;
+            if (!tags.highway && !tags.railway && !tags.waterway &&
+                !tags.aeroway && !tags.aerialway && !tags.power &&
+                !tags.barrier && !tags.man_made && !tags.pipeline) {
+                if (tags.boundary) {
+                    result = true;
+                } else if (graph.hasEntity(way.id)) {
+                    result = graph.parentRelations(way).some(function(rel) {
+                        return rel.tags.type === 'boundary' || !!rel.tags.boundary;
+                    });
+                }
+            }
+            boundaryCache.set(way.id, result);
+            return result;
+        }
+
+        return function waystack(a, b) {
+            var scoreA = selected.indexOf(a.id) !== -1 ? 20 : 0;
+            var scoreB = selected.indexOf(b.id) !== -1 ? 20 : 0;
+
+            if (a.tags.highway) {
+                scoreA -= (highway_stack[a.tags.highway] ?? 13);
+            } else if (isBoundaryOnly(a)) {
+                scoreA -= 15;
+            }
+            if (b.tags.highway) {
+                scoreB -= (highway_stack[b.tags.highway] ?? 13);
+            } else if (isBoundaryOnly(b)) {
+                scoreB -= 15;
+            }
+            return scoreA - scoreB;
+        };
+    }
+
+
+    function drawTargets(selection, graph, entities, filter, waystack) {
         var targetClass = context.getDebug('target') ? 'pink ' : 'nocolor ';
         var nopeClass = context.getDebug('target') ? 'red ' : 'nocolor ';
         var getPath = svgPath(projection).geojson;
@@ -89,6 +132,15 @@ export function svgLines(projection, context) {
             })
             .classed('segment-edited', segmentWasEdited);
 
+        selection.selectAll('.line.target-allowed')
+            .sort(function(a, b) {
+                var entityA = a.properties.entity;
+                var entityB = b.properties.entity;
+                var layerDiff = Math.trunc(entityA.layer()) - Math.trunc(entityB.layer());
+                if (layerDiff !== 0) return layerDiff;
+                return waystack(entityA, entityB);
+            });
+
         // NOPE
         var nopeData = data.nopes.filter(getPath);
         var nopes = selection.selectAll('.line.target-nope')
@@ -113,16 +165,7 @@ export function svgLines(projection, context) {
 
     function drawLines(selection, graph, entities, filter) {
         var base = context.history().base();
-
-        function waystack(a, b) {
-            var selected = context.selectedIDs();
-            var scoreA = selected.indexOf(a.id) !== -1 ? 20 : 0;
-            var scoreB = selected.indexOf(b.id) !== -1 ? 20 : 0;
-
-            if (a.tags.highway) { scoreA -= highway_stack[a.tags.highway]; }
-            if (b.tags.highway) { scoreB -= highway_stack[b.tags.highway]; }
-            return scoreA - scoreB;
-        }
+        var waystack = makeWaystack(graph);
 
 
         function drawLineGroup(selection, klass, isSelected) {
@@ -323,7 +366,7 @@ export function svgLines(projection, context) {
 
         // Draw touch targets..
         touchLayer
-            .call(drawTargets, graph, ways, filter);
+            .call(drawTargets, graph, ways, filter, waystack);
     }
 
 

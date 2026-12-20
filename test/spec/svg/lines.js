@@ -112,6 +112,48 @@ describe('iD.svgLines', function () {
             expect(selection.nodes()[0].__data__.id).toEqual('lo');
             expect(selection.nodes()[1].__data__.id).toEqual('hi');
         });
+
+        it('stacks roadway touch targets and strokes above overlapping boundary relation ways (#9866)', function () {
+            var n1 = new iD.osmNode({id: 'n1', loc: [0, 0]});
+            var n2 = new iD.osmNode({id: 'n2', loc: [1, 1]});
+            var road = new iD.osmWay({id: 'road', tags: {highway: 'residential'}, nodes: ['n1', 'n2']});
+            var boundaryWay = new iD.osmWay({id: 'bway', tags: {}, nodes: ['n1', 'n2']});
+            var boundaryRel = new iD.osmRelation({
+                id: 'brel',
+                tags: {type: 'boundary', boundary: 'administrative'},
+                members: [{id: 'bway', type: 'way', role: 'outer'}]
+            });
+            var g = new iD.coreGraph([n1, n2, road, boundaryWay, boundaryRel]);
+
+            // Render road first, boundary second (the order reported in #9866)
+            surface.call(iD.svgLines(projection, context), g, [road, boundaryWay], all);
+
+            var targets = surface.selectAll('.layer-touch.lines .line.target-allowed');
+            expect(targets.nodes().map(n => n.__data__.properties.entity.id)).toEqual(['bway', 'road']);
+
+            var strokes = surface.selectAll('g.line-stroke > path.line');
+            expect(strokes.nodes().map(n => n.__data__.id)).toEqual(['bway', 'road']);
+        });
+
+        it('stacks non-listed highway values (e.g. track) above directly tagged boundary ways (#9866)', function () {
+            var n1 = new iD.osmNode({id: 'n1', loc: [0, 0]});
+            var n2 = new iD.osmNode({id: 'n2', loc: [1, 1]});
+            var track = new iD.osmWay({id: 'track', tags: {highway: 'track'}, nodes: ['n1', 'n2']});
+            var boundary = new iD.osmWay({id: 'bway', tags: {boundary: 'administrative'}, nodes: ['n1', 'n2']});
+            var g = new iD.coreGraph([n1, n2, track, boundary]);
+
+            surface.call(iD.svgLines(projection, context), g, [track, boundary], all);
+
+            var targets = surface.selectAll('.layer-touch.lines .line.target-allowed');
+            expect(targets.nodes().map(n => n.__data__.properties.entity.id)).toEqual(['bway', 'track']);
+        });
+
+        it('stacks higher layer touch targets above lower layer touch targets', function () {
+            surface.call(iD.svgLines(projection, context), graph, [graph.entity('hi'), graph.entity('lo')], all);
+
+            var targets = surface.selectAll('.layer-touch.lines .line.target-allowed');
+            expect(targets.nodes().map(n => n.__data__.properties.entity.id)).toEqual(['lo', 'hi']);
+        });
     });
 
     it('rounds layers down to the nearest whole number for rendering', () => {
