@@ -4,6 +4,7 @@ import { zoom as d3_zoom, zoomIdentity as d3_zoomIdentity, type D3ZoomEvent } fr
 
 import RBush from 'rbush';
 import type { LineString } from 'geojson';
+import { t } from '../core/localizer';
 import { geoExtent, geoScaleToZoom } from '../geo';
 import { utilQsString, utilRebind, utilSetTransform, utilTiler } from '../util';
 import { services } from './';
@@ -330,6 +331,18 @@ export default new class Kartaview implements IStreetSide {
             .append('button')
             .on('click.back', step(-1))
             .text('◄');
+
+        controlsEnter
+            .append('button')
+            .attr('aria-label', t('zoom.out'))
+            .on('click.zoom-out', () => wrapEnter.call(imgZoom.scaleBy, 0.5))
+            .text('−');
+
+        controlsEnter
+            .append('button')
+            .attr('aria-label', t('zoom.in'))
+            .on('click.zoom-in', () => wrapEnter.call(imgZoom.scaleBy, 2))
+            .text('+');
 
         controlsEnter
             .append('button')

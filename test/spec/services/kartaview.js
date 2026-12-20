@@ -1,3 +1,5 @@
+import { select } from 'd3-selection';
+import { zoomTransform } from 'd3-zoom';
 import { fn } from '@vitest/spy';
 import fetchMock from 'fetch-mock';
 import { setTimeout } from 'node:timers/promises';
@@ -29,6 +31,25 @@ describe('iD.serviceKartaview', function() {
 
     afterEach(function() {
         fetchMock.reset();
+    });
+
+
+    it('zooms the photo in and out without going below the original size', async function() {
+        const container = select(document.createElement('div'));
+        container.append('div').attr('class', 'photoviewer');
+        context.container(container);
+        await kartaview.ensureViewerLoaded(context);
+
+        const viewer = container.select('.kartaview-wrapper').node();
+        const buttons = viewer.querySelectorAll('.photo-controls button');
+        const zoomIn = Array.from(buttons).find(button => button.textContent === '+');
+        const zoomOut = Array.from(buttons).find(button => button.textContent === '−');
+        zoomIn.click();
+        expect(zoomTransform(viewer).k).to.equal(2);
+        zoomOut.click();
+        expect(zoomTransform(viewer).k).to.equal(1);
+        zoomOut.click();
+        expect(zoomTransform(viewer).k).to.equal(1);
     });
 
 
