@@ -872,12 +872,12 @@ export function rendererMap(context) {
 
     function toolbarHeight() {
         const toolbar = context.container().select('.top-toolbar');
-        return toolbar.node().offsetHeight;
+        return toolbar.node()?.offsetHeight || 0;
     };
 
     function footerHeight() {
         const footer = context.container().select('.map-footer-bar');
-        return footer.node().offsetHeight;
+        return footer.node()?.offsetHeight || 0;
     }
 
     /** @type {GetSet<typeof map, number>} */

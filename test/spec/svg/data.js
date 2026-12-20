@@ -1,4 +1,5 @@
 import { fn } from '@vitest/spy';
+import fetchMock from 'fetch-mock';
 import { setTimeout } from 'node:timers/promises';
 import { select as d3_select } from 'd3-selection';
 import { dispatch as d3_dispatch } from 'd3-dispatch';
@@ -204,6 +205,54 @@ describe('iD.svgData', function () {
 
             expect(surface.selectAll('text.label').empty()).toBeTruthy();
             expect(surface.selectAll('text.label-halo').empty()).toBeTruthy();
+        });
+    });
+
+    describe('#fitZoom (#8498)', function() {
+        afterEach(function() {
+            fetchMock.reset();
+        });
+
+        it('zooms to fit full extent even when viewport intersects data by default', function() {
+            // Start zoomed in on one vertex of gj
+            context.map().centerZoom([-74.389286, 40.1502754], 19);
+            const beforeCenter = context.map().center();
+            const beforeZoom = context.map().zoom();
+
+            const render = iD.svgData(projection, context, dispatch).geojson(gj);
+            render.fitZoom();
+
+            expect(context.map().center()).not.toEqual(beforeCenter);
+            expect(context.map().zoom()).not.toEqual(beforeZoom);
+        });
+
+        it('does not move viewport when force is false and viewport already intersects data', function() {
+            context.map().centerZoom([-74.389286, 40.1502754], 19);
+            const beforeCenter = context.map().center();
+            const beforeZoom = context.map().zoom();
+
+            const render = iD.svgData(projection, context, dispatch).geojson(gj);
+            render.fitZoom(false);
+
+            expect(context.map().center()).toEqual(beforeCenter);
+            expect(context.map().zoom()).toEqual(beforeZoom);
+        });
+
+        it('zooms to full GPX track extent when loading via url with forceZoom=true', async () => {
+            context.map().centerZoom([-74.389286, 40.1502754], 19);
+            const beforeCenter = context.map().center();
+
+            fetchMock.mock('https://example.com/track.gpx', {
+                body: gpx,
+                status: 200,
+                headers: { 'Content-Type': 'application/gpx+xml' }
+            });
+
+            const render = iD.svgData(projection, context, dispatch);
+            render.url('https://example.com/track.gpx', '.gpx', true);
+
+            await setTimeout(100);
+            expect(context.map().center()).not.toEqual(beforeCenter);
         });
     });
 

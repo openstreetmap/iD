@@ -529,7 +529,7 @@ export function rendererBackground(context) {
       if (hash.gpx) {
         const gpx = context.layers().layer('data');
         if (gpx) {
-          gpx.url(hash.gpx, '.gpx');
+          gpx.url(hash.gpx, '.gpx', true);
         }
       }
 

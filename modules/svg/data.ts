@@ -351,7 +351,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
     }
 
 
-    drawData.setFile = function(extension: string | undefined, data: string) {
+    drawData.setFile = function(extension: string | undefined, data: string, forceZoom = false) {
         _template = null;
         _fileList = null;
         _geojson = null;
@@ -380,7 +380,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
         if (Object.keys(gj).length) {
             _geojson = ensureIDs(gj);
             _src = extension + ' data file';
-            this.fitZoom();
+            this.fitZoom(forceZoom);
         }
 
         dispatch.call('change');
@@ -487,7 +487,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
     };
 
 
-    drawData.url = function(url: string, defaultExtension?: string) {
+    drawData.url = function(url: string, defaultExtension?: string, forceZoom = false) {
         _template = null;
         _fileList = null;
         _geojson = null;
@@ -502,7 +502,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
                 .then(handleApiErrors)
                 .then(r => r.text())
                 .then(function(data) {
-                    drawData.setFile(extension, data);
+                    drawData.setFile(extension, data, forceZoom);
                 })
                 .catch(console.error);
 
@@ -519,7 +519,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
     };
 
 
-    drawData.fitZoom = function() {
+    drawData.fitZoom = function(force?: boolean) {
         var features = getFeatures(_geojson);
         if (!features.length) return;
 
@@ -552,7 +552,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
             return utilArrayUnion(coords, c);
         }, []);
 
-        if (!geoPolygonIntersectsPolygon(viewport, coords, true)) {
+        if (force !== false || !geoPolygonIntersectsPolygon(viewport, coords, true)) {
             var extent = geoExtent(d3_geoBounds({ type: 'LineString', coordinates: coords }));
             map.centerZoom(extent.center(), map.trimmedExtentZoom(extent));
         }
