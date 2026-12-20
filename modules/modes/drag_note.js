@@ -15,7 +15,9 @@ export function modeDragNote(context) {
     var edit = behaviorEdit(context);
 
     var _nudgeInterval;
+    var _startLoc;
     var _lastLoc;
+    var _ended = false;
     var _note;    // most current note.. dragged note may have stale datum.
 
 
@@ -42,6 +44,7 @@ export function modeDragNote(context) {
 
 
     function start(d3_event, note) {
+        _ended = false;
         _note = note;
         var osm = services.osm;
         if (osm) {
@@ -49,6 +52,7 @@ export function modeDragNote(context) {
             // and dragging it around can sometimes delete the users note comment.
             _note = osm.getNote(_note.id);
         }
+        _startLoc = _note.loc;
 
         context.surface().selectAll('.note-' + _note.id)
             .classed('active', true);
@@ -92,6 +96,7 @@ export function modeDragNote(context) {
 
 
     function end() {
+        _ended = true;
         context.replace(actionNoop());   // trigger redraw
 
         context
@@ -115,14 +120,27 @@ export function modeDragNote(context) {
 
 
     mode.exit = function() {
+        drag.cancel();
+        stopNudge();
+
         context.ui().sidebar.hover.cancel();
         context.uninstall(edit);
+
+        if (_note && !_ended) {
+            if (_startLoc) {
+                _note = _note.move(_startLoc);
+                var osm = services.osm;
+                if (osm) {
+                    osm.replaceNote(_note);
+                }
+            }
+            context.pop();
+        }
+        _note = null;
 
         context.surface()
             .selectAll('.active')
             .classed('active', false);
-
-        stopNudge();
     };
 
     mode.behavior = drag;

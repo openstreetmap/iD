@@ -43,6 +43,7 @@ export function modeDragNode(context) {
     var _restoreSelectedIDs = [];
     var _wasMidpoint = false;
     var _isCancelled = false;
+    var _ended = false;
     var _activeEntity;
     var _startLoc;
     var _lastLoc;
@@ -130,6 +131,7 @@ export function modeDragNode(context) {
 
     function start(d3_event, entity) {
         _wasMidpoint = entity.type === 'midpoint';
+        _ended = false;
         var hasHidden = context.features().hasHiddenConnections(entity, context.graph());
         _isCancelled = !context.editable() || d3_event.shiftKey || hasHidden;
 
@@ -372,6 +374,7 @@ export function modeDragNode(context) {
 
     function end(d3_event, entity) {
         if (_isCancelled) return;
+        _ended = true;
 
         var wasPoint = entity.geometry(context.graph()) === 'point';
 
@@ -444,6 +447,7 @@ export function modeDragNode(context) {
 
 
     function cancel() {
+        _isCancelled = true;
         drag.cancel();
         context.enter(modeBrowse(context));
     }
@@ -472,6 +476,9 @@ export function modeDragNode(context) {
 
 
     mode.exit = function() {
+        drag.cancel();
+        stopNudge();
+
         context.ui().sidebar.hover.cancel();
         context.uninstall(hover);
         context.uninstall(edit);
@@ -483,6 +490,10 @@ export function modeDragNode(context) {
         context.history()
             .on('undone.drag-node', null);
 
+        if (_activeEntity && !_ended && !_isCancelled) {
+            _isCancelled = true;
+            context.pop();
+        }
         _activeEntity = null;
 
         context.surface()
@@ -491,8 +502,6 @@ export function modeDragNode(context) {
             .classed('nope-disabled', false)
             .selectAll('.active')
             .classed('active', false);
-
-        stopNudge();
     };
 
 

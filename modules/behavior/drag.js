@@ -40,6 +40,7 @@ export function behaviorDrag() {
     var _targetEntity;
     var _surface;
     var _pointerId;
+    var _selectEnable;
 
     // use pointer events on supported platforms; fallback to mouse events
     var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
@@ -69,7 +70,7 @@ export function behaviorDrag() {
         var offset;
         var startOrigin = pointerLocGetter(d3_event);
         var started = false;
-        var selectEnable = d3_event_userSelectSuppress();
+        _selectEnable = d3_event_userSelectSuppress();
 
         d3_select(window)
             .on(_pointerPrefix + 'move.drag', pointermove)
@@ -129,7 +130,10 @@ export function behaviorDrag() {
                 .on(_pointerPrefix + 'move.drag', null)
                 .on(_pointerPrefix + 'up.drag pointercancel.drag', null);
 
-            selectEnable();
+            if (_selectEnable) {
+                _selectEnable();
+                _selectEnable = null;
+            }
         }
     }
 
@@ -172,9 +176,14 @@ export function behaviorDrag() {
 
 
     behavior.cancel = function() {
+        _pointerId = null;
         d3_select(window)
             .on(_pointerPrefix + 'move.drag', null)
             .on(_pointerPrefix + 'up.drag pointercancel.drag', null);
+        if (_selectEnable) {
+            _selectEnable();
+            _selectEnable = null;
+        }
         return behavior;
     };
 
