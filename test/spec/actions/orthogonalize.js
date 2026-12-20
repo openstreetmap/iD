@@ -173,6 +173,39 @@ describe('iD.actionOrthogonalize', function () {
             graph = iD.actionOrthogonalize('-', projection)(graph);
             expect(graph.entity('-').nodes.length).toEqual(6);
         });
+
+        it('does not delete a very circular closed way (#10641)', function () {
+            const count = 30;
+            const entities = [];
+            const nodeIds = [];
+            for (let i = 0; i < count; i++) {
+                const angle = (2 * Math.PI * i) / count;
+                const id = 'n' + i;
+                nodeIds.push(id);
+                entities.push(new iD.osmNode({ id: id, loc: [Math.cos(angle), Math.sin(angle)] }));
+            }
+            nodeIds.push('n0');
+            entities.push(new iD.osmWay({ id: '-', nodes: nodeIds }));
+
+            const origGraph = new iD.coreGraph(entities);
+            const resultGraph = iD.actionOrthogonalize('-', projection)(origGraph);
+            expect(resultGraph.hasEntity('-')).toBeDefined();
+            expect(resultGraph.entity('-').nodes).toEqual(nodeIds);
+        });
+
+        it('does not delete a very spiky closed way (#10641)', function () {
+            const origGraph = new iD.coreGraph([
+                new iD.osmNode({ id: 'a', loc: [0, 0] }),
+                new iD.osmNode({ id: 'b', loc: [10, 0.2] }),
+                new iD.osmNode({ id: 'c', loc: [20, 0] }),
+                new iD.osmNode({ id: 'd', loc: [10, -0.2] }),
+                new iD.osmWay({ id: '-', nodes: ['a', 'b', 'c', 'd', 'a'] })
+            ]);
+
+            const resultGraph = iD.actionOrthogonalize('-', projection)(origGraph);
+            expect(resultGraph.hasEntity('-')).toBeDefined();
+            expect(resultGraph.entity('-').nodes).toEqual(['a', 'b', 'c', 'd', 'a']);
+        });
     });
 
 
@@ -487,6 +520,37 @@ describe('iD.actionOrthogonalize', function () {
                 expect(result).toBe(false);
             });
 
+            it('returns "not_squarish" for a very circular closed way (#10641)', function () {
+                const count = 30;
+                const entities = [];
+                const nodeIds = [];
+                for (let i = 0; i < count; i++) {
+                    const angle = (2 * Math.PI * i) / count;
+                    const id = 'n' + i;
+                    nodeIds.push(id);
+                    entities.push(new iD.osmNode({ id: id, loc: [Math.cos(angle), Math.sin(angle)] }));
+                }
+                nodeIds.push('n0');
+                entities.push(new iD.osmWay({ id: '-', nodes: nodeIds }));
+
+                const graph = new iD.coreGraph(entities);
+                const result = iD.actionOrthogonalize('-', projection).disabled(graph);
+                expect(result).toEqual('not_squarish');
+            });
+
+            it('returns "not_squarish" for a very spiky closed way (#10641)', function () {
+                const graph = new iD.coreGraph([
+                    new iD.osmNode({ id: 'a', loc: [0, 0] }),
+                    new iD.osmNode({ id: 'b', loc: [10, 0.2] }),
+                    new iD.osmNode({ id: 'c', loc: [20, 0] }),
+                    new iD.osmNode({ id: 'd', loc: [10, -0.2] }),
+                    new iD.osmWay({ id: '-', nodes: ['a', 'b', 'c', 'd', 'a'] })
+                ]);
+
+                const result = iD.actionOrthogonalize('-', projection).disabled(graph);
+                expect(result).toEqual('not_squarish');
+            });
+
         });
 
 
@@ -662,6 +726,24 @@ describe('iD.actionOrthogonalize', function () {
                 ]);
 
                 var result = iD.actionOrthogonalize('-', projection, 'b').disabled(graph);
+                expect(result).toEqual('not_squarish');
+            });
+
+            it('returns "not_squarish" for a nearly straight vertex on a circle (#10641)', function () {
+                const count = 30;
+                const entities = [];
+                const nodeIds = [];
+                for (let i = 0; i < count; i++) {
+                    const angle = (2 * Math.PI * i) / count;
+                    const id = 'n' + i;
+                    nodeIds.push(id);
+                    entities.push(new iD.osmNode({ id: id, loc: [Math.cos(angle), Math.sin(angle)] }));
+                }
+                nodeIds.push('n0');
+                entities.push(new iD.osmWay({ id: '-', nodes: nodeIds }));
+
+                const graph = new iD.coreGraph(entities);
+                const result = iD.actionOrthogonalize('-', projection, 'n1').disabled(graph);
                 expect(result).toEqual('not_squarish');
             });
 

@@ -78,15 +78,31 @@ export function geoOrthoCanOrthogonalize(coords: Vec2[], isClosed: boolean, epsi
     var lowerThreshold = Math.cos((90 - threshold) * Math.PI / 180);
     var upperThreshold = Math.cos(threshold * Math.PI / 180);
 
+    var cornerCount = 0;
+
     for (var i = first; i < last; i++) {
         var a = coords[(i - 1 + coords.length) % coords.length];
         var origin = coords[i];
         var b = coords[(i + 1) % coords.length];
 
-        var dotp = geoOrthoFilterDotProduct(geoVecNormalizedDot(a, b, origin), epsilon, lowerThreshold, upperThreshold, allowStraightAngles);
+        var rawDotp = geoVecNormalizedDot(a, b, origin);
+        if (Math.abs(rawDotp) <= upperThreshold) {
+            cornerCount++;
+        }
+
+        var dotp = geoOrthoFilterDotProduct(rawDotp, epsilon, lowerThreshold, upperThreshold, allowStraightAngles);
         if (dotp === null) continue;        // ignore vertex
-        if (Math.abs(dotp) > 0) return 1;   // something to do
-        score = 0;                          // already square
+        if (Math.abs(dotp) > 0) {
+            score = 1;                      // something to do
+        } else if (score === null) {
+            score = 0;                      // already square
+        }
+    }
+
+    // A closed way that simplifies to fewer than 3 corners cannot be squared
+    // without collapsing or deleting the way
+    if (isClosed && coords.length > 3 && cornerCount < 3) {
+        return null;
     }
 
     return score;

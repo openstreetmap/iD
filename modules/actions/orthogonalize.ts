@@ -22,6 +22,7 @@ export function actionOrthogonalize(wayID: WayId, projection: Projection, vertex
 
 
     var action: Action = function(graph, t) {
+        const origGraph = graph;
         if (t === null || !isFinite(t!)) t = 1;
         t = Math.min(Math.max(+t!, 0), 1);
 
@@ -95,6 +96,10 @@ export function actionOrthogonalize(wayID: WayId, projection: Projection, vertex
                 } else {
                     simplified.push(point);
                 }
+            }
+
+            if (isClosed && simplified.length < 3) {
+                return origGraph;
             }
 
             // Orthogonalize the simplified shape
@@ -236,6 +241,12 @@ export function actionOrthogonalize(wayID: WayId, projection: Projection, vertex
         }
 
         const coords = nodes.map(function(n) { return projection(n.loc); });
+        if (vertexID !== undefined) {
+            const val = Math.abs(geoVecNormalizedDot(coords[0], coords[2], coords[1]));
+            if (val > upperThreshold && Math.abs(val - 1) >= epsilon) {
+                return 'not_squarish';
+            }
+        }
         const score = geoOrthoCanOrthogonalize(coords, isClosed, epsilon, threshold, allowStraightAngles);
 
         if (score === null) {
