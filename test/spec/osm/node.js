@@ -750,6 +750,48 @@ describe('iD.osmNode', function () {
             });
         });
 
+        it('omits outbound oneway legs for stop=all intersections (#9879)', () => {
+            // 4-way intersection at n0: W(n1), E(n2), S(n3), N(n4)
+            // E-W is a two-way street (n1 -> n0 -> n2)
+            // S is an inbound oneway street (n3 -> n0)
+            // N is an outbound oneway street (n0 -> n4)
+            const n0 = new iD.osmNode({ id: 'n0', loc: [0, 0], tags: { highway: 'stop', stop: 'all' } });
+            const n1 = new iD.osmNode({ id: 'n1', loc: [-1, 0] });
+            const n2 = new iD.osmNode({ id: 'n2', loc: [1, 0] });
+            const n3 = new iD.osmNode({ id: 'n3', loc: [0, -1] });
+            const n4 = new iD.osmNode({ id: 'n4', loc: [0, 1] });
+            const ew = new iD.osmWay({ id: 'w1', nodes: ['n1', 'n0', 'n2'], tags: { highway: 'residential' } });
+            const southIn = new iD.osmWay({ id: 'w2', nodes: ['n3', 'n0'], tags: { highway: 'residential', oneway: 'yes' } });
+            const northOut = new iD.osmWay({ id: 'w3', nodes: ['n0', 'n4'], tags: { highway: 'residential', oneway: 'yes' } });
+            const graph = new iD.coreGraph([n0, n1, n2, n3, n4, ew, southIn, northOut]);
+
+            // Should only have 3 cones: W (270), E (90), S (0); NOT N (180)
+            expect(n0.directions(graph, projection)).toEqual([
+                { type: 'direction', angle: 270 },
+                { type: 'direction', angle: 90 },
+                { type: 'direction', angle: 0 },
+            ]);
+        });
+
+        it('respects oneway=-1 and oneway=reversible for stop=all intersections', () => {
+            const n0 = new iD.osmNode({ id: 'n0', loc: [0, 0], tags: { highway: 'stop', stop: 'all' } });
+            const n1 = new iD.osmNode({ id: 'n1', loc: [-1, 0] });
+            const n2 = new iD.osmNode({ id: 'n2', loc: [1, 0] });
+            const n3 = new iD.osmNode({ id: 'n3', loc: [0, -1] });
+            const n4 = new iD.osmNode({ id: 'n4', loc: [0, 1] });
+            // oneway=-1 runs n2 -> n0 -> n1, so traffic enters from n2 (E) and leaves toward n1 (W)
+            const ew = new iD.osmWay({ id: 'w1', nodes: ['n1', 'n0', 'n2'], tags: { highway: 'residential', oneway: '-1' } });
+            // oneway=reversible enters from both S (n3) and N (n4)
+            const ns = new iD.osmWay({ id: 'w2', nodes: ['n3', 'n0', 'n4'], tags: { highway: 'residential', oneway: 'reversible' } });
+            const graph = new iD.coreGraph([n0, n1, n2, n3, n4, ew, ns]);
+
+            expect(n0.directions(graph, projection)).toEqual([
+                { type: 'direction', angle: 90 },
+                { type: 'direction', angle: 0 },
+                { type: 'direction', angle: 180 },
+            ]);
+        });
+
     });
 
     describe('#asJXON', function () {

@@ -6,6 +6,7 @@ import { OsmAbstractEntity, type OsmEntityProps } from './abstract-entity';
 import type { ChangesetId, NodeId } from './id_manager';
 import type { Vec2 } from '../geo/vector';
 import type { coreGraph } from '../core/graph';
+import type { osmWay } from './way';
 import { debug } from '..';
 import type { Projection } from '../geo/raw_mercator';
 
@@ -86,7 +87,7 @@ export class osmNode extends OsmAbstractEntity {
 
     // Inspect tags and geometry to determine which direction(s) this node/vertex points
     directions(resolver: coreGraph, projection: Projection) {
-        const rawValues: { type: 'side' | 'turnout_side' | 'direction'; value: string | number }[] = [];
+        const rawValues: { type: 'side' | 'turnout_side' | 'direction'; value: string | number; respectOneway?: boolean }[] = [];
 
         // which tag to use?
         if (this.isHighwayIntersection(resolver) && (this.tags.stop || '').toLowerCase() === 'all') {
@@ -94,6 +95,7 @@ export class osmNode extends OsmAbstractEntity {
             rawValues.push({
                 type: 'direction',
                 value: 'all',
+                respectOneway: true,
             });
         } else if (this.tags['railway:turnout_side'] && resolver.parentWays(this).length > 1) {
             rawValues.push({
@@ -141,21 +143,29 @@ export class osmNode extends OsmAbstractEntity {
 
         const results: { type: 'side' | 'direction'; angle: number }[] = [];
 
-        const neighborNodeReducer = (neighbor: osmNode, { lookBackward = true, lookForward = true } = {}) => function(collection: { [nodeId: NodeId]: boolean }, { nodes }: { nodes: NodeId[] }) {
-            nodes.forEach((_, i) => {
-                if (nodes[i] !== neighbor.id) return;  // not a match of current entity
+        const neighborNodeReducer = (
+            neighbor: osmNode,
+            { lookBackward = true, lookForward = true, respectOneway = false } = {}
+        ) => function(collection: { [nodeId: NodeId]: boolean }, way: osmWay) {
+            const isOnewayBackward = respectOneway && way.isOneWayBackwards();
+            const isOnewayForward = respectOneway && !isOnewayBackward && !way.isBiDirectional() && way.isOneWayForwards();
+            const wayLookForward = lookForward && !isOnewayBackward;
+            const wayLookBackward = lookBackward && !isOnewayForward;
 
-                if (lookForward && i > 0) {
-                    collection[nodes[i - 1]] = true;  // look back to prev node
+            way.nodes.forEach((_, i) => {
+                if (way.nodes[i] !== neighbor.id) return;  // not a match of current entity
+
+                if (wayLookForward && i > 0) {
+                    collection[way.nodes[i - 1]] = true;  // look back to prev node
                 }
-                if (lookBackward && i < nodes.length - 1) {
-                    collection[nodes[i + 1]] = true;  // look ahead to next node
+                if (wayLookBackward && i < way.nodes.length - 1) {
+                    collection[way.nodes[i + 1]] = true;  // look ahead to next node
                 }
             });
             return collection;
         };
 
-        rawValues.forEach(({ type, value: v }) => {
+        rawValues.forEach(({ type, value: v, respectOneway }) => {
             // swap cardinal for numeric directions
             if (cardinal[v] !== undefined) {
                 v = cardinal[v];
@@ -217,7 +227,7 @@ export class osmNode extends OsmAbstractEntity {
 
                 const nodeIds = resolver.parentWays(this)
                     .filter(way => osmShouldRenderDirection(this.tags, way.tags))
-                    .reduce(neighborNodeReducer(this, { lookForward, lookBackward }), {});
+                    .reduce(neighborNodeReducer(this, { lookForward, lookBackward, respectOneway }), {});
 
                 Object.keys(nodeIds).forEach((nodeId) => {
                     // +90 because geoAngle returns angle from X axis, not Y (north)
