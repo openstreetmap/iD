@@ -3,11 +3,12 @@ import { dispatch as d3_dispatch } from 'd3-dispatch';
 import { presetManager } from '../../presets';
 import { t, localizer } from '../../core/localizer';
 import { utilArrayIdentical } from '../../util/array';
-import { utilArrayUnion, utilRebind } from '../../util';
+import { utilArrayUnion, utilBindDispatch } from '../../util';
 import { geoExtent } from '../../geo/extent';
 import { uiField } from '../field';
 import { uiFormFields } from '../form_fields';
 import { uiSection } from '../section';
+import { getSet } from '../../util/class';
 
 export function uiSectionPresetFields(context) {
 
@@ -133,11 +134,7 @@ export function uiSectionPresetFields(context) {
         return section;
     };
 
-    section.state = function(val) {
-        if (!arguments.length) return _state;
-        _state = val;
-        return section;
-    };
+    section.state = getSet(section, () => _state, _ => _state = _);
 
     section.tags = function(val) {
         if (!arguments.length) return _tags;
@@ -155,5 +152,6 @@ export function uiSectionPresetFields(context) {
         return section;
     };
 
-    return utilRebind(section, dispatch, 'on');
+    section.on = utilBindDispatch(section, dispatch);
+    return section;
 }

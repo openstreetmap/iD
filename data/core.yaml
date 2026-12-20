@@ -813,6 +813,7 @@ en:
       inch: in
     max_length_reached: "This string is longer than the maximum length of {maxChars} characters. Anything exceeding that length will be truncated."
     set_today: "Sets the value to today."
+    colour_picker: "Color picker"
     set_photo_from_viewer:
       enable: "Tag this photo ID on the currently selected map feature"
       disable:
@@ -836,6 +837,7 @@ en:
     contrast: Contrast
     saturation: Saturation
     sharpness: Sharpness
+    invert: Invert
     minimap:
       description: Show Minimap
       tooltip: Show a zoomed out map to help locate the area currently displayed.
@@ -941,7 +943,7 @@ en:
       description: Indoor Features
       tooltip: "Rooms, Corridors, Stairwells, etc."
     landuse:
-      description: Landuse Features
+      description: Land Use Features
       tooltip: "Forests, Farmland, Parks, Residential, Commercial, etc."
     boundaries:
       description: Boundaries
@@ -1004,7 +1006,7 @@ en:
             scale_factor: "`{@2x}` or `{r}`: resolution scale factor"
         example: "Example:"
       template:
-        placeholder: Enter a url template
+        placeholder: Enter a URL template
     custom_data:
       tooltip: Edit custom data layer
       header: Custom Map Data Settings
@@ -1014,7 +1016,7 @@ en:
       or: "Or"
       url:
         instructions: "Enter a data file URL or vector tile URL template. Valid tokens are:\n   {zoom} or {z}, {x}, {y} for Z/X/Y tile scheme"
-        placeholder: Enter a url
+        placeholder: Enter a URL
   preferences:
     title: Preferences
     description: Preferences
@@ -1024,7 +1026,7 @@ en:
       privacy_link: View the iD privacy policy
       third_party_icons:
         description: Show Third Party Icons
-        tooltip: Uncheck this box to avoid loading icons from third party sites such as Wikimedia Commons, Facebook, or Twitter.
+        tooltip: Uncheck this box to avoid loading icons from third-party sites such as Wikimedia Commons or Facebook.
   restore:
     heading: You have unsaved changes
     description: "Do you wish to restore unsaved changes from a previous editing session?"
@@ -1079,7 +1081,6 @@ en:
         details: "Any donation will go directly towards keeping OpenStreetMap running."
     like_osm: "Like OpenStreetMap? Connect with others:"
     more: More
-    events: Events
     languages: "Languages: {languages}"
     missing: "Is something missing from this list?"
     tell_us: "Tell us!"
@@ -1268,7 +1269,7 @@ en:
       title: Help
       welcome: "Welcome to the iD editor for [OpenStreetMap](https://www.openstreetmap.org/). With this editor you can update OpenStreetMap right from your web browser."
       open_data_h: "Open Data"
-      open_data: "Edits that you make on this map will be visible to everyone who uses OpenStreetMap. Your edits can be based on personal knowledge, on-the-ground surveying, or imagery collected from aerial or street level photos. Copying from commercial sources, like Google Maps, [is strictly forbidden](https://www.openstreetmap.org/copyright)."
+      open_data: "Edits that you make on this map will be visible to everyone who uses OpenStreetMap. Your edits can be based on personal knowledge, on-the-ground surveying, or imagery collected from aerial or street-level photos. Copying from commercial sources, like Google Maps, [is strictly forbidden](https://www.openstreetmap.org/copyright)."
       before_start_h: "Before you start"
       before_start: "You should be familiar with OpenStreetMap and this editor before you start editing. iD contains a walkthrough to teach you the basics of editing OpenStreetMap. Press the \"{start_the_walkthrough}\" button on this screen to start the tutorial—it takes only about 15 minutes."
       open_source_h: "Open Source"
@@ -1435,10 +1436,10 @@ en:
       offset: "Imagery is sometimes offset slightly from accurate map data. If you see a lot of roads or buildings shifted from the background imagery, it may be the imagery that's incorrect, so don't move them all to match the background. Instead, you can adjust the background so that it matches the existing data by expanding the \"{imagery_offset}\" section at the bottom of the Background Settings pane."
       offset_change: "Press the small triangle buttons to adjust the imagery offset in small steps, or hold the {leftclick} left mouse button and drag within the gray square to slide the imagery into alignment."
     streetlevel:
-      title: Street Level Photos
-      intro: "Street level photos are useful for mapping traffic signs, businesses, and other details that you can't see from satellite and aerial images. The iD editor supports street level photos from a variety of different providers, such as [Panoramax](https://panoramax.fr), [Mapillary](https://www.mapillary.com), or [KartaView](https://kartaview.org)."
-      using_h: "Using Street Level Photos"
-      using: "To use street level photos for mapping, open the {data_icon} **{map_data}** panel on the side of the map to enable or disable the available photo overlays."
+      title: Street-Level Photos
+      intro: "Street-level photos are useful for mapping traffic signs, businesses, and other details that you can't see from satellite and aerial images. The iD editor supports street-level photos from a variety of different providers, such as [Panoramax](https://panoramax.fr), [Mapillary](https://www.mapillary.com), or [KartaView](https://kartaview.org)."
+      using_h: "Using Street-Level Photos"
+      using: "To use street-level photos for mapping, open the {data_icon} **{map_data}** panel on the side of the map to enable or disable the available photo overlays."
       photos: "When enabled, the photo overlay displays a line along the sequence of photos. At higher zoom levels, a circle marks at each photo location, and at even higher zoom levels, a cone indicates the direction the camera was facing when the photo was taken."
       viewer: "When you select one of the photo locations, a photo viewer appears in the bottom corner of the map. The photo viewer contains controls to step forward and backward in the image sequence. It also shows the username of the person who captured the image, the date it was captured, and a link to view the image on the original site."
     gps:
@@ -1781,6 +1782,9 @@ en:
         title: Connect this feature
       connect_features:
         title: Connect the features
+      connect_features_manually:
+        title: Connect the features manually
+        tooltip: For example by mapping missing sections of roads or paths, or fixing disconnected road intersections.
       connect_using_crossing:
         title: Connect using a crossing
       connect_using_ford:
@@ -1791,9 +1795,10 @@ en:
         title: Continue drawing from end
       convert_to_line:
         title: Convert this to a line
+        annotation: Converted an area to a line.
       convert_to_area:
         title: Convert this to an area
-        annotation: Converted an area to a line.
+        annotation: Converted a line to an area.
       delete_feature:
         title: Delete this feature
       extract_point:
@@ -2226,7 +2231,7 @@ en:
         title: "With way selected"
         child: "Select child nodes"
       enable:
-        streetlevel: "Toggle active street level photo layers"
+        streetlevel: "Toggle active street-level photo layers"
     editing:
       title: "Editing"
       drawing:

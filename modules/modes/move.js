@@ -20,12 +20,14 @@ import { operationDelete } from '../operations/delete';
 import { operationOrthogonalize } from '../operations/orthogonalize';
 import { operationReflectLong, operationReflectShort } from '../operations/reflect';
 import { operationRotate } from '../operations/rotate';
+import { getSet } from '../util/class';
 
 
 export function modeMove(context, entityIDs, baseGraph) {
 
     var _tolerancePx = 4; // see also behaviorDrag, behaviorSelect, modeRotate
 
+    /** @type {import('../core/context').Mode} */
     var mode = {
         id: 'move',
         button: 'browse'
@@ -185,8 +187,8 @@ export function modeMove(context, entityIDs, baseGraph) {
             .on(_pointerPrefix + 'down.modeMove', null);
 
         d3_select(window)
-            .on(_pointerPrefix + 'move.modeMove', null, true)
-            .on(_pointerPrefix + 'up.modeMove', null, true);
+            .on(_pointerPrefix + 'move.modeMove', null)
+            .on(_pointerPrefix + 'up.modeMove', null);
 
         context.history()
             .on('undone.modeMove', null);
@@ -198,11 +200,9 @@ export function modeMove(context, entityIDs, baseGraph) {
     };
 
 
-    mode.selectedIDs = function() {
-        if (!arguments.length) return entityIDs;
+    mode.selectedIDs = getSet(mode, () => entityIDs, () => {
         // no assign
-        return mode;
-    };
+    });
 
 
     mode.annotation = function(_annotation) {

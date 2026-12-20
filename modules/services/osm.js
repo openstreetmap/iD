@@ -1,17 +1,16 @@
 import { throttle } from 'es-toolkit';
 
 import { dispatch as d3_dispatch } from 'd3-dispatch';
-import { json as d3_json } from 'd3-fetch';
 import { osmAuth } from 'osm-auth';
 import RBush from 'rbush';
 
 import { JXON } from '../util/jxon';
 import { geoExtent, geoRawMercator, geoVecAdd, geoZoomToScale } from '../geo';
 import { osmIdManager, osmNode, osmNote, osmRelation, osmWay } from '../osm';
-import { utilArrayChunk, utilArrayGroupBy, utilArrayUniq, utilObjectOmit, utilRebind, utilTiler, utilQsString } from '../util';
+import { utilArrayChunk, utilArrayGroupBy, utilArrayUniq, utilRebind, utilTiler, utilQsString } from '../util';
 import { localizer } from '../core/localizer.js';
 import { utilGzip } from '../util/util';
-import { ApiError } from '../util/error';
+import { ApiError, handleApiErrors } from '../util/error';
 import { osmApiConnections } from '../../config/id.js';
 
 
@@ -440,7 +439,7 @@ export default {
 
             if (callback) {
                 if (err) {
-                    // eslint-disable-next-line no-console
+
                     console.error('API error:', err);
                     return callback(err);
                 } else {
@@ -464,21 +463,15 @@ export default {
             var url = apiUrlroot + path;
             var controller = new AbortController();
 
-            d3_json(url, { signal: controller.signal })
+            fetch(url, { signal: controller.signal })
+                .then(handleApiErrors)
+                .then((r) => r.json())
                 .then(function(data) {
                     done(null, data);
                 })
                 .catch(function(err) {
                     if (err.name === 'AbortError') return;
-                    // d3-fetch includes status in the error message,
-                    // but we can't access the response itself
-                    // https://github.com/d3/d3-fetch/issues/27
-                    var match = err.message.match(/^\d{3}/);
-                    if (match) {
-                        done(new ApiError(err.message, +match[0], { cause: err }));
-                    } else {
-                        done(err.message);
-                    }
+                    done(err);
                 });
             return controller;
         }
@@ -791,7 +784,9 @@ export default {
     status: function(callback) {
         const url = `${apiUrlroot}/api/capabilities.json`;
         var errback = wrapcb(this, done, _connectionID);
-        d3_json(url)
+        fetch(url)
+            .then(handleApiErrors)
+            .then((r) => r.json())
             .then(function(data) { errback(null, data); })
             .catch(function(err) { errback(err.message); });
 
@@ -1011,7 +1006,6 @@ export default {
         if (!note.loc[0] || !note.loc[1] || !note.newComment) return; // location & description required
 
         var comment = note.newComment;
-        if (note.newCategory && note.newCategory !== 'None') { comment += ' #' + note.newCategory; }
 
         var path = '/api/0.6/notes.json?' + utilQsString({ lon: note.loc[0], lat: note.loc[1], text: comment });
 
@@ -1117,10 +1111,7 @@ export default {
             };
         }
 
-        // Copy the existing options, but omit 'access_token'.
-        // (if we did preauth, access_token won't work on a different server)
-        const oldOptions = utilObjectOmit(oauth.options(), 'access_token');
-        oauth.options({...oldOptions, ...newOptions});
+        oauth.options({...oauth.options(), ...newOptions});
 
         this.reset();
         this.userChangesets(function() {});  // eagerly load user details/changesets
@@ -1152,7 +1143,7 @@ export default {
                 } else if (k === 'note') {
                     target.note = {};
                     Object.keys(source.note).forEach(function(id) {
-                        target.note[id] = osmNote(source.note[id]);   // copy notes
+                        target.note[id] = new osmNote(source.note[id]);   // copy notes
                     });
                 } else {
                     target[k] = JSON.parse(JSON.stringify(source[k]));   // clone deep
@@ -1209,7 +1200,10 @@ export default {
     },
 
 
-    /** @param {import('osm-auth').LoginOptions} options */
+    /**
+     * @param {Callback<unknown>} [callback]
+     * @param {import('osm-auth').LoginOptions} [options]
+     */
     authenticate: function(callback, options) {
         var that = this;
         var cid = _connectionID;

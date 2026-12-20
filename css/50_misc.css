@@ -74,24 +74,29 @@ path.line.stroke.tag-piste_type {
     color: #58a9ed;
     fill: #fff;
 }
-path.line.shadow.tag-route-ferry {
+path.line.shadow.tag-route-ferry,
+path.line.shadow.tag-railway-ferry {
     stroke-width: 16;
 }
-path.line.stroke.tag-route-ferry {
+path.line.stroke.tag-route-ferry,
+path.line.stroke.tag-railway-ferry {
     stroke: #58a9ed;
     stroke-width: 3;
     stroke-linecap: butt;
     stroke-dasharray: 12,8;
 }
-.low-zoom path.line.shadow.tag-route-ferry {
+.low-zoom path.line.shadow.tag-route-ferry,
+.low-zoom path.line.shadow.tag-railway-ferry {
     stroke-width: 12;
 }
 .low-zoom path.line.stroke.tag-route-ferry,
+.low-zoom path.line.stroke.tag-railway-ferry,
 .preset-icon-container path.line.stroke.tag-route-ferry {
     stroke-width: 2;
     stroke-dasharray: 6,4;
 }
-path.line.casing.tag-route-ferry {
+path.line.casing.tag-route-ferry,
+path.line.casing.tag-railway-ferry {
     stroke: none;
 }
 
@@ -360,6 +365,18 @@ path.line.casing.tag-location-underwater {
 }
 
 
+/* fords */
+path.line.stroke.tag-highway.tag-ford {
+    stroke-opacity: 0.7;
+}
+path.line.casing.tag-highway.tag-ford {
+    stroke: rgba(119, 221, 221, 0.6);
+    stroke-opacity: 0.5;
+    stroke-linecap: butt;
+    stroke-dasharray: none;
+}
+
+
 /* embankments / cuttings */
 /* see also #ideditor-sided-marker-embankment */
 path.line.stroke.tag-man_made-embankment {
@@ -553,4 +570,17 @@ path.stroke.tag-building {
 path.fill.tag-building {
     stroke: rgba(224, 110, 95, 0.3);
     fill: rgba(224, 110, 95, 0.3);
+}
+
+/* Playground features (skip playground=yes that is either unspecific or property) */
+svg:not(.low-zoom) path.line.stroke.tag-playground:not(.tag-playground-yes),
+svg:not(.low-zoom) path.area.stroke.tag-playground:not(.tag-playground-yes) {
+    stroke: rgb(170, 90, 220);
+}
+svg:not(.low-zoom) path.line.stroke.tag-playground:not(.tag-playground-yes) {
+    stroke-width: 4;
+}
+svg:not(.low-zoom) path.area.fill.tag-playground:not(.tag-playground-yes) {
+    stroke: rgba(170, 90, 220, 0.3);
+    fill: rgba(170, 90, 220, 0.3);
 }

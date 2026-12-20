@@ -11,8 +11,6 @@ rendering the map data as well as many sorts of general DOM manipulation tasks
 for which jQuery would often be used.
 
 Notable features of d3 that are used by iD include
-[d3.fetch](https://d3js.org/d3-fetch), which is
-used to make the API requests to download data from openstreetmap.org and save changes;
 [d3.dispatch](https://d3js.org/d3-dispatch),
 which provides a callback-based [Observer
 pattern](https://en.wikipedia.org/wiki/Observer_pattern) between different
@@ -94,7 +92,6 @@ many members.
 The osm module also includes code related to special kinds of objects in OpenStreetMap.
 
 * `iD.osmIntersection` - code for working with turn restrictions
-* `iD.osmLanes` - code for working with traffic and turn lanes
 * `iD.osmMultipolygon` - code for working with multipolygon relations
 
 
@@ -447,10 +444,6 @@ The `source` tag of a feature references a data source known to have a license i
 A tag of a feature has an unexpected syntax.
 
 * `email`: the `email` tag does not look like "user@example.com"
-
-##### `maprules`
-
-An issue with the active [MapRules](https://github.com/radiant-maxar/maprules) validation rules.
 
 ##### `mismatched_geometry`
 

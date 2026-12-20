@@ -47,6 +47,7 @@ import { uiPaneHelp } from './panes/help';
 import { uiPaneIssues } from './panes/issues';
 import { uiPaneMapData } from './panes/map_data';
 import { uiPanePreferences } from './panes/preferences';
+import { utilIsDrawing } from '../util';
 
 export function uiInit(context) {
     var _initCounter = 0;
@@ -411,7 +412,7 @@ export function uiInit(context) {
 
                 // Don't allow layer changes while drawing - #6584
                 var mode = context.mode();
-                if (mode && /^draw/.test(mode.id)) return;
+                if (mode && utilIsDrawing(mode.id)) return;
 
                 var layer = context.layers().layer('osm');
                 if (layer) {
@@ -450,7 +451,7 @@ export function uiInit(context) {
         }
 
         var osm = context.connection();
-        var auth = uiLoading(context).message(t.addOrUpdate('loading_auth')).blocking(true);
+        var auth = uiLoading().message(t.addOrUpdate('loading_auth')).blocking(true);
 
         if (osm && auth) {
             osm
@@ -499,7 +500,7 @@ export function uiInit(context) {
             .then(() => {
                 if (!context.container().empty()) render(context.container());
             })
-            .catch(err => console.error(err));  // eslint-disable-line
+            .catch(err => console.error(err));
     };
 
 
@@ -653,11 +654,8 @@ export function uiInit(context) {
         // disable menu if in wide selection, for example
         if (!context.map().editableDataEnabled()) return;
 
-        var surfaceNode = context.surface().node();
-        if (surfaceNode.focus) {   // FF doesn't support it
-            // focus the surface or else clicking off the menu may not trigger modeBrowse
-            surfaceNode.focus();
-        }
+        // focus the surface or else clicking off the menu may not trigger modeBrowse
+        context.surface().node().focus();
 
         operations.forEach(function(operation) {
             if (operation.point) operation.point(anchorPoint);
@@ -687,7 +685,7 @@ export function uiInit(context) {
 
     context.uploader()
         .on('saveStarted.ui', function() {
-            _saveLoading = uiLoading(context)
+            _saveLoading = uiLoading()
                 .message(t.addOrUpdate('save.uploading'))
                 .blocking(true);
             context.container().call(_saveLoading);  // block input during upload

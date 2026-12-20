@@ -3,19 +3,19 @@ import {
 } from 'd3-selection';
 
 import { uiDisclosure } from './disclosure';
-import { utilFunctor } from '../util';
+import { getSet } from '../util/class';
 
 // A unit of controls or info to be used in a layout, such as within a pane.
 // Can be labeled and collapsible.
 export function uiSection(id, context) {
 
-    var _classes = utilFunctor('');
+    var _classes = '';
     var _shouldDisplay;
     var _content;
 
     var _disclosure;
-    var _label;
-    var _expandedByDefault = utilFunctor(true);
+    var _label = () => '';
+    var _expandedByDefault = true;
     var _disclosureContent;
     var _disclosureExpanded;
 
@@ -27,45 +27,33 @@ export function uiSection(id, context) {
 
     section.classes = function(val) {
         if (!arguments.length) return _classes;
-        _classes = utilFunctor(val);
+        _classes = val;
         return section;
     };
 
     section.label = function(val) {
         if (!arguments.length) return _label;
-        _label = utilFunctor(val);
+        _label = val;
         return section;
     };
 
     section.expandedByDefault = function(val) {
         if (!arguments.length) return _expandedByDefault;
-        _expandedByDefault = utilFunctor(val);
+        _expandedByDefault = val;
         return section;
     };
 
     section.shouldDisplay = function(val) {
         if (!arguments.length) return _shouldDisplay;
-        _shouldDisplay = utilFunctor(val);
+        _shouldDisplay = val;
         return section;
     };
 
-    section.content = function(val) {
-        if (!arguments.length) return _content;
-        _content = val;
-        return section;
-    };
+    section.content = getSet(section, () => _content, _ => _content = _);
 
-    section.disclosureContent = function(val) {
-        if (!arguments.length) return _disclosureContent;
-        _disclosureContent = val;
-        return section;
-    };
+    section.disclosureContent = getSet(section, () => _disclosureContent, _ => _disclosureContent = _);
 
-    section.disclosureExpanded = function(val) {
-        if (!arguments.length) return _disclosureExpanded;
-        _disclosureExpanded = val;
-        return section;
-    };
+    section.disclosureExpanded = getSet(section, () => _disclosureExpanded, _ => _disclosureExpanded = _);
 
     // may be called multiple times
     section.render = function(selection) {
@@ -77,7 +65,7 @@ export function uiSection(id, context) {
         var sectionEnter = _containerSelection
             .enter()
             .append('div')
-            .attr('class', 'section section-' + id + ' ' + (_classes && _classes() || ''));
+            .attr('class', 'section section-' + id + ' ' + _classes);
 
         _containerSelection = sectionEnter
             .merge(_containerSelection);
@@ -105,15 +93,15 @@ export function uiSection(id, context) {
             var shouldDisplay = _shouldDisplay();
             selection.classed('hide', !shouldDisplay);
             if (!shouldDisplay) {
-                selection.html('');
+                selection.text('');
                 return;
             }
         }
 
         if (_disclosureContent) {
             if (!_disclosure) {
-                _disclosure = uiDisclosure(context, id.replace(/-/g, '_'), _expandedByDefault())
-                    .label(_label || '')
+                _disclosure = uiDisclosure(context, id.replace(/-/g, '_'), _expandedByDefault)
+                    .label(_label)
                     /*.on('toggled', function(expanded) {
                         if (expanded) { selection.node().parentNode.scrollTop += 200; }
                     })*/

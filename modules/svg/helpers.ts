@@ -26,7 +26,7 @@ import type { WithLoc } from './geolocate';
 // 1 = passive vertex - yes touch/connect
 // 2 = adjacent vertex - yes but pay attention segmenting a line here
 //
-export function svgPassiveVertex(node: osmNode, graph: coreGraph, activeID: NodeId) {
+export function svgPassiveVertex(node: osmNode, graph: coreGraph, activeID: NodeId | undefined) {
     if (!activeID) return 1;
     if (activeID === node.id) return 0;
 
@@ -159,14 +159,14 @@ export function svgMarkerSegments(
 }
 
 
-export function svgPath(projection: Projection, graph?: coreGraph, isArea?: boolean) {
+export function svgPath(projection: Projection, graph?: coreGraph | null, isArea?: boolean) {
     const cache: Record<EntityId, string | null> = {};
     const project = projection.stream;
     const clip = paddedClipExtent(projection, isArea);
     const path = d3_geoPath()
         .projection({stream: function(output) { return project(clip(output)); }});
 
-    const svgpath = function(entity: osmWay) {
+    const svgpath = function(entity: OsmEntity) {
         if (entity.id in cache) {
             return cache[entity.id];
         } else {

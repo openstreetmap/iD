@@ -5,6 +5,8 @@ import { t } from '../core/localizer';
 import { svgIcon } from '../svg/icon';
 import { services } from '../services';
 import { localeDateString } from '../util/date';
+import { utilSanitizeHTML } from '../util/sanitize';
+import { getSet } from '../util/class';
 
 
 export function uiNoteComments() {
@@ -74,7 +76,7 @@ export function uiNoteComments() {
         mainEnter
             .append('div')
             .attr('class', 'comment-text')
-            .html(function(d) { return d.html; })
+            .html(d => utilSanitizeHTML(d.html))
             .selectAll('a')
                 .attr('rel', 'noopener nofollow')
                 .attr('target', '_blank');
@@ -99,7 +101,7 @@ export function uiNoteComments() {
                 if (!user || !user.image_url) return;
 
                 selection.selectAll('.comment-avatar.user-' + uid)
-                    .html('')
+                    .text('')
                     .append('img')
                     .attr('class', 'icon comment-avatar-icon')
                     .attr('src', user.image_url)
@@ -109,11 +111,7 @@ export function uiNoteComments() {
     }
 
 
-    noteComments.note = function(val) {
-        if (!arguments.length) return _note;
-        _note = val;
-        return noteComments;
-    };
+    noteComments.note = getSet(noteComments, () => _note, _ => _note = _);
 
 
     return noteComments;

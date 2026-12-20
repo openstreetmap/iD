@@ -1,6 +1,7 @@
 import type { Geometry } from '@openstreetmap/id-tagging-schema';
 import { select as d3_select } from 'd3-selection';
 import { osmPathHighwayTagValues, osmPavedTags, osmSemipavedTags, osmLifecyclePrefixes } from '../osm/tags';
+import { getSet } from '../util/class';
 
 export type TagGetter<T> = (entity: T) => Tags;
 
@@ -9,18 +10,19 @@ export function svgTagClasses<T>() {
         'building', 'highway', 'railway', 'waterway', 'aeroway', 'aerialway',
         'piste:type', 'boundary', 'power', 'amenity', 'natural', 'landuse',
         'leisure', 'military', 'place', 'man_made', 'route', 'attraction',
-        'roller_coaster', 'building:part', 'indoor', 'climbing', 'cemetery'
+        'roller_coaster', 'building:part', 'indoor', 'climbing', 'cemetery',
+        'playground'
     ];
     const statuses: string[] = Object.keys(osmLifecyclePrefixes);
     const secondaries = [
-        'oneway', 'bridge', 'tunnel', 'barrier',
+        'oneway', 'bridge', 'tunnel', 'ford', 'barrier',
         'surface', 'tracktype', 'footway', 'crossing', 'service', 'sport',
         'public_transport', 'location', 'parking', 'golf', 'type', 'leisure',
         'man_made', 'indoor', 'construction', 'proposed', 'bicycle', 'foot'
     ];
 
     // this function is the default callback, but it can be overridden
-    var _tags: TagGetter<any> = function(entity) { return entity.tags; };
+    var _tags: TagGetter<T> = function(entity: any) { return entity.tags; };
 
 
     const tagClasses = function(selection: d3.Selection<SVGGElement>) {
@@ -170,14 +172,7 @@ export function svgTagClasses<T>() {
     };
 
 
-    function tags(): TagGetter<T>
-    function tags(val: TagGetter<T>): typeof tagClasses;
-    function tags(val?: TagGetter<T>): typeof tagClasses | TagGetter<T> {
-        if (!arguments.length) return _tags;
-        _tags = val!;
-        return tagClasses;
-    };
-    tagClasses.tags = tags;
+    tagClasses.tags = getSet(tagClasses, () => _tags, _ => _tags = _);
 
     return tagClasses;
 }

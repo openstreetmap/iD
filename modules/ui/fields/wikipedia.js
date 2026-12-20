@@ -7,7 +7,8 @@ import { actionChangeTags } from '../../actions/change_tags';
 import { services } from '../../services/index';
 import { svgIcon } from '../../svg/icon';
 import { uiCombobox } from '../combobox';
-import { utilGetSetValue, utilNoAuto, utilRebind } from '../../util';
+import { utilGetSetValue, utilNoAuto, utilBindDispatch } from '../../util';
+import { getSet } from '../../util/class';
 
 /** @typedef {[enName: string, nativeName: string, code: string]} WmfSite */
 
@@ -29,7 +30,7 @@ export function uiFieldWikipedia(field, context) {
       _dataWikipedia = d;
       if (_tags) updateForTags(_tags);
     })
-    .catch(() => { /* ignore */ });
+    .catch(console.error);
 
 
   const langCombo = uiCombobox(context, 'wikipedia-lang')
@@ -58,8 +59,8 @@ export function uiFieldWikipedia(field, context) {
         }
       }
       const searchfn = value.length > 7 ? wikipedia.search : wikipedia.suggestions;
-      searchfn(language()[2], value, (query, data) => {
-        callback( data.map(d => ({ value: d })) );
+      searchfn(language()[2], value, (error, data) => {
+        callback(error ? [] : data.map(d => ({ value: d })) );
       });
     });
 
@@ -314,11 +315,7 @@ export function uiFieldWikipedia(field, context) {
     return '#' + encodeURIComponent(underscoredAnchor);
   };
 
-  wiki.entityIDs = (val) => {
-    if (!arguments.length) return _entityIDs;
-    _entityIDs = val;
-    return wiki;
-  };
+  wiki.entityIDs = getSet(wiki, () => _entityIDs, _ => _entityIDs = _);
 
 
   wiki.focus = () => {
@@ -326,7 +323,8 @@ export function uiFieldWikipedia(field, context) {
   };
 
 
-  return utilRebind(wiki, dispatch, 'on');
+  wiki.on = utilBindDispatch(wiki, dispatch);
+  return wiki;
 }
 
 uiFieldWikipedia.supportsMultiselection = false;

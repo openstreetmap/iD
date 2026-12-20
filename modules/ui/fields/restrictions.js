@@ -10,7 +10,7 @@ import { behaviorBreathe } from '../../behavior/breathe';
 import { geoExtent, geoRawMercator, geoVecScale, geoVecSubtract, geoZoomToScale } from '../../geo';
 import { osmIntersection, osmInferRestriction, osmTurn, osmWay } from '../../osm';
 import { svgLayers, svgLines, svgTurns, svgVertices } from '../../svg';
-import { utilDisplayName, utilDisplayType, utilEntitySelector, utilFunctor, utilRebind } from '../../util';
+import { utilDisplayName, utilDisplayType, utilEntitySelector, utilBindDispatch } from '../../util';
 import { utilGetDimensions, utilSetDimensions } from '../../util/dimensions';
 
 
@@ -199,7 +199,7 @@ export function uiFieldRestrictions(field, context) {
         if (!_intersection) return;
 
         var vgraph = _intersection.graph;
-        var filter = utilFunctor(true);
+        var filter = () => true;
         var projection = geoRawMercator();
 
         // Reflow warning: `utilGetDimensions` calls `getBoundingClientRect`
@@ -457,7 +457,7 @@ export function uiFieldRestrictions(field, context) {
 
 
         function updateHints(datum) {
-            var help = _container.selectAll('.restriction-help').html('');
+            var help = _container.selectAll('.restriction-help').text('');
 
             var placeholders = {};
             ['from', 'via', 'to'].forEach(function(k) {
@@ -605,7 +605,7 @@ export function uiFieldRestrictions(field, context) {
             }
 
             return selection
-                .html('')
+                .text('')
                 .call(t.append('restriction.controls.distance_up_to', opts));
         };
     }
@@ -613,7 +613,7 @@ export function uiFieldRestrictions(field, context) {
 
     function displayMaxVia(maxVia) {
         return selection => {
-            selection = selection.html('');
+            selection = selection.text('');
             return maxVia === 0 ? selection.call(t.append('restriction.controls.via_node_only'))
                 : maxVia === 1 ? selection.call(t.append('restriction.controls.via_up_to_one'))
                 : selection.call(t.append('restriction.controls.via_up_to_two'));
@@ -655,7 +655,8 @@ export function uiFieldRestrictions(field, context) {
     };
 
 
-    return utilRebind(restrictions, dispatch, 'on');
+    restrictions.on = utilBindDispatch(restrictions, dispatch);
+    return restrictions;
 }
 
 uiFieldRestrictions.supportsMultiselection = false;

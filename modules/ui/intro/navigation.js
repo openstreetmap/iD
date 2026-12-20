@@ -8,7 +8,7 @@ import { presetManager } from '../../presets';
 import { localizer, t } from '../../core/localizer';
 import { modeBrowse } from '../../modes/browse';
 import { modeSelect } from '../../modes/select';
-import { utilRebind } from '../../util/rebind';
+import { utilBindDispatch } from '../../util/rebind';
 import { helpHtml, icon, pointBox, transitionTime } from './helper';
 
 
@@ -405,7 +405,7 @@ export function uiIntroNavigation(context, reveal) {
         var firstName = first.select('.entity-name');
         var name = t('intro.graph.name.spring-street');
 
-        if (!firstName.empty() && firstName.html() === name) {
+        if (!firstName.empty() && firstName.text() === name) {
             reveal(first.node(),
                 helpHtml('intro.navigation.choose_street', { name: name }),
                 { duration: 300 }
@@ -556,5 +556,6 @@ export function uiIntroNavigation(context, reveal) {
     };
 
 
-    return utilRebind(chapter, dispatch, 'on');
+    chapter.on = utilBindDispatch(chapter, dispatch);
+    return chapter;
 }

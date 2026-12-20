@@ -7,7 +7,9 @@ import type {
     Fields,
     Presets,
 } from '@openstreetmap/id-tagging-schema';
-import type { LocoFeatureCollection } from '@rapideditor/location-conflation';
+import type { OciDefaults, OciResource } from 'osm-community-index';
+import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
+import type { LocoFeatureCollection, LocoProperties } from '@rapideditor/location-conflation';
 import type {
     NsiGenericWordsJSON,
     NsiDissolved,
@@ -25,6 +27,8 @@ import type { WmfSite } from '../ui/fields/wikipedia.js';
 import type { EntityId } from '../osm/id_manager.js';
 import type { OsmEntity } from '../osm/abstract-entity.js';
 import packageJSON from '../../package.json';
+import { getSet } from '../util/class';
+
 
 
 interface Definitions {
@@ -37,9 +41,9 @@ interface Definitions {
   qa_data: QAData;
   shortcuts: ShortcutsJSON;
   territory_languages: Record<string, string[]>;
-  oci_defaults: unknown;
-  oci_features: unknown;
-  oci_resources: unknown;
+  oci_defaults: { defaults: OciDefaults };
+  oci_features: FeatureCollection<Polygon | MultiPolygon, LocoProperties>;
+  oci_resources: { resources: Record<string, OciResource> };
 
   presets_package: typeof packageJSON;
   deprecated: Deprecated;
@@ -69,7 +73,7 @@ export type FileMap = Partial<Record<FileId, string>>;
 export type AssetMap = Record<string, string>;
 
 export interface coreFileFetcher {
-    cache(): void;
+    cache(): { [T in FileId]?: Definitions[T] };
     get<T extends FileId>(which: T): Promise<Definitions[T]>;
     fileMap: GetSet<coreFileFetcher, FileMap>;
     assetPath: GetSet<coreFileFetcher, string>;
@@ -128,7 +132,7 @@ export function coreFileFetcher() {
     const file = _fileMap[which];
     const url = file && _this.asset(file);
     if (!url) {
-      return Promise.reject(`Unknown data file for "${which}"`);
+      return Promise.reject(new Error(`Unknown data file for "${which}"`));
     }
 
     if (url.includes('{presets_version}')) {
@@ -175,25 +179,13 @@ export function coreFileFetcher() {
 
 
   // Accessor for the file map
-  _this.fileMap = function(val) {
-    if (!arguments.length) return _fileMap;
-    _fileMap = val!;
-    return _this;
-  } as GetSet<coreFileFetcher, FileMap>;
+  _this.fileMap = getSet(_this, () => _fileMap, _ => _fileMap = _);
 
   let _assetPath = '';
-  _this.assetPath = function(val) {
-    if (!arguments.length) return _assetPath;
-    _assetPath = val!;
-    return _this;
-  } as GetSet<coreFileFetcher, string>;
+  _this.assetPath = getSet(_this, () => _assetPath, _ => _assetPath = _);
 
   let _assetMap: AssetMap = {};
-  _this.assetMap = function(val) {
-    if (!arguments.length) return _assetMap;
-    _assetMap = val!;
-    return _this;
-  } as GetSet<coreFileFetcher, AssetMap>;
+  _this.assetMap = getSet(_this, () => _assetMap, _ => _assetMap = _);
 
   _this.asset = (val) => {
     if (/^http(s)?:\/\//i.test(val)) return val;

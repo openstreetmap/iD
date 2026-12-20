@@ -5,6 +5,7 @@ import { presetManager } from '../presets';
 import { geoScaleToZoom } from '../geo';
 import { osmIdManager } from '../osm';
 import { svgPassiveVertex, svgPointTransform } from './helpers';
+import { getRadiiInPixels } from '../core';
 import { svgTagClasses } from './tag_classes';
 
 export function svgVertices(projection, context) {
@@ -62,13 +63,9 @@ export function svgVertices(projection, context) {
         }
 
 
-        // memoize directions results, return false for empty arrays (for use in filter)
+        // memoize directions results
         function getDirections(entity) {
-            if (entity.id in directions) return directions[entity.id];
-
-            var angles = entity.directions(graph, projection);
-            directions[entity.id] = angles.length ? angles : false;
-            return angles;
+            return directions[entity.id] ||= entity.directions(graph, projection);
         }
 
 
@@ -165,11 +162,25 @@ export function svgVertices(projection, context) {
                 return picon ? '#' + picon : '';
             });
 
+        // Highlighted vertices with a radius/diameter get a circle
+        const circles = groups
+            .selectAll('.radius')
+            .data((d) => context.selectedIDs().includes(d.id) ? getRadiiInPixels(d, projection) : []);
+
+        circles.exit()
+            .remove();
+
+        circles.enter()
+            .insert('circle', '.shadow')
+            .attr('class', 'radius')
+            .merge(circles)
+            .attr('r', d => d);
+
 
         // Vertices with directions get viewfields
         var dgroups = groups
             .selectAll('.viewfieldgroup')
-            .data(function data(d) { return zoom >= 18 && getDirections(d) ? [d] : []; }, fastEntityKey);
+            .data(function data(d) { return zoom >= 18 && getDirections(d).length ? [d] : []; }, fastEntityKey);
 
         // exit
         dgroups.exit()
@@ -182,7 +193,7 @@ export function svgVertices(projection, context) {
             .merge(dgroups);
 
         var viewfields = dgroups.selectAll('.viewfield')
-            .data(getDirections, function key(d) { return osmIdManager.key(d); });
+            .data(getDirections);
 
         // exit
         viewfields.exit()
@@ -199,11 +210,40 @@ export function svgVertices(projection, context) {
     }
 
 
+    // Node ids of every selected way, so we can keep their vertices on top when stacked.
+    function selectedWayNodeIDs(graph) {
+        var ids = {};
+        context.selectedIDs().forEach(function(id) {
+            var entity = graph.hasEntity(id);
+            if (entity && entity.type === 'way') {
+                entity.nodes.forEach(function(nodeID) { ids[nodeID] = true; });
+            }
+        });
+        return ids;
+    }
+
+    // Sort so the selected way's vertex is last (drawn on top), so it receives the pointer
+    // when targets stack at the same location. Z-order only matters where circles overlap.
+    // A vertex of a selected way ranks above a merely co-selected node, which ranks above the
+    // rest - this keeps the right endpoint grabbable after e.g. disconnecting it. #11314
+    function sortTouchByLocSelected(items, wayNodeIDs) {
+        function rank(item) {
+            var id = item.properties.entity.id;
+            if (id in wayNodeIDs) return 2;
+            if (id in _currSelected) return 1;
+            return 0;
+        }
+        items.sort(function(a, b) {
+            return rank(a) - rank(b);
+        });
+    }
+
     function drawTargets(selection, graph, entities, filter) {
         var targetClass = context.getDebug('target') ? 'pink ' : 'nocolor ';
         var nopeClass = context.getDebug('target') ? 'red ' : 'nocolor ';
         var getTransform = svgPointTransform(projection).geojson;
         var activeID = context.activeID();
+        var wayNodeIDs = selectedWayNodeIDs(graph);
         var data = { targets: [], nopes: [] };
 
         entities.forEach(function(node) {
@@ -234,6 +274,10 @@ export function svgVertices(projection, context) {
             }
         });
 
+        // At stacked locations, put the selected way's vertex last so it ends up on top. #11314
+        sortTouchByLocSelected(data.targets, wayNodeIDs);
+        sortTouchByLocSelected(data.nopes, wayNodeIDs);
+
         // Targets allow hover and vertex snapping
         var targets = selection.selectAll('.vertex.target-allowed')
             .filter(function(d) { return filter(d.properties.entity); })
@@ -251,6 +295,7 @@ export function svgVertices(projection, context) {
                   || radiuses.shadow[3];
             })
             .merge(targets)
+            .order()  // keep DOM order in sync with the sorted data (selected vertex on top) #11314
             .attr('class', function(d) {
                 return 'node vertex target target-allowed '
                 + targetClass + d.id;
@@ -272,6 +317,7 @@ export function svgVertices(projection, context) {
             .append('circle')
             .attr('r', function(d) { return (_radii[d.properties.entity.id] || radiuses.shadow[3]); })
             .merge(nopes)
+            .order()  // keep DOM order in sync with the sorted data (selected vertex on top) #11314
             .attr('class', function(d) { return 'node vertex target target-nope ' + nopeClass + d.id; })
             .attr('transform', getTransform);
     }
@@ -455,6 +501,11 @@ export function svgVertices(projection, context) {
         // note that drawVertices will add `_currSelected` automatically if needed..
         var filter = function(d) { return d.id in _prevSelected; };
         drawVertices(selection, graph, Object.values(_prevSelected), filter, extent, false);
+    };
+
+
+    drawVertices.clearSelected = (selection) => {
+        selection.selectAll('.radius').remove();
     };
 
 

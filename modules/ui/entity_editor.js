@@ -8,7 +8,7 @@ import { actionChangeTags } from '../actions/change_tags';
 import { modeBrowse } from '../modes/browse';
 import { svgIcon } from '../svg/icon';
 import { utilArrayIdentical } from '../util/array';
-import { utilCleanTags, utilCombinedTags, utilRebind } from '../util';
+import { utilCleanTags, utilCombinedTags, utilBindDispatch } from '../util';
 
 import { uiSectionEntityIssues } from './sections/entity_issues';
 import { uiSectionFeatureType } from './sections/feature_type';
@@ -17,6 +17,7 @@ import { uiSectionRawMemberEditor } from './sections/raw_member_editor';
 import { uiSectionRawMembershipEditor } from './sections/raw_membership_editor';
 import { uiSectionRawTagEditor } from './sections/raw_tag_editor';
 import { uiSectionSelectionList } from './sections/selection_list';
+import { getSet } from '../util/class';
 
 export function uiEntityEditor(context) {
     var dispatch = d3_dispatch('choose');
@@ -175,7 +176,7 @@ export function uiEntityEditor(context) {
                     if (typeof v === 'object') {
                         // a "key only" tag change
                         tags[k] = tags[v.oldKey];
-                    } else if (v !== undefined || tags.hasOwnProperty(k)) {
+                    } else if (v !== undefined || Object.hasOwn(tags, k)) {
                         tags[k] = v;
                     }
                 }
@@ -233,7 +234,7 @@ export function uiEntityEditor(context) {
             for (var k in changed) {
                 if (!k) continue;
                 var v = changed[k];
-                if (v !== undefined || tags.hasOwnProperty(k)) {
+                if (v !== undefined || Object.hasOwn(tags, k)) {
                     tags[k] = v;
                 }
             }
@@ -268,18 +269,9 @@ export function uiEntityEditor(context) {
     }
 
 
-    entityEditor.modified = function(val) {
-        if (!arguments.length) return _modified;
-        _modified = val;
-        return entityEditor;
-    };
+    entityEditor.modified = getSet(entityEditor, () => _modified, _ => _modified = _);
 
-
-    entityEditor.state = function(val) {
-        if (!arguments.length) return _state;
-        _state = val;
-        return entityEditor;
-    };
+    entityEditor.state = getSet(entityEditor, () => _state, _ => _state = _);
 
 
     entityEditor.entityIDs = function(val) {
@@ -301,11 +293,7 @@ export function uiEntityEditor(context) {
     };
 
 
-    entityEditor.newFeature = function(val) {
-        if (!arguments.length) return _newFeature;
-        _newFeature = val;
-        return entityEditor;
-    };
+    entityEditor.newFeature = getSet(entityEditor, () => _newFeature, _ => _newFeature = _);
 
 
     function loadActivePresets(isForNewSelection) {
@@ -352,5 +340,6 @@ export function uiEntityEditor(context) {
         return entityEditor;
     };
 
-    return utilRebind(entityEditor, dispatch, 'on');
+    entityEditor.on = utilBindDispatch(entityEditor, dispatch);
+    return entityEditor;
 }

@@ -6,6 +6,7 @@ import { marked } from 'marked';
 import { t, localizer } from '../core/localizer';
 import { svgIcon } from '../svg/icon';
 import { icon } from './intro/helper';
+import { utilSanitizeHTML } from '../util/sanitize';
 
 
 // This currently only works with the 'restrictions' field
@@ -78,8 +79,8 @@ export function uiFieldHelp(context, fieldName) {
 
         return {
             key: helpkey,
-            title: localizer.t_html(helpkey + '.title'),
-            html: marked(text.trim())
+            title: localizer.t_addOrUpdate(helpkey + '.title'),
+            sanitized_html: utilSanitizeHTML(marked(text.trim()))
         };
     });
 
@@ -116,24 +117,30 @@ export function uiFieldHelp(context, fieldName) {
             .classed('active', function(d, i) { return i === index; });
 
         var content = _body.selectAll('.field-help-content')
-            .html(d.html);
+            .html(d.sanitized_html);
 
         // class the paragraphs so we can find and style them
         content.selectAll('p')
             .attr('class', function(d, i) { return tkeys[i]; });
 
         // insert special content for certain help sections
-        if (d.key === 'help.field.restrictions.inspecting') {
-            content
-                .insert('img', 'p.from_shadow')
-                .attr('class', 'field-help-image cf')
-                .attr('src', context.imagePath('tr_inspect.gif'));
-
-        } else if (d.key === 'help.field.restrictions.modifying') {
-            content
-                .insert('img', 'p.allow_turn')
-                .attr('class', 'field-help-image cf')
-                .attr('src', context.imagePath('tr_modify.gif'));
+        const [helpGraphic, legendParagraph] = {
+            'help.field.restrictions.inspecting': ['inspect', 'p.from_shadow'],
+            'help.field.restrictions.modifying': ['modify', 'p.allow_turn']
+        }[d.key] || [];
+        if (helpGraphic && legendParagraph) {
+            const srcset = ext => ['', '2x']
+                .map(suffix => context.imagePath(`tr/${helpGraphic}${suffix}.${ext}`) + ` ${suffix || '1x'}`)
+                .join(', ');
+            const pic = content
+                .insert('picture', legendParagraph)
+                .attr('class', 'field-help-image cf');
+            pic.append('source')
+                .attr('type', 'image/avif')
+                .attr('srcset', srcset('avif'));
+            pic.append('img')
+                .attr('src', context.imagePath(`tr/${helpGraphic}.png`))
+                .attr('srcset', srcset('png'));
         }
     }
 
@@ -148,6 +155,7 @@ export function uiFieldHelp(context, fieldName) {
         button.enter()
             .append('button')
             .attr('class', 'field-help-button')
+            .attr('title', t('help.title'))
             .call(svgIcon('#iD-icon-help'))
             .merge(button)
             .on('click', function (d3_event) {
@@ -219,7 +227,9 @@ export function uiFieldHelp(context, fieldName) {
             .enter()
             .append('div')
             .attr('class', 'field-help-nav-item')
-            .html(function(d) { return d; })
+            .each(function(title) {
+                d3_select(this).call(title);
+            })
             .on('click', function(d3_event, d) {
                 d3_event.stopPropagation();
                 d3_event.preventDefault();

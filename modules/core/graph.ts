@@ -1,4 +1,4 @@
-import { debug, type EntityId } from '../index';
+import { debug, type EntityId, type OsmEntity } from '../index';
 import type { NodeId, RelationId, WayId } from '../osm/id_manager';
 import type { osmNode } from '../osm/node';
 import type { osmRelation } from '../osm/relation';
@@ -13,7 +13,7 @@ export class coreGraph {
     _childNodes: { [id: EntityId]: osmNode[] };
     frozen: boolean;
 
-  constructor(other?: coreGraph, mutable?: boolean) {
+  constructor(other?: coreGraph | OsmEntity[], mutable?: boolean) {
     if (other instanceof coreGraph) {
         var base = other.base();
         this.entities = Object.assign(Object.create(base.entities), other.entities);
@@ -159,7 +159,7 @@ export class coreGraph {
                     id = entity.nodes[j];
                     for (k = 1; k < stack.length; k++) {
                         var ents = stack[k].entities;
-                        if (ents.hasOwnProperty(id) && ents[id] === undefined) {
+                        if (Object.hasOwn(ents, id) && ents[id] === undefined) {
                             delete ents[id];
                         }
                     }
@@ -178,7 +178,7 @@ export class coreGraph {
         Object.keys(this._parentWays).forEach((child) => {
             if (base.parentWays[child]) {
                 base.parentWays[child].forEach((id) => {
-                    if (!this.entities.hasOwnProperty(id)) {
+                    if (!Object.hasOwn(this.entities, id)) {
                         this._parentWays[child].add(id);
                     }
                 });
@@ -188,7 +188,7 @@ export class coreGraph {
         Object.keys(this._parentRels).forEach((child) => {
             if (base.parentRels[child]) {
                 base.parentRels[child].forEach((id) => {
-                    if (!this.entities.hasOwnProperty(id)) {
+                    if (!Object.hasOwn(this.entities, id)) {
                         this._parentRels[child].add(id);
                     }
                 });
@@ -315,7 +315,7 @@ export class coreGraph {
     }
 
     // Obliterates any existing entities
-    load(entities: { [key: EntityId | number]: iD.OsmEntity }) {
+    load(entities: { [key: EntityId | number]: iD.OsmEntity | undefined }) {
         var base = this.base();
         this.entities = Object.create(base.entities);
 

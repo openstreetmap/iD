@@ -4,13 +4,16 @@ import {
 } from 'd3-selection';
 import { omit } from 'es-toolkit/compat';
 
-import { utilRebind } from '../../util/rebind';
-import { t } from '../../core/localizer';
+import { utilBindDispatch } from '../../util/rebind';
+import { localizer, t } from '../../core/localizer';
 import { actionReverse } from '../../actions/reverse';
 import { svgIcon } from '../../svg/icon';
 import { utilCheckTagDictionary } from '../../util';
-import { osmOneWayTags } from '../../osm/tags';
+import { osmOneWayBackwardTags, osmOneWayBiDirectionalTags, osmOneWayForwardTags, osmOneWayTags } from '../../osm/tags';
 import type { EntityId } from '../../osm';
+import { formatTag } from './tag_title';
+import { uiTooltip } from '../tooltip';
+import { getSet } from '../../util/class';
 
 export { uiFieldCheck as uiFieldDefaultCheck };
 export { uiFieldCheck as uiFieldOnewayCheck };
@@ -53,6 +56,11 @@ export function uiFieldCheck(field: any, context: iD.Context) {
         }
     }
 
+    const forwardValues = Object.keys(field.type === 'onewayCheck' && (osmOneWayForwardTags[field.key] || {}));
+    const backwardValues = Object.keys(field.type === 'onewayCheck' && (osmOneWayBackwardTags[field.key] || {}));
+    const bidiValues = Object.keys(field.type === 'onewayCheck' && (osmOneWayBiDirectionalTags[field.key] || {}));
+    const forwardValue = forwardValues[0] || 'yes';
+
 
     // Checks tags to see whether an undefined value is "Assumed to be Yes"
     function checkImpliedYes() {
@@ -73,8 +81,13 @@ export function uiFieldCheck(field: any, context: iD.Context) {
     function reverserHidden() {
         if (!context.container().select('div.inspector-hover').empty()) return true;
         const entity = _entityIDs.length && context.hasEntity(_entityIDs[0]);
-        if (entity.type !== 'way') return true;
-        return !(_value === 'yes' || (_impliedYes && !_value));
+        if (!entity || entity.type !== 'way') return true;
+
+        const isFwd = _value && forwardValues.includes(_value);
+        const isBwd = _value && backwardValues.includes(_value);
+        if (isFwd || isBwd) return false;
+        if (_impliedYes && !_value) return false;
+        return true;
     }
 
 
@@ -122,6 +135,11 @@ export function uiFieldCheck(field: any, context: iD.Context) {
             enter
                 .append('button')
                 .attr('class', 'reverser' + (reverserHidden() ? ' hide' : ''))
+                .call(uiTooltip<HTMLButtonElement>()
+                     .title(() => t.append('inspector.check.reverser'))
+                     .keys(() => [t('operations.reverse.key')])
+                     .placement('top')
+                )
                 .append('span')
                 .attr('class', 'reverser-span');
         }
@@ -136,18 +154,14 @@ export function uiFieldCheck(field: any, context: iD.Context) {
                 var t: TagsUpdate = {};
 
                 if (Array.isArray(_tags[field.key])) {
-                    if (values.includes('yes')) {
-                        t[field.key] = 'yes';
-                    } else {
-                        t[field.key] = values[0];
-                    }
+                    t[field.key] = values[1]; // set to checked/"yes" state
                 } else {
                     t[field.key] = values[(values.indexOf(_value) + 1) % values.length];
                 }
 
                 // Don't cycle through `alternating` or `reversible` states - #4970
                 // (They are supported as translated strings, but should not toggle with clicks)
-                if (t[field.key] === 'reversible' || t[field.key] === 'alternating') {
+                if (bidiValues.includes(t[field.key]!)) {
                     t[field.key] = values[0];
                 }
 
@@ -163,13 +177,14 @@ export function uiFieldCheck(field: any, context: iD.Context) {
                     d3_event.preventDefault();
                     d3_event.stopPropagation();
                     context.perform(
+
                         function(graph: iD.Graph) {
                             for (var i in _entityIDs) {
                                 graph = actionReverse(_entityIDs[i])(graph);
                             }
                             return graph;
                         },
-                        t('operations.reverse.annotation.line', { n: '1' })
+                        t('operations.reverse.annotation.line', { n: _entityIDs.length })
                     );
 
                     // must manually revalidate since no 'change' event was called
@@ -182,11 +197,7 @@ export function uiFieldCheck(field: any, context: iD.Context) {
     };
 
 
-    check.entityIDs = function(val?: EntityId[]) {
-        if (!arguments.length) return _entityIDs;
-        _entityIDs = val!;
-        return check;
-    };
+    check.entityIDs = getSet(check, () => _entityIDs, _ => _entityIDs = _);
 
 
     check.tags = function(tags: TagsMulti) {
@@ -209,8 +220,9 @@ export function uiFieldCheck(field: any, context: iD.Context) {
         const isMixed = Array.isArray(tag);
         _value = !isMixed && tag ? tag.toLowerCase() : undefined;
 
-        if (field.type === 'onewayCheck' && (_value === '1' || _value === '-1')) {
-            _value = 'yes';
+        // for tags like oneway=-1, reuse the labels for oneway=yes
+        if (field.type === 'onewayCheck' && _value && backwardValues.includes(_value) && !values.includes(_value)) {
+            _value = forwardValue;
         }
 
         input
@@ -224,7 +236,16 @@ export function uiFieldCheck(field: any, context: iD.Context) {
                 : typeof textForValue === 'string'
                     ? (selection: d3.Selection) => selection.text(textForValue)
                     : textForValue)
-            .classed('mixed', isMixed);
+            .classed('mixed', isMixed)
+            .classed('raw-value', !values.some(value => value === tag))
+            .attr('title', function() {
+                if (isMixed) return t('inspector.unshared_value_tooltip');
+                if (!_value) return null;
+                const desc = localizer.hasTextForStringId(`options.${_value}.description`)
+                    ? t(`options.${_value}.description`) : undefined;
+                const tag = formatTag(field.key, _value);
+                return desc ? `${desc}\n${tag}` : tag;
+            });
 
         label
             .classed('set', !!_value);
@@ -241,5 +262,6 @@ export function uiFieldCheck(field: any, context: iD.Context) {
         input.node()?.focus();
     };
 
-    return utilRebind(check, dispatch, 'on');
+    check.on = utilBindDispatch(check, dispatch);
+    return check;
 }

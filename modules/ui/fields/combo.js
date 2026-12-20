@@ -11,11 +11,13 @@ import { fuzzyMatch, uiCombobox } from '../combobox';
 import { svgIcon } from '../../svg/icon';
 
 import { utilKeybinding } from '../../util/keybinding';
-import { utilArrayUniq, utilDetect, utilGetSetValue, utilNoAuto, utilRebind, utilTotalExtent, utilUnicodeCharsCount } from '../../util';
+import { utilArrayUniq, utilDetect, utilGetSetValue, utilNoAuto, utilBindDispatch, utilTotalExtent, utilUnicodeCharsCount } from '../../util';
 import { uiLengthIndicator } from '../length_indicator';
 import { deprecatedTagValuesByKey } from '../../osm/deprecated';
 import { osmIsoCountryKeys } from '../../osm/tags';
 import { formatTag } from './tag_title';
+import { utilSplitAtSemicolon as splitAtSemicolon } from '../../util/util';
+import { getSet } from '../../util/class';
 
 export {
     uiFieldCombo as uiFieldManyCombo,
@@ -51,7 +53,7 @@ export function uiFieldCombo(field, context) {
     var _dataDeprecated = [];
     fileFetcher.get('deprecated')
         .then(function(d) { _dataDeprecated = d; })
-        .catch(function() { /* ignore */ });
+        .catch(console.error);
 
 
     // ensure multiCombo field.key ends with a ':'
@@ -64,9 +66,6 @@ export function uiFieldCombo(field, context) {
         return s.replace(/\s+/g, '_');
     }
 
-    function splitAtSemicolon(s) {
-        return (s || '').split(';').map(s => s.trim()).filter(Boolean);
-    }
     function clean(s) {
         return splitAtSemicolon(s).join(';');
     }
@@ -107,7 +106,7 @@ export function uiFieldCombo(field, context) {
         const code = feature.properties.iso1A2;
         let flag = feature.properties.emojiFlag;
         // if the flag is not present like for 'FX' code, we will look for the corresponding country flag for that code
-        if (!flag && features?.properties?.country) {
+        if (!flag && feature.properties?.country) {
           flag = countryCoder.feature(feature.properties.country).properties.emojiFlag;
         }
         if (!code) continue;
@@ -145,8 +144,8 @@ export function uiFieldCombo(field, context) {
     function tagValue(dval) {
         dval = clean(dval || '');
 
-        var found = getOptions(true).find(function(o) {
-            return o.key && clean(o.value) === dval;
+        var found = getOptions().find(function(o) {
+            return o.key && clean(o.value).toLowerCase() === dval.toLowerCase();
         });
         if (found) return found.key;
 
@@ -199,8 +198,10 @@ export function uiFieldCombo(field, context) {
       }
 
       const labelId = getLabelId(field, tval);
-      if (field.hasTextForStringId(labelId)) {
-        return field.t(labelId, { default: tval });
+      if (!field.options || field.options.includes(tval)) {
+        if (field.hasTextForStringId(labelId)) {
+          return field.t(labelId, { default: tval });
+        }
       }
 
       if (field.type === 'typeCombo' && tval.toLowerCase() === 'yes') {
@@ -230,8 +231,10 @@ export function uiFieldCombo(field, context) {
       }
 
       const labelId = getLabelId(field, tval);
-      if (field.hasTextForStringId(labelId)) {
-        return field.t.append(labelId, { default: tval });
+      if (!field.options || field.options.includes(tval)) {
+        if (field.hasTextForStringId(labelId)) {
+          return field.t.append(labelId, { default: tval });
+        }
       }
 
       if (field.type === 'typeCombo' && tval.toLowerCase() === 'yes') {
@@ -274,7 +277,8 @@ export function uiFieldCombo(field, context) {
     }
 
     /** Preset description for this option value. @param {string} value @returns {string|undefined} */
-    function presetDescription(value) {
+    function getFieldValueDescription(value) {
+        if (field.options && !field.options.includes(value)) return;
         return field.hasTextForStringId(`options.${value}.description`)
             ? field.t(`options.${value}.description`) : undefined;
     }
@@ -294,7 +298,7 @@ export function uiFieldCombo(field, context) {
         return validHere.has(locationSetID);
     }
 
-    function getOptions(allOptions) {
+    function getOptions() {
         const localeCode = localizer.localeCode();
         // Get dropdown list for language: key via localizer instead of taginfo
         if (field.key === 'language:') {
@@ -323,7 +327,7 @@ export function uiFieldCombo(field, context) {
             key: v,
             value: field.t(labelId, { default: v }),
             title: formatTag(field.key, v, true),
-            description: presetDescription(v),
+            description: getFieldValueDescription(v),
             display: addComboboxIcons(field.t.append(labelId, { default: v }), v),
             klass: field.hasTextForStringId(labelId) ? '' : 'raw-option'
           });
@@ -354,22 +358,13 @@ export function uiFieldCombo(field, context) {
           return options;
         }
 
-        if (!(field.options || field.options)) return [];
-
-        let options;
-        if (allOptions !== true) {
-            options = field.options || field.options;
-        } else {
-            options = [].concat(field.options, field.options).filter(Boolean);
-        }
-        options = options.filter(optionAllowedHere);
-        const result = options.map(function(v) {
+        const result = (field.options || []).filter(optionAllowedHere).map(function(v) {
             const labelId = getLabelId(field, v);
             return {
                 key: v,
                 value: field.t(labelId, { default: v }),
                 title: formatTag(field.key, v, _isMulti),
-                description: presetDescription(v),
+                description: getFieldValueDescription(v),
                 display: addComboboxIcons(field.t.append(labelId, { default: v }), v),
                 klass: field.hasTextForStringId(labelId) ? '' : 'raw-option'
             };
@@ -439,7 +434,7 @@ export function uiFieldCombo(field, context) {
         }
 
         services.taginfo[fn](params, function(err, data) {
-            if (err) return;
+            if (err) { console.error(err); return; }
 
             // don't show the fallback value
             data = data.filter(d =>
@@ -500,7 +495,7 @@ export function uiFieldCombo(field, context) {
                 }
 
                 // Only here is data for `taginfoDesc` present. We render it as `title`, when no `presetDesc` is given.
-                const presetDesc = presetDescription(v);
+                const presetDesc = getFieldValueDescription(v);
                 let taginfoDesc = d.title && d.title !== label ? d.title : undefined;
                 // For multiCombo, Taginfo often returns the key (e.g. recycling:glass_bottles) as title; don't use as description.
                 if (_isMulti && taginfoDesc === field.key + v) taginfoDesc = undefined;
@@ -817,7 +812,7 @@ export function uiFieldCombo(field, context) {
           }
         };
 
-        if (field.icons) {
+        if (field.icons && (!field.options || field.options.includes(value))) {
             container.selectAll('.tag-value-icon').remove();
             if (field.icons[value]) {
                 container.selectAll('.tag-value-icon')
@@ -835,10 +830,14 @@ export function uiFieldCombo(field, context) {
 
         var isMixed = Array.isArray(tags[field.key]);
         var showsValue = value => !isMixed && value && !(field.type === 'typeCombo' && value === 'yes');
-        var isRawValue = value => showsValue(value)
-            && !field.hasTextForStringId(`options.${value}`)
-            && !field.hasTextForStringId(`options.${value}.title`)
-            && !(osmIsoCountryKeys.has(field.key) && value in buildCountry());
+        var isRawValue = value => {
+            if (!showsValue(value)) return false; // e.g. mixed multiselection, typecombo default
+            if (field.options && !field.options.includes(value)) return true; // invalid option
+            // otherwise: return true for an option for which we have a translation string
+            return field.hasTextForStringId(`options.${value}`)
+                && field.hasTextForStringId(`options.${value}.title`)
+                && (osmIsoCountryKeys.has(field.key) && value in buildCountry());
+        };
         var isKnownValue = value => showsValue(value) && !isRawValue(value);
         var isReadOnly = !_allowCustomValues;
 
@@ -958,6 +957,7 @@ export function uiFieldCombo(field, context) {
                     if (_isMulti) k = k.replace(field.key, '');
                     // Ignore the raw-value class for key language:
                     if (field.key === 'language:' && localizer.languageName(k) !== k) return false;
+                    if (field.options && !field.options.includes(k)) return true;
                     return !field.hasTextForStringId('options.' + k);
                 })
                 .classed('draggable', allowDragAndDrop)
@@ -1022,6 +1022,7 @@ export function uiFieldCombo(field, context) {
                 .attr('href', '#')
                 .on('click', removeMultikey)
                 .attr('class', 'remove')
+                .attr('title', t('icons.remove'))
                 .text('×');
 
             updateIcon('');
@@ -1205,11 +1206,7 @@ export function uiFieldCombo(field, context) {
     };
 
 
-    combo.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
-        _entityIDs = val;
-        return combo;
-    };
+    combo.entityIDs = getSet(combo, () => _entityIDs, _ => _entityIDs = _);
 
 
     function combinedEntityExtent() {
@@ -1217,5 +1214,6 @@ export function uiFieldCombo(field, context) {
     }
 
 
-    return utilRebind(combo, dispatch, 'on');
+    combo.on = utilBindDispatch(combo, dispatch);
+    return combo;
 }

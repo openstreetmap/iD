@@ -14,8 +14,9 @@ import { geoChooseEdge, geoHasSelfIntersections } from '../geo';
 import { modeBrowse } from '../modes/browse';
 import { modeSelect } from '../modes/select';
 import { osmNode } from '../osm/node';
-import { utilRebind } from '../util/rebind';
+import { utilBindDispatch } from '../util/rebind';
 import { utilKeybinding } from '../util';
+import { getSet } from '../util/class';
 
 export function behaviorDrawWay(context, wayID, mode, startGraph) {
     const keybinding = utilKeybinding('drawWay');
@@ -228,13 +229,6 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     }
 
 
-    function resetToStartGraph() {
-        while (context.graph() !== startGraph) {
-            context.pop();
-        }
-    }
-
-
     var drawWay = function(surface) {
         _drawNode = undefined;
         _didResolveTempEdit = false;
@@ -306,9 +300,8 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
             // This can happen if the user changes modes,
             // clicks geolocate button, a hashchange event occurs, etc.
 
-            context.pauseChangeDispatch();
-            resetToStartGraph();
-            context.resumeChangeDispatch();
+            // remove the temporary draw node
+            context.pop(1);
         }
 
         _drawNode = undefined;
@@ -534,14 +527,14 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
         }
 
         context.pauseChangeDispatch();
-        // remove the temporary edit
+        // remove the temporary draw node
         context.pop(1);
         _didResolveTempEdit = true;
         context.resumeChangeDispatch();
 
         var way = context.hasEntity(wayID);
         if (!way || way.isDegenerate()) {
-            drawWay.cancel();
+            drawWay.cancel(true);
             return;
         }
 
@@ -555,9 +548,18 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
 
 
     // Cancel the draw operation, delete everything, and return to browse mode.
-    drawWay.cancel = function() {
+    drawWay.cancel = function(resetToStartGraph) {
         context.pauseChangeDispatch();
-        resetToStartGraph();
+        if (resetToStartGraph) {
+            while (context.graph() !== startGraph) {
+                context.pop();
+            }
+        } else {
+            // remove the temporary draw node
+            context.pop(1);
+            _didResolveTempEdit = true;
+            context.perform(() => startGraph, t(`operations.delete.annotation.${_wayGeometry}`));
+        }
         context.enter(modeBrowse(context));
         context.resumeChangeDispatch();
 
@@ -572,19 +574,13 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     };
 
 
-    drawWay.nodeIndex = function(val) {
-        if (!arguments.length) return _nodeIndex;
-        _nodeIndex = val;
-        return drawWay;
-    };
+    drawWay.nodeIndex = getSet(drawWay, () => _nodeIndex, _ => _nodeIndex = _);
 
-
-    drawWay.activeID = function() {
-        if (!arguments.length) return _drawNode && _drawNode.id;
+    drawWay.activeID = getSet(drawWay, () => _drawNode && _drawNode.id, () => {
         // no assign
-        return drawWay;
-    };
+    });
 
 
-    return utilRebind(drawWay, dispatch, 'on');
+    drawWay.on = utilBindDispatch(drawWay, dispatch);
+    return drawWay;
 }

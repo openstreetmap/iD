@@ -18,6 +18,7 @@ import { uiCombobox } from '../combobox';
 import { uiSection } from '../section';
 import { utilDisplayName, utilDisplayType, utilHighlightEntities, utilNoAuto, utilUniqueDomId } from '../../util';
 import { prefs } from '../../core';
+import { getSet } from '../../util/class';
 
 
 export function uiSectionRawMemberEditor(context) {
@@ -47,7 +48,11 @@ export function uiSectionRawMemberEditor(context) {
         d3_event.preventDefault();
 
         // display the loading indicator
-        d3_select(this).classed('loading', true);
+        d3_select(this)
+          .classed('loading', true)
+          .select('svg')
+          .insert('use', 'use')
+          .attr('href', '#iD-loader');
         context.loadEntity(d.id, function() {
             section.reRender();
         });
@@ -238,7 +243,7 @@ export function uiSectionRawMemberEditor(context) {
                     labelLink
                         .append('span')
                         .attr('class', 'member-entity-name')
-                        .text(function(d) { return utilDisplayName(d.member, { hideRef: true }); });
+                        .text(function(d) { return utilDisplayName(d.member, { hideRef: d.type === 'relation' }); });
 
                     label
                         .append('button')
@@ -437,11 +442,7 @@ export function uiSectionRawMemberEditor(context) {
         }
     }
 
-    section.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
-        _entityIDs = val;
-        return section;
-    };
+    section.entityIDs = getSet(section, () => _entityIDs, _ => _entityIDs = _);
 
 
     return section;

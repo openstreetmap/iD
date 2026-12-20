@@ -4,7 +4,7 @@ import { prefs } from './preferences';
 import { coreDifference } from './difference';
 import { geoExtent } from '../geo/extent';
 import { modeSelect } from '../modes/select';
-import { utilArrayChunk, utilArrayDifference, utilArrayGroupBy, utilArrayIntersection, utilArrayUnion, utilEntityAndDeepMemberIDs, utilRebind } from '../util';
+import { utilArrayChunk, utilArrayDifference, utilArrayGroupBy, utilArrayIntersection, utilArrayUnion, utilEntityAndDeepMemberIDs, utilBindDispatch } from '../util';
 import * as Validations from '../validations/index';
 
 
@@ -197,7 +197,7 @@ export function coreValidator(context) {
         // In the head cache, only count features that the user is responsible for - #8632
         // For example, a user can undo some work and an issue will still present in the
         // head graph, but we don't want to credit the user for causing that issue.
-        const userModified = (issue.entityIds || []).some(id => _completeDiff.hasOwnProperty(id));
+        const userModified = (issue.entityIds || []).some(id => Object.hasOwn(_completeDiff, id));
         if (opts.what === 'edited' && !userModified) return;   // present in head but user didn't touch it
 
         if (!filter(issue)) return;
@@ -530,7 +530,7 @@ export function coreValidator(context) {
     _headPromise = validateEntitiesAsync(entityIDs, _headCache)
       .then(() => updateResolvedIssues(entityIDs))
       .then(() => dispatch.call('validated'))
-      .catch(() => { /* ignore */ })
+      .catch(console.error)
       .then(() => {
         _headPromise = null;
         if (!_headIsCurrent) {
@@ -608,7 +608,7 @@ export function coreValidator(context) {
     function runValidation(key) {
       const fn = _rules[key];
       if (typeof fn !== 'function') {
-        console.error('no such validation rule = ' + key);  // eslint-disable-line no-console
+        console.error('no such validation rule = ' + key);
         return;
       }
 
@@ -677,7 +677,7 @@ export function coreValidator(context) {
         // Check if the user did something to one of the entities involved in this issue.
         // (This issue could involve multiple entities, e.g. disconnected routable features)
         const issue = _baseCache.issuesByIssueID[issueID];
-        const userModified = (issue.entityIds || []).some(id => _completeDiff.hasOwnProperty(id));
+        const userModified = (issue.entityIds || []).some(id => Object.hasOwn(_completeDiff, id));
 
         if (userModified && !_headCache.issuesByIssueID[issueID]) {  // issue seems fixed
           _resolvedIssueIDs.add(issueID);
@@ -741,7 +741,7 @@ export function coreValidator(context) {
 
     cache.queuePromise = processQueue(cache)
       .then(() => revalidateProvisionalEntities(cache))
-      .catch(() => { /* ignore */ })
+      .catch(console.error)
       .finally(() => cache.queuePromise = null);
 
     return cache.queuePromise;
@@ -803,7 +803,8 @@ export function coreValidator(context) {
   }
 
 
-  return utilRebind(validator, dispatch, 'on');
+  validator.on = utilBindDispatch(validator, dispatch);
+  return validator;
 }
 
 

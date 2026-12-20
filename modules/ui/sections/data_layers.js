@@ -12,6 +12,7 @@ import { modeBrowse } from '../../modes/browse';
 import { uiCmd } from '../cmd';
 import { uiSection } from '../section';
 import { uiSettingsCustomData } from '../settings/custom_data';
+import { utilIsDrawing } from '../../util';
 
 export function uiSectionDataLayers(context) {
 
@@ -51,7 +52,7 @@ export function uiSectionDataLayers(context) {
     function setLayer(which, enabled) {
         // Don't allow layer changes while drawing - #6584
         var mode = context.mode();
-        if (mode && /^draw/.test(mode.id)) return;
+        if (mode && utilIsDrawing(mode.id)) return;
 
         var layer = layers.layer(which);
         if (layer) {
@@ -97,7 +98,7 @@ export function uiSectionDataLayers(context) {
                     d3_select(this)
                         .call(uiTooltip()
                             .title(() => t.append('map_data.layers.' + d.id + '.tooltip'))
-                            .keys([uiCmd('⌥' + t('area_fill.wireframe.key'))])
+                            .keys(() => [uiCmd('⌥' + t('area_fill.wireframe.key'))])
                             .placement('bottom')
                         );
                 } else {
@@ -256,7 +257,7 @@ export function uiSectionDataLayers(context) {
             .append('label')
             .each(function(d) {
                 d3_select(this).call(
-                    uiTooltip().title(d.tooltip).placement('top')
+                    uiTooltip().title(() => d.tooltip).placement('top')
                 );
             });
 
@@ -403,7 +404,7 @@ export function uiSectionDataLayers(context) {
             .append('label')
             .call(uiTooltip()
                 .title(() => t.append('map_data.history_panel.tooltip'))
-                .keys([uiCmd('⌘⇧' + t('info_panels.history.key'))])
+                .keys(() => [uiCmd('⌘⇧' + t('info_panels.history.key'))])
                 .placement('top')
             );
 
@@ -425,7 +426,7 @@ export function uiSectionDataLayers(context) {
             .append('label')
             .call(uiTooltip()
                 .title(() => t.append('map_data.measurement_panel.tooltip'))
-                .keys([uiCmd('⌘⇧' + t('info_panels.measurement.key'))])
+                .keys(() => [uiCmd('⌘⇧' + t('info_panels.measurement.key'))])
                 .placement('top')
             );
 

@@ -349,83 +349,6 @@ describe('iD.presetIndex', function () {
     });
 
 
-    describe.skip('#fromExternal', function () {
-        var _server;
-        var presetData = {
-            presets: {
-                '8bc64d6d': {
-                    'name': 'Surf Shop',
-                    'geometry': ['area', 'point'],
-                    'fields': ['2161a712'],
-                    'tags': { 'amenity': 'shop', 'shop:type': 'surf' },
-                    'matchScore': 0.99
-                }
-            },
-            'fields': {
-                '2161a712': {
-                    'key': 'building',
-                    'label': 'Building',
-                    'type': 'text'
-                }
-            }
-        };
-
-        beforeEach(function () {
-            _server = window.fakeFetch().create();
-        });
-
-        afterEach(function () {
-            _server.restore();
-        });
-
-        it('builds presets w/external sources set to addable', function () {
-            var surfShop = new iD.osmNode({ tags: { amenity: 'shop', 'shop:type': 'surf' } });
-            var graph = new iD.coreGraph([surfShop]);
-            var url = 'https://fakemaprules.io/fake.json';
-
-            // no external presets yet
-            expect(iD.presetIndex().match(surfShop, graph).id).toEqual('point');
-
-            // reset graph...
-            graph = new iD.coreGraph([surfShop]);
-
-            // add the validations query param...
-            iD.presetIndex().fromExternal(url, function (externalPresets) {
-                expect(externalPresets.match(surfShop, graph).id).toEqual('8bc64d6d');
-            });
-
-            _server.respondWith('GET', /fake\.json/,
-                [200, { 'Content-Type': 'application/json' }, JSON.stringify(presetData)]
-            );
-            _server.respond();
-        });
-
-        it('makes only the external presets initially addable', function () {
-            var url = 'https://fakemaprules.io/fake.json';
-
-            iD.presetIndex().fromExternal(url, function(externalPresets) {
-                var external = externalPresets.collection.reduce(function(presets, preset) {
-                    if (!preset.hasOwnProperty('members') && preset.addable()) {
-                        presets.push(preset.id);
-                    }
-                    return presets;
-                }, []);
-
-                var morePresetKeys = Object.keys(presetData.presets);
-                expect(morePresetKeys.length).toEqual(external.length);
-
-                morePresetKeys.forEach(function(presetID) {
-                    expect(external.indexOf(presetID)).toBeGreaterThanOrEqual(0);
-                });
-            });
-
-            _server.respondWith('GET', /fake\.json/,
-                [200, { 'Content-Type': 'application/json' }, JSON.stringify(presetData)]
-            );
-            _server.respond();
-        });
-    });
-
     describe('#merge (field optionsLocationSet)', () => {
         it('resolves optionsLocationSetID for combo field options with a locationSet', () => {
             const testIndex = presetIndex();
@@ -473,10 +396,19 @@ describe('iD.presetIndex', function () {
     });
 
     describe('PresetIndex.recents', () => {
+        let rememberedLocationSetsAt;
+
+        beforeEach(() => {
+            rememberedLocationSetsAt = locationManager.locationSetsAt;
+            locationManager.locationSetsAt = () => new Map(Object.entries({ 'world': 1 }));
+        });
+
+        afterEach(() => {
+            locationManager.locationSetsAt = rememberedLocationSetsAt;
+        });
+
         it('fills all recent slots even when some remembered presets are not available in the current region (#11405)', () => {
             const testIndex = presetIndex();
-
-            locationManager.locationSetsAt = () => new Map(Object.entries({ 'world': 1 }));
 
             const p1 = { id: 'p1', matchGeometry: () => true, locationSetID: 'world' };
             const p2 = { id: 'p2', matchGeometry: () => true, locationSetID: 'us_only' }; // Invalid

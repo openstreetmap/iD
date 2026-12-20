@@ -6,6 +6,7 @@ import { osmSummableTags, osmWayOnlyTags } from '../osm/tags';
 import type { NodeId, RelationId, WayId } from '../osm';
 import type { coreGraph } from '../core';
 import type { Action } from '../core/history';
+import { getSet } from '../util/class';
 
 type HistoryStrategy = 'longest' | 'first';
 
@@ -13,7 +14,7 @@ export interface ActionSplit extends Action {
     getCreatedWayIDs?(): WayId[];
     waysForNode(nodeId: NodeId, graph: coreGraph): osmWay[];
     ways(graph: coreGraph): osmWay[];
-    limitWays(wayIds?: WayId[]): WayId[] | this;
+    limitWays: GetSet<ActionSplit, WayId[]>;
     keepHistoryOn(val?: HistoryStrategy): HistoryStrategy | this;
 }
 
@@ -532,18 +533,9 @@ export function actionSplit(nodeIds: NodeId[], newWayIds?: WayId[]): ActionSplit
     };
 
 
-    action.limitWays = function(val) {
-        if (!arguments.length) return _wayIDs;
-        _wayIDs = val!;
-        return action;
-    };
+    action.limitWays = getSet(action, () => _wayIDs, _ => _wayIDs = _);
 
-
-    action.keepHistoryOn = function(val) {
-        if (!arguments.length) return _keepHistoryOn;
-        _keepHistoryOn = val!;
-        return action;
-    };
+    action.keepHistoryOn = getSet(action, () => _keepHistoryOn, _ => _keepHistoryOn = _);
 
 
     return action;
