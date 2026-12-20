@@ -588,4 +588,81 @@ describe('iD.validations.crossing_ways', function () {
         createWaysWithOneCrossingPoint({ aeroway: 'runway' }, { building: 'hangar' });
         verifySingleCrossingIssue(validate(), null);
     });
+
+    describe('dynamicFixes with multiselection', function() {
+        it('offers and applies culvert quick fix on remaining crossings after adding a first culvert (#10614)', function() {
+            // Waterway crossing two parallel residential roads
+            context.perform(
+                iD.actionAddEntity(new iD.osmNode({ id: 'n-w1', loc: [0, 0] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n-w2', loc: [0.004, 0] })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-water', nodes: ['n-w1', 'n-w2'], tags: { waterway: 'stream' } })),
+
+                iD.actionAddEntity(new iD.osmNode({ id: 'n-r1a', loc: [0.001, -0.001] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n-r1b', loc: [0.001, 0.001] })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-road1', nodes: ['n-r1a', 'n-r1b'], tags: { highway: 'residential' } })),
+
+                iD.actionAddEntity(new iD.osmNode({ id: 'n-r2a', loc: [0.003, -0.001] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n-r2b', loc: [0.003, 0.001] })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-road2', nodes: ['n-r2a', 'n-r2b'], tags: { highway: 'residential' } }))
+            );
+
+            context.enter(iD.modeSelect(context, ['w-water']));
+
+            const validator = iD.validationCrossingWays(context);
+            const firstIssues = validator(context.entity('w-water'), context.graph());
+            expect(firstIssues).toHaveLength(2);
+
+            const firstIssue = firstIssues.find(issue => issue.entityIds.includes('w-road1'));
+            const firstFixes = firstIssue.fixes(context);
+            const culvertFix1 = firstFixes.find(fix => fix.id === 'issues.fix.add_a_culvert.title');
+            expect(culvertFix1).toBeDefined();
+
+            culvertFix1.onClick(context);
+
+            // Selection now contains multiple split segments of the waterway
+            const selectedAfterFirst = context.selectedIDs();
+            expect(selectedAfterFirst.length).toBeGreaterThan(1);
+
+            // Find remaining crossing issue with w-road2 across all selected segments
+            const remainingIssues = selectedAfterFirst.flatMap(id => validator(context.entity(id), context.graph()));
+            expect(remainingIssues).toHaveLength(1);
+            expect(remainingIssues[0].entityIds).toContain('w-road2');
+
+            const secondFixes = remainingIssues[0].fixes(context);
+            const culvertFix2 = secondFixes.find(fix => fix.id === 'issues.fix.add_a_culvert.title');
+            expect(culvertFix2).toBeDefined();
+
+            culvertFix2.onClick(context);
+
+            // All crossings should now be resolved
+            const finalIssues = context.selectedIDs().flatMap(id => validator(context.entity(id), context.graph()));
+            expect(finalIssues).toHaveLength(0);
+        });
+
+        it('does not offer dynamic fixes when both crossing ways are selected', function() {
+            createWaysWithOneCrossingPoint({ highway: 'residential' }, { waterway: 'stream' });
+            const issues = validate();
+            context.enter(iD.modeSelect(context, ['w-1', 'w-2']));
+            expect(issues[0].dynamicFixes(context)).toHaveLength(0);
+        });
+
+        it('offers and applies change-layer fix when multiselection contains only one crossing way', function() {
+            createWaysWithOneCrossingPoint({ highway: 'residential', bridge: 'yes' }, { highway: 'tertiary', bridge: 'yes' });
+            context.perform(
+                iD.actionAddEntity(new iD.osmNode({ id: 'n-extra1', loc: [5, 5] })),
+                iD.actionAddEntity(new iD.osmNode({ id: 'n-extra2', loc: [6, 6] })),
+                iD.actionAddEntity(new iD.osmWay({ id: 'w-extra', nodes: ['n-extra1', 'n-extra2'], tags: { highway: 'residential' } }))
+            );
+
+            const issues = validate();
+            context.enter(iD.modeSelect(context, ['w-1', 'w-extra']));
+
+            const fixes = issues[0].fixes(context);
+            const higherFix = fixes.find(fix => fix.icon === 'iD-icon-up');
+            expect(higherFix).toBeDefined();
+
+            higherFix.onClick(context);
+            expect(context.entity('w-1').tags.layer).toEqual('1');
+        });
+    });
 });

@@ -13,7 +13,7 @@ import { t } from '../core/localizer';
 import { utilDisplayLabel } from '../util/utilDisplayLabel';
 import { validationIssue, validationIssueFix } from '../core/validation';
 import type { CreateValidator, Validator } from '../core/validation/models';
-import type { OsmEntity, osmWay, WayId } from '../osm';
+import type { EntityId, OsmEntity, osmWay, WayId } from '../osm';
 import type { coreGraph, coreTree } from '../core';
 import type { Vec2 } from '../geo/vector';
 import type { Action } from '../core/history';
@@ -462,10 +462,10 @@ export const validationCrossingWays: CreateValidator = (context) => {
             hash: uniqueID,
             loc: crossing.crossPoint,
             dynamicFixes: function(context) {
-                var mode = context.mode();
-                if (!mode || mode.id !== 'select' || mode.selectedIDs!().length !== 1) return [];
+                var selectedID = getSelectedIssueEntityID(context, this.entityIds);
+                if (!selectedID) return [];
 
-                var selectedIndex = this.entityIds[0] === mode.selectedIDs!()[0] ? 0 : 1;
+                var selectedIndex = this.entityIds[0] === selectedID ? 0 : 1;
                 var selectedFeatureType = this.data!.featureTypes[selectedIndex];
                 var otherFeatureType = this.data!.featureTypes[selectedIndex === 0 ? 1 : 0];
 
@@ -489,8 +489,8 @@ export const validationCrossingWays: CreateValidator = (context) => {
                     featureType1 === 'building' ||
                     featureType2 === 'building')  {
 
-                    fixes.push(makeChangeLayerFix('higher'));
-                    fixes.push(makeChangeLayerFix('lower'));
+                    fixes.push(makeChangeLayerFix('higher', this.entityIds));
+                    fixes.push(makeChangeLayerFix('lower', this.entityIds));
 
                 // can only add bridge/tunnel if both features are lines
                 } else if (context.graph().geometry(this.entityIds[0]) === 'line' &&
@@ -549,10 +549,8 @@ export const validationCrossingWays: CreateValidator = (context) => {
                 if (!mode || mode.id !== 'select') return;
 
                 var selectedIDs = mode.selectedIDs!();
-                if (selectedIDs.length !== 1) return;
-
-                var selectedWayID = selectedIDs[0] as WayId;
-                if (!context.hasEntity(selectedWayID)) return;
+                var selectedWayID = getSelectedIssueEntityID(context, this.issue!.entityIds) as WayId | undefined;
+                if (!selectedWayID || !context.hasEntity(selectedWayID)) return;
 
                 var resultWayIDs = [selectedWayID];
 
@@ -738,7 +736,8 @@ export const validationCrossingWays: CreateValidator = (context) => {
                 };
 
                 context.perform(action, t('issues.fix.' + fixTitleID + '.annotation'));
-                context.enter(modeSelect(context, resultWayIDs));
+                var nextSelectedIDs = [...new Set([...selectedIDs, ...resultWayIDs])];
+                context.enter(modeSelect(context, nextSelectedIDs));
             }
         });
     }
@@ -800,21 +799,23 @@ export const validationCrossingWays: CreateValidator = (context) => {
         return fix;
     }
 
-    function getSelectedFeature() {
-        const mode = context.mode();
+    function getSelectedIssueEntityID(ctx: iD.Context, entityIds: EntityId[]): EntityId | undefined {
+        const mode = ctx.mode();
         if (!mode || mode.id !== 'select') return undefined;
 
-        const selectedIDs = mode.selectedIDs!();
-        if (selectedIDs.length !== 1) return undefined;
+        const matchingIDs = mode.selectedIDs!().filter(id => entityIds.includes(id));
+        if (matchingIDs.length !== 1) return undefined;
 
-        const selectedID = selectedIDs[0];
-
-        const entity = context.hasEntity(selectedID);
-        return entity;
+        return matchingIDs[0];
     }
 
-    function makeChangeLayerFix(higherOrLower: 'higher' | 'lower') {
-        const selectedFeature = getSelectedFeature()!;
+    function getSelectedFeature(ctx: iD.Context, entityIds: EntityId[]) {
+        const selectedID = getSelectedIssueEntityID(ctx, entityIds);
+        return selectedID ? ctx.hasEntity(selectedID) : undefined;
+    }
+
+    function makeChangeLayerFix(higherOrLower: 'higher' | 'lower', entityIds: EntityId[]) {
+        const selectedFeature = getSelectedFeature(context, entityIds)!;
         return new validationIssueFix<Data>({
             id: selectedFeature.id,
             icon: 'iD-icon-' + (higherOrLower === 'higher' ? 'up' : 'down'),
@@ -827,14 +828,8 @@ export const validationCrossingWays: CreateValidator = (context) => {
                 : t.append('issues.fix.tag_this_as_' + higherOrLower + '.title'),
 
             onClick: function(context) {
-                const entity = getSelectedFeature();
+                const entity = getSelectedFeature(context, this.issue!.entityIds);
                 if (!entity) return;
-                const selectedID = entity.id;
-
-
-                if (!this.issue!.entityIds.some(function(entityId) {
-                    return entityId === selectedID;
-                })) return;
 
                 var tags = { ...entity.tags };   // shallow copy
                 var layer = tags.layer && Number(tags.layer);
