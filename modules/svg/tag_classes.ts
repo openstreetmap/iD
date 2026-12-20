@@ -131,14 +131,15 @@ export function svgTagClasses<T>() {
         if ((primary === 'highway' && !osmPathHighwayTagValues[t.highway]) || primary === 'aeroway') {
             if (t.highway !== 'track') { // tracks are styled by grade and not surface
                 let surface = 'paved';
-                for (const k in t) {
+                for (const k of Object.keys(osmPavedTags)) {
                     const v = t[k];
-                    if (k in osmPavedTags) {
-                        surface = osmPavedTags[k][v] ? 'paved' : 'unpaved';
-                    }
+                    if (!v) continue;
                     if (k in osmSemipavedTags && !!osmSemipavedTags[k][v]) {
                         surface = 'semipaved';
+                    } else {
+                        surface = osmPavedTags[k][v] ? 'paved' : 'unpaved';
                     }
+                    break;
                 }
                 classes.push('tag-' + surface);
             } else {

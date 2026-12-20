@@ -185,6 +185,44 @@ describe('iD.svgTagClasses', function () {
             expect(selection.classed('tag-unpaved')).toBe(false);
         });
 
+        it('prioritizes surface over tracktype regardless of tag order', function() {
+            selection
+                .datum(new iD.osmWay({tags: {highway: 'service', surface: 'asphalt', tracktype: 'grade2'}}))
+                .call(iD.svgTagClasses());
+            expect(selection.classed('tag-paved')).toBe(true);
+            expect(selection.classed('tag-unpaved')).toBe(false);
+
+            selection
+                .datum(new iD.osmWay({tags: {highway: 'service', tracktype: 'grade2', surface: 'asphalt'}}))
+                .call(iD.svgTagClasses());
+            expect(selection.classed('tag-paved')).toBe(true);
+            expect(selection.classed('tag-unpaved')).toBe(false);
+
+            selection
+                .datum(new iD.osmWay({tags: {highway: 'service', surface: 'dirt', tracktype: 'grade1'}}))
+                .call(iD.svgTagClasses());
+            expect(selection.classed('tag-unpaved')).toBe(true);
+            expect(selection.classed('tag-paved')).toBe(false);
+
+            selection
+                .datum(new iD.osmWay({tags: {highway: 'service', tracktype: 'grade1', surface: 'dirt'}}))
+                .call(iD.svgTagClasses());
+            expect(selection.classed('tag-unpaved')).toBe(true);
+            expect(selection.classed('tag-paved')).toBe(false);
+
+            selection
+                .datum(new iD.osmWay({tags: {highway: 'service', surface: 'paving_stones', tracktype: 'grade1'}}))
+                .call(iD.svgTagClasses());
+            expect(selection.classed('tag-semipaved')).toBe(true);
+            expect(selection.classed('tag-paved')).toBe(false);
+
+            selection
+                .datum(new iD.osmWay({tags: {highway: 'service', tracktype: 'grade1', surface: 'paving_stones'}}))
+                .call(iD.svgTagClasses());
+            expect(selection.classed('tag-semipaved')).toBe(true);
+            expect(selection.classed('tag-paved')).toBe(false);
+        });
+
         it('does not add tag-paved/tag-unpaved for highway=track regardless of surface tagging', function() {
             selection
                 .datum(new iD.osmWay({tags: {highway: 'track'}})) // i.e. implied unpaved
