@@ -55,6 +55,19 @@ export function uiCommit(context) {
         // Initialize changeset if one does not exist yet.
         if (!context.changeset) initChangeset();
 
+        context.validator()
+            .on('validated.commit', function() {
+                if (_selection && !_selection.empty() && _selection.node().isConnected) {
+                    _selection.call(render);
+                } else {
+                    context.validator().on('validated.commit', null);
+                }
+            });
+
+        if (context.validator().isValidating()) {
+            context.validator().validate();
+        }
+
         selection.call(render);
     }
 
@@ -460,6 +473,10 @@ export function uiCommit(context) {
                 changesetElements,
                 maxChangesetElements,
             });
+        }
+
+        if (context.validator().isValidating()) {
+            return t.append('commit.validating_message');
         }
 
         var errors = context.validator()

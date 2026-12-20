@@ -101,8 +101,6 @@ export function uiSectionChanges(context) {
         var changeset = new osmChangeset().update({ id: undefined });
         var changes = history.changes(actionDiscardTags(history.difference(), _discardTags));
 
-        delete changeset.id;  // Export without chnageset_id
-
         var data = JXON.stringify(changeset.osmChangeJXON(changes));
         var blob = new Blob([data], {type: 'text/xml;charset=utf-8;'});
         var fileName = 'changes.osc';

@@ -165,4 +165,25 @@ describe('iD.coreValidator', function() {
         issues = validator.getIssues();
         expect(issues).toHaveLength(1);
     });
+
+    it('reports isValidating() accurately before, during, and after validate() (#9553)', async () => {
+        var validator = new iD.coreValidator(context);
+        validator.init();
+        expect(validator.isValidating()).toBe(false);
+
+        createInvalidWay();
+        expect(validator.isValidating()).toBe(true);
+
+        var statesDuringEvent = [];
+        validator.on('validated.test', function() {
+            statesDuringEvent.push(validator.isValidating());
+        });
+
+        var prom = validator.validate();
+        expect(validator.isValidating()).toBe(true);
+        await prom;
+
+        expect(validator.isValidating()).toBe(false);
+        expect(statesDuringEvent[statesDuringEvent.length - 1]).toBe(false);
+    });
 });

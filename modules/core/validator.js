@@ -119,6 +119,7 @@ export function coreValidator(context) {
     _headCache = validationCache('head');
     _completeDiff = {};
     _headIsCurrent = false;
+    _headPromise = null;
   }
 
 
@@ -459,6 +460,17 @@ export function coreValidator(context) {
   };
 
 
+  // `isValidating()`
+  // Returns `true` if head graph validation is currently running or has not yet caught up to the current graph.
+  //
+  validator.isValidating = () => {
+    const currGraph = context.graph();
+    return Boolean(_headPromise) ||
+      (Boolean(_headCache.graph) && _headCache.graph !== currGraph) ||
+      (!_headCache.graph && currGraph !== context.history().base());
+  };
+
+
   // `validate()`
   // Validates anything that has changed in the head graph since the last time it was run.
   // (head graph contains user's edits)
@@ -477,15 +489,17 @@ export function coreValidator(context) {
     const prevGraph = _headCache.graph;
     const currGraph = context.graph();
 
+    if (_headPromise) {         // Validation already in process
+      if (currGraph !== prevGraph) {
+        _headIsCurrent = false;   // We will need to catch up after the validation promise fulfills
+      }
+      return _headPromise;
+    }
+
     if (currGraph === prevGraph) {   // _headCache.graph is current - we are caught up
       _headIsCurrent = true;
       dispatch.call('validated');
       return Promise.resolve();
-    }
-
-    if (_headPromise) {         // Validation already in process, but we aren't caught up to current
-      _headIsCurrent = false;   // We will need to catch up after the validation promise fulfills
-      return _headPromise;
     }
 
     // If we get here, its time to start validating stuff.
@@ -496,6 +510,7 @@ export function coreValidator(context) {
     const entityIDs = _headCache.withAllRelatedEntities(diff);  // expand set
 
     if (!entityIDs.size) {
+      _headIsCurrent = true;
       dispatch.call('validated');
       return Promise.resolve();
     }
@@ -527,16 +542,20 @@ export function coreValidator(context) {
         symDiff.forEach(id => entityIDs.add(id));
       });
 
-    _headPromise = validateEntitiesAsync(entityIDs, _headCache)
+    _headIsCurrent = true;
+    const promise = validateEntitiesAsync(entityIDs, _headCache)
       .then(() => updateResolvedIssues(entityIDs))
-      .then(() => dispatch.call('validated'))
       .catch(console.error)
       .then(() => {
-        _headPromise = null;
-        if (!_headIsCurrent) {
+        if (_headPromise === promise) {
+          _headPromise = null;
+        }
+        if (!_headIsCurrent || _headCache.graph !== context.graph()) {
           validator.validate();   // run it again to catch up to current graph
         }
+        dispatch.call('validated');
       });
+    _headPromise = promise;
 
     return _headPromise;
   };
