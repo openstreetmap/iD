@@ -273,4 +273,83 @@ describe('uiCombobox', function() {
         simulateKeypress('↩');
         expect(body.selectAll('.combobox').size()).toEqual(0);
     });
+
+    describe('viewport positioning (#10482)', function() {
+        function mockRects(containerRect, inputRect, comboHeight) {
+            container.node().getBoundingClientRect = () => containerRect;
+            input.node().getBoundingClientRect = () => inputRect;
+            const proto = HTMLElement.prototype;
+            const origGetRect = proto.getBoundingClientRect;
+            proto.getBoundingClientRect = function() {
+                if (this.classList && this.classList.contains('combobox')) {
+                    const maxH = parseFloat(this.style.maxHeight);
+                    const h = Number.isFinite(maxH) ? Math.min(comboHeight, maxH) : comboHeight;
+                    const top = (parseFloat(this.style.top) || 0) + containerRect.top;
+                    return { top: top, bottom: top + h, left: 0, right: 200, width: 200, height: h };
+                }
+                return origGetRect.call(this);
+            };
+            return () => {
+                proto.getBoundingClientRect = origGetRect;
+            };
+        }
+
+        it('opens below the input when there is enough space below', function() {
+            const restore = mockRects(
+                { top: 0, bottom: 600, left: 0, right: 400, width: 400, height: 600 },
+                { top: 100, bottom: 130, left: 10, right: 210, width: 200, height: 30 },
+                200
+            );
+            try {
+                input.call(combobox.data(data));
+                focusTypeahead(input);
+                simulateKeypress('↓');
+
+                const combo = container.select('.combobox');
+                expect(combo.classed('combobox-above')).toBe(false);
+                expect(combo.style('top')).toBe('130px');
+            } finally {
+                restore();
+            }
+        });
+
+        it('opens above the input when near the bottom edge of the viewport', function() {
+            const restore = mockRects(
+                { top: 0, bottom: 600, left: 0, right: 400, width: 400, height: 600 },
+                { top: 520, bottom: 550, left: 10, right: 210, width: 200, height: 30 },
+                200
+            );
+            try {
+                input.call(combobox.data(data));
+                focusTypeahead(input);
+                simulateKeypress('↓');
+
+                const combo = container.select('.combobox');
+                expect(combo.classed('combobox-above')).toBe(true);
+                expect(combo.style('top')).toBe('320px');
+            } finally {
+                restore();
+            }
+        });
+
+        it('constrains max-height when space above is still smaller than the dropdown', function() {
+            const restore = mockRects(
+                { top: 0, bottom: 230, left: 0, right: 400, width: 400, height: 230 },
+                { top: 150, bottom: 180, left: 10, right: 210, width: 200, height: 30 },
+                245
+            );
+            try {
+                input.call(combobox.data(data));
+                focusTypeahead(input);
+                simulateKeypress('↓');
+
+                const combo = container.select('.combobox');
+                expect(combo.classed('combobox-above')).toBe(true);
+                expect(combo.style('top')).toBe('0px');
+                expect(combo.style('max-height')).toBe('150px');
+            } finally {
+                restore();
+            }
+        });
+    });
 });

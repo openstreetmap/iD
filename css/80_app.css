@@ -2471,6 +2471,11 @@ div.combobox {
 div.combobox:has(.has-description) {
     max-height: 400px;
 }
+div.combobox.combobox-above {
+    box-shadow: 0 -4px 10px 1px rgba(0,0,0,.2);
+    margin-top: 1px;
+    border-radius: 4px 4px 0 0;
+}
 
 .combobox a {
     display: block;

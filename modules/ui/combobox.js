@@ -439,7 +439,29 @@ export function uiCombobox(context, klass) {
             combo
                 .style('left', (rect.left + 5 - containerRect.left) + 'px')
                 .style('width', (rect.width - 10) + 'px')
-                .style('top', (rect.height + rect.top - containerRect.top) + 'px');
+                .style('max-height', null);
+
+            var comboHeight = combo.node().getBoundingClientRect().height;
+            var spaceBelow = containerRect.bottom - rect.bottom;
+            var spaceAbove = rect.top - containerRect.top;
+            var openAbove = comboHeight > spaceBelow && spaceAbove > spaceBelow;
+
+            if (openAbove) {
+                if (comboHeight > spaceAbove && spaceAbove > 0) {
+                    combo.style('max-height', spaceAbove + 'px');
+                    comboHeight = spaceAbove;
+                }
+                combo
+                    .classed('combobox-above', true)
+                    .style('top', Math.max(0, rect.top - containerRect.top - comboHeight) + 'px');
+            } else {
+                if (comboHeight > spaceBelow && spaceBelow > 0) {
+                    combo.style('max-height', spaceBelow + 'px');
+                }
+                combo
+                    .classed('combobox-above', false)
+                    .style('top', (rect.height + rect.top - containerRect.top) + 'px');
+            }
         }
 
 
