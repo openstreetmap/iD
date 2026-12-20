@@ -97,4 +97,70 @@ describe('iD.uiSectionBackgroundList', function () {
             context.background().findSource = originalFindSource;
         }
     });
+
+    it('reverts radio selection when canceling the custom background modal (#8154)', function () {
+        const customSource = context.background().findSource('custom');
+        customSource.template('');
+
+        const noneSource = context.background().findSource('none');
+        const originalShowsLayer = context.background().showsLayer;
+        context.background().showsLayer = (d) => d && d.id === noneSource.id;
+
+        try {
+            const section = iD.uiSectionBackgroundList(context);
+            const selection = container.append('div').call(section.render);
+
+            const noneRadio = selection.select('input[type="radio"][value="none"]');
+            const customRadio = selection.select('input[type="radio"][value="custom"]');
+            expect(noneRadio.property('checked')).toBe(true);
+            expect(customRadio.property('checked')).toBe(false);
+
+            // Simulate user clicking the custom background radio option
+            customRadio.property('checked', true);
+            iD.utilTriggerEvent(customRadio, 'change');
+
+            const modal = container.select('.modal');
+            expect(modal.size()).toEqual(1);
+
+            // Click Cancel without entering a URL
+            const cancelButton = modal.select('.modal-section.buttons .cancel-button');
+            expect(cancelButton.size()).toEqual(1);
+            iD.utilTriggerEvent(cancelButton, 'click');
+
+            // Radio selection should revert to the active ('none') background
+            expect(noneRadio.property('checked')).toBe(true);
+            expect(customRadio.property('checked')).toBe(false);
+        } finally {
+            context.background().showsLayer = originalShowsLayer;
+        }
+    });
+
+    it('reverts radio selection when closing the custom background modal with the close button (#8154)', function () {
+        const customSource = context.background().findSource('custom');
+        customSource.template('');
+
+        const noneSource = context.background().findSource('none');
+        const originalShowsLayer = context.background().showsLayer;
+        context.background().showsLayer = (d) => d && d.id === noneSource.id;
+
+        try {
+            const section = iD.uiSectionBackgroundList(context);
+            const selection = container.append('div').call(section.render);
+
+            const noneRadio = selection.select('input[type="radio"][value="none"]');
+            const customRadio = selection.select('input[type="radio"][value="custom"]');
+
+            customRadio.property('checked', true);
+            iD.utilTriggerEvent(customRadio, 'change');
+
+            const closeButton = container.select('.modal button.close');
+            expect(closeButton.size()).toEqual(1);
+            iD.utilTriggerEvent(closeButton, 'click');
+
+            expect(noneRadio.property('checked')).toBe(true);
+            expect(customRadio.property('checked')).toBe(false);
+        } finally {
+            context.background().showsLayer = originalShowsLayer;
+        }
+    });
 });

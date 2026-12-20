@@ -9,7 +9,7 @@ import { utilSanitizeHTML } from '../../util/sanitize';
 
 
 export function uiSettingsCustomBackground() {
-    var dispatch = d3_dispatch('change');
+    var dispatch = d3_dispatch('change', 'cancel');
 
     function render(selection) {
         // keep separate copies of original and current settings
@@ -93,6 +93,15 @@ ${localizer.t_html('settings.custom_background.instructions.license_disclaimer')
         }
 
 
+        var _saved = false;
+        var origClose = modal.close;
+        modal.close = function() {
+            origClose();
+            if (!_saved) {
+                dispatch.call('cancel');
+            }
+        };
+
         // restore the original template
         function clickCancel() {
             textSection.select('.field-template').property('value', _origSettings.template);
@@ -103,6 +112,7 @@ ${localizer.t_html('settings.custom_background.instructions.license_disclaimer')
 
         // accept the current template
         function clickSave() {
+            _saved = true;
             _currSettings.template = textSection.select('.field-template').property('value');
             prefs('background-custom-template', _currSettings.template);
             this.blur();

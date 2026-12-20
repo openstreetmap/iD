@@ -16,7 +16,10 @@ export function uiSectionBackgroundList(context) {
     var _backgroundList = d3_select(null);
 
     var _settingsCustomBackground = uiSettingsCustomBackground(context)
-        .on('change', customChanged);
+        .on('change', customChanged)
+        .on('cancel', function() {
+            _backgroundList.call(updateLayerSelections);
+        });
 
     var section = uiSection('background-list', context)
         .label(() => t.append('background.backgrounds'))

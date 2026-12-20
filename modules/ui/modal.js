@@ -58,12 +58,12 @@ export function uiModal(selection, blocking) {
       .append('button')
       .attr('class', 'close')
       .attr('title', t('icons.close'))
-      .on('click', shaded.close)
+      .on('click', () => shaded.close())
       .call(svgIcon('#iD-icon-close'));
 
     keybinding
-      .on('⌫', shaded.close)
-      .on('⎋', shaded.close);
+      .on('⌫', () => shaded.close())
+      .on('⎋', () => shaded.close());
 
     d3_select(document)
       .call(keybinding);
