@@ -1,3 +1,4 @@
+import { select as d3_select } from 'd3-selection';
 import { fn } from '@vitest/spy';
 import fetchMock from 'fetch-mock';
 import { setTimeout } from 'node:timers/promises';
@@ -165,6 +166,87 @@ describe('iD.serviceStreetside', function() {
 
             var res = streetside.sequences(context.projection);
             expect(res).toEqual([seq.geojson]);
+        });
+    });
+
+    describe('#selectImage', function() {
+        it('does not persist zoomed-in hfov/pitch to subsequent bubbles after toggling high resolution (#10973)', async () => {
+            const container = d3_select('body').append('div').attr('class', 'id-container');
+            const wrapper = container.append('div').attr('class', 'photoviewer').append('div').attr('class', 'ms-wrapper');
+            wrapper.append('div').attr('class', 'photo-attribution');
+            const canvasWrap = wrapper.append('div').attr('id', 'ideditor-stitcher-canvases');
+            ['01', '02', '03', '10', '11', '12'].forEach(face => {
+                canvasWrap.append('canvas').attr('id', 'ideditor-canvas' + face);
+            });
+            context.container(container);
+
+            const addedScenes = [];
+            const mockViewer = {
+                getYaw: () => 120,
+                getPitch: () => 20,
+                getHfov: () => 15,
+                addScene: (id, opts) => {
+                    addedScenes.push({ id, opts: { ...opts } });
+                    return mockViewer;
+                },
+                loadScene: () => mockViewer,
+                removeScene: () => mockViewer,
+                resize: () => {}
+            };
+
+            const origPannellum = window.pannellum;
+            const origImage = window.Image;
+            const origToDataURL = HTMLCanvasElement.prototype.toDataURL;
+            HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,';
+            window.pannellum = {
+                viewer: (_el, opts) => {
+                    const firstId = opts.default.firstScene;
+                    addedScenes.push({ id: firstId, opts: { ...opts.scenes[firstId] } });
+                    return mockViewer;
+                }
+            };
+            window.Image = class MockImage {
+                setAttribute() {}
+                get src() { return ''; }
+                set src(_val) {
+                    queueMicrotask(() => this.onerror?.());
+                }
+            };
+
+            try {
+                const bubble1 = { key: 'b1', loc: [10, 0], ca: 90, imageUrl: 'https://example.com/{faceId}/{tileId}.jpg', pano: true, sequenceKey: 's1' };
+                const bubble2 = { key: 'b2', loc: [10.001, 0], ca: 90, imageUrl: 'https://example.com/{faceId}/{tileId}.jpg', pano: true, sequenceKey: 's1' };
+                streetside.cache().bubbles.points.b1 = bubble1;
+                streetside.cache().bubbles.points.b2 = bubble2;
+
+                // 1. Open first bubble
+                streetside.selectImage(context, 'b1');
+                await setTimeout(20);
+                expect(addedScenes.length).toBeGreaterThanOrEqual(1);
+
+                // 2. Toggle high resolution while zoomed in (hfov=15, pitch=20, yaw=120)
+                const hiresCheckbox = container.select('.streetside-hires input[type="checkbox"]');
+                expect(hiresCheckbox.size()).toBe(1);
+                iD.utilTriggerEvent(hiresCheckbox, 'click');
+                await setTimeout(20);
+
+                const hiresScene = addedScenes[addedScenes.length - 1];
+                expect(hiresScene.opts.hfov).toBe(15);
+                expect(hiresScene.opts.pitch).toBe(20);
+
+                // 3. Navigate to next bubble -> hfov/pitch should NOT stay stuck at 15 / 20
+                streetside.selectImage(context, 'b2');
+                await setTimeout(20);
+
+                const nextScene = addedScenes[addedScenes.length - 1];
+                expect(nextScene.opts.hfov).toBe(45);
+                expect(nextScene.opts.pitch).toBeUndefined();
+            } finally {
+                window.pannellum = origPannellum;
+                window.Image = origImage;
+                HTMLCanvasElement.prototype.toDataURL = origToDataURL;
+                container.remove();
+            }
         });
     });
 

@@ -476,7 +476,7 @@ export default new class BingStreetside implements IStreetSide {
   }
 
 
-  initViewer() {
+  initViewer(sceneOptions: Pannellum.ConfigOptions = _sceneOptions) {
     if (!window.pannellum) return;
     if (_pannellumViewer) return;
 
@@ -487,7 +487,7 @@ export default new class BingStreetside implements IStreetSide {
       'default': { firstScene: sceneID },
       scenes: {}
     };
-    options.scenes[sceneID] = _sceneOptions;
+    options.scenes[sceneID] = sceneOptions;
 
     _pannellumViewer = window.pannellum.viewer('ideditor-viewer-streetside', options);
   }
@@ -737,7 +737,7 @@ export default new class BingStreetside implements IStreetSide {
   /**
    * selectImage().
    */
-  selectImage(context: coreContext, key: string) {
+  selectImage(context: coreContext, key: string, viewstate?: { yaw?: number; pitch?: number; hfov?: number }) {
     let that = this;
 
     let d = this.cachedImage(key);
@@ -783,14 +783,13 @@ export default new class BingStreetside implements IStreetSide {
         _resolution = _hires ? 1024 : 512;
         wrap.call(setupCanvas, true);
 
-        let viewstate = {
+        const viewstate = _pannellumViewer ? {
           yaw: _pannellumViewer.getYaw(),
           pitch: _pannellumViewer.getPitch(),
           hfov: _pannellumViewer.getHfov()
-        };
+        } : undefined;
 
-        _sceneOptions = Object.assign(_sceneOptions, viewstate);
-        that.selectImage(context, d.key)
+        that.selectImage(context, d.key, viewstate)
           .showViewer(context);
       });
 
@@ -860,15 +859,16 @@ export default new class BingStreetside implements IStreetSide {
 
     loadFaces(faces)
       .then(function() {
+        const sceneOptions = viewstate ? { ..._sceneOptions, ...viewstate } : { ..._sceneOptions };
 
         if (!_pannellumViewer) {
-          that.initViewer();
+          that.initViewer(sceneOptions);
         } else {
           // make a new scene
           _currScene += 1;
           let sceneID = _currScene.toString();
           _pannellumViewer
-            .addScene(sceneID, _sceneOptions)
+            .addScene(sceneID, sceneOptions)
             .loadScene(sceneID);
 
           // remove previous scene
