@@ -265,6 +265,30 @@ describe('iD.serviceKartaview', function() {
                 }
             }]);
         });
+
+        it('sets captured_at and captured_by when sequence images do not start at index 0', function() {
+            var features = [
+                { minX: 10, minY: 0, maxX: 10, maxY: 0, data: { key: '5', loc: [10,0], ca: 90, sequence_id: '100', sequence_index: 5, captured_at: '2021-06-15 12:00:00', captured_by: 'mapper' } },
+                { minX: 10, minY: 0, maxX: 10, maxY: 0, data: { key: '6', loc: [10,0.001], ca: 90, sequence_id: '100', sequence_index: 6, captured_at: '2021-06-15 12:00:05', captured_by: 'mapper' } }
+            ];
+
+            kartaview.cache().images.rtree.load(features);
+            var sparseImages = [];
+            sparseImages[5] = features[0].data;
+            sparseImages[6] = features[1].data;
+            kartaview.cache().sequences['100'] = { rotation: 0, images: sparseImages };
+
+            var res = kartaview.sequences(context.projection);
+            expect(res).toEqual([{
+                type: 'LineString',
+                coordinates: [[10,0], [10,0.001]],
+                properties: {
+                    captured_at: '2021-06-15 12:00:00',
+                    captured_by: 'mapper',
+                    key: '100'
+                }
+            }]);
+        });
     });
 
     describe('#selectedImage', function() {

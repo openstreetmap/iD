@@ -263,16 +263,18 @@ export default new class Kartaview implements IStreetSide {
         Object.keys(sequenceKeys)
             .forEach(function(sequenceKey) {
                 var seq = _oscCache.sequences[sequenceKey];
-                var images = seq && seq.images;
+                var images = seq && seq.images && seq.images.filter(Boolean);
 
-                if (images) {
+                if (images && images.length) {
+                    var firstWithDate = images.find(function (d) { return d.captured_at; });
+                    var firstWithUser = images.find(function (d) { return d.captured_by; });
                     lineStrings.push({
                         // note: this looks like geojson, but it's not. It's missing the 'geometry' subproperty
                         type: 'LineString',
-                        coordinates: images.map(function (d) { return d.loc; }).filter(Boolean),
+                        coordinates: images.map(function (d) { return d.loc; }),
                         properties: {
-                            captured_at: images[0] ? images[0].captured_at: null,
-                            captured_by: images[0] ? images[0].captured_by: null,
+                            captured_at: firstWithDate ? firstWithDate.captured_at : images[0].captured_at,
+                            captured_by: firstWithUser ? firstWithUser.captured_by : images[0].captured_by,
                             key: sequenceKey
                         }
                     });
