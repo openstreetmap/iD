@@ -423,6 +423,10 @@ export function rendererMap(context) {
             'select-data': true,
             'select-error': true
         };
+        if (map.notesEditable()) {
+            allowed['add-note'] = true;
+            allowed['drag-note'] = true;
+        }
 
         var mode = context.mode();
         if (mode && !allowed[mode.id]) {

@@ -264,4 +264,43 @@ describe('iD.Map', function() {
             expect(cursor(vertex)).to.match(/cursor\/draw-connect-vertex/);
         });
     });
+
+    describe('editOff / add-note mode (#9429)', function() {
+        afterEach(function() {
+            context.layers().layer('osm').enabled(true);
+            context.layers().layer('notes').enabled(false);
+        });
+
+        it('keeps add-note mode active when disabling the OSM data layer or panning while notes are editable', function() {
+            context.layers().layer('notes').enabled(true);
+            map.zoom(18);
+            context.enter(iD.modeAddNote(context));
+            expect(context.mode().id).toEqual('add-note');
+
+            // Disabling the OSM data layer should not exit add-note mode
+            context.layers().layer('osm').enabled(false);
+            map.pan([0, 0]);
+            expect(context.mode().id).toEqual('add-note');
+
+            // Panning while the OSM data layer is disabled should keep add-note mode active
+            map.pan([10, 10]);
+            expect(context.mode().id).toEqual('add-note');
+
+            // Disabling the notes layer should exit add-note mode
+            context.layers().layer('notes').enabled(false);
+            map.pan([0, 0]);
+            expect(context.mode().id).toEqual('browse');
+        });
+
+        it('still exits OSM drawing modes when disabling the OSM data layer', function() {
+            context.layers().layer('notes').enabled(true);
+            map.zoom(18);
+            context.enter(iD.modeAddPoint(context, { button: 'point', title: 'Point' }));
+            expect(context.mode().id).toEqual('add-point');
+
+            context.layers().layer('osm').enabled(false);
+            map.pan([0, 0]);
+            expect(context.mode().id).toEqual('browse');
+        });
+    });
 });
