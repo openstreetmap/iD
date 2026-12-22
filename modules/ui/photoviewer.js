@@ -19,7 +19,7 @@ export function uiPhotoviewer(context) {
 
     var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
 
-    const addPhotoIdButton = new Set(['mapillary', 'panoramax']);
+    const photoTagServices = ['mapillary', 'panoramax'];
 
     function photoviewer(selection) {
         selection
@@ -67,43 +67,24 @@ export function uiPhotoviewer(context) {
                 buildResizeListener(selection, 'resize', dispatch, { resizeOnY: true })
             );
 
-        // update sett_photo_from_viewer button on selection change and when tags change
-        context.features().on('change.setPhotoFromViewer', function() {
-            setPhotoTagButton();
-        });
-        context.history().on('change.setPhotoFromViewer', function() {
-            setPhotoTagButton();
-        });
+        context.on('enter.setPhotoFromViewer', setPhotoTagButton);
+        context.layers().on('change.setPhotoFromViewer', setPhotoTagButton);
+        context.history().on('change.setPhotoFromViewer', setPhotoTagButton);
+        for (const id of photoTagServices) {
+            services[id]?.event.on('imageChanged.setPhotoFromViewer', setPhotoTagButton);
+        }
 
 
         function setPhotoTagButton() {
-            const service = getServiceId();
-            const isActiveForService = addPhotoIdButton.has(service) &&
-                services[service].isViewerOpen() &&
-                layerEnabled(service) &&
-                context.mode().id === 'select';
+            const service = photoTagServices.find(id => services[id]?.isViewerOpen());
+            const activeImage = services[service]?.getActiveImage();
+            const isActiveForService = activeImage &&
+                context.layers().layer(service)?.enabled() &&
+                context.mode()?.id === 'select';
 
-            renderAddPhotoIdButton(service, isActiveForService);
+            renderAddPhotoIdButton(isActiveForService);
 
-            function layerEnabled(which) {
-                const layers = context.layers();
-                const layer = layers.layer(which);
-                return layer.enabled();
-            }
-
-            function getServiceId() {
-                for (const serviceId in services) {
-                    const service = services[serviceId];
-                    if (typeof service.isViewerOpen === 'function') {
-                        if (service.isViewerOpen()) {
-                            return serviceId;
-                        }
-                    }
-                }
-                return false;
-            }
-
-            function renderAddPhotoIdButton(service, shouldDisplay) {
+            function renderAddPhotoIdButton(shouldDisplay) {
                 const button = selection.selectAll('.set-photo-from-viewer')
                     .data(shouldDisplay ? [0] : []);
 
@@ -129,13 +110,11 @@ export function uiPhotoviewer(context) {
                     .on('click', function (e) {
                         e.preventDefault();
                         e.stopPropagation();
-                        const activeServiceId = getServiceId();
-                        const image = services[activeServiceId].getActiveImage();
 
                         const action = graph =>
                             context.selectedIDs().reduce((graph, entityID) => {
                                 const tags = graph.entity(entityID).tags;
-                                const action = actionChangeTags(entityID, {...tags, [activeServiceId]: image.id});
+                                const action = actionChangeTags(entityID, {...tags, [service]: activeImage.id});
                                 return action(graph);
                             }, graph);
 
@@ -144,16 +123,7 @@ export function uiPhotoviewer(context) {
                         buttonDisable('already_set');
                     });
 
-                if (service === 'panoramax') {
-                    const panoramaxControls = selection.select('.panoramax-wrapper .pnlm-zoom-controls.pnlm-controls');
-
-                    panoramaxControls
-                        .style('margin-top', shouldDisplay ? '36px' : '6px');
-                }
-
                 if (!shouldDisplay) return;
-
-                const activeImage = services[service].getActiveImage();
 
                 const graph = context.graph();
                 const entities = context.selectedIDs()
@@ -161,9 +131,9 @@ export function uiPhotoviewer(context) {
                     .filter(Boolean);
 
                 if (entities.map(entity => entity.tags[service])
-                    .every(value => value === activeImage?.id)) {
+                    .every(value => value === activeImage.id)) {
                     buttonDisable('already_set');
-                } else if (activeImage && entities
+                } else if (entities
                     .map(entity => entity.extent(context.graph()).center())
                     .every(loc => geoSphericalDistance(loc, activeImage.loc) > 100)) {
                     buttonDisable('too_far');

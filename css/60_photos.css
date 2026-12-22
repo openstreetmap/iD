@@ -478,6 +478,10 @@ label.streetside-hires {
     margin-top: 6px;
 }
 
+.photoviewer:has(.set-photo-from-viewer) .panoramax-wrapper .pnlm-zoom-controls {
+    margin-top: 36px;
+}
+
 
 /* Mapillary viewer */
 #ideditor-mly .domRenderer .TagSymbol {

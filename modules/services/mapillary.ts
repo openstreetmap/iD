@@ -583,11 +583,10 @@ export default new class {
 
         patchHash({ photo: null });
 
+        _isViewerOpen = false;
         dispatch.call('imageChanged');
         dispatch.call('loadedMapFeatures');
         dispatch.call('loadedSigns');
-
-        _isViewerOpen = false;
 
         return this.setStyles(context, null);
     }
@@ -655,6 +654,8 @@ export default new class {
 
         // imageChanged: called after the viewer has changed images and is ready.
         function imageChanged(this: any, photo: ViewerImageEvent) {
+            if (!_isViewerOpen) return;
+
             this.resetTags();
             const image = photo.image;
             this.setActiveImage(image);
@@ -666,7 +667,6 @@ export default new class {
             if (_mlyShowFeatureDetections || _mlyShowSignDetections) {
                 this.updateDetections(image.id, `${apiUrl}/${image.id}/detections?access_token=${accessToken}&fields=id,image,geometry,value`);
             }
-            dispatch.call('imageChanged');
         }
 
 
@@ -683,7 +683,9 @@ export default new class {
 
         if (!image.unsafeId) {
             _mlyViewer.moveTo(image.id)
-                .then(image => this.setActiveImage(image))
+                .then(image => {
+                    if (_isViewerOpen) this.setActiveImage(image);
+                })
                 .catch(function(e) {
                     console.error('mly3', e);
                 });
@@ -721,6 +723,7 @@ export default new class {
 
     // Set the currently visible image
     setActiveImage(image: Image) {
+        const previousId = _mlyActiveImage?.id;
         if (image) {
             _mlyActiveImage = {
                 ca: image.originalCompassAngle,
@@ -732,6 +735,9 @@ export default new class {
         } else {
             _mlyActiveImage = null;
         }
+
+        // moveTo can resolve without a viewer image event when reopening the same photo.
+        if (previousId !== _mlyActiveImage?.id) dispatch.call('imageChanged');
     }
 
 

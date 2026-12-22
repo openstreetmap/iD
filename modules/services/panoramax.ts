@@ -36,7 +36,7 @@ const sequenceLayer = 'sequences';
 const minZoom = 10;
 const imageMinZoom = 15;
 const lineMinZoom = 10;
-const dispatch = d3_dispatch('loadedImages', 'loadedLines', 'viewerChanged');
+const dispatch = d3_dispatch('loadedImages', 'loadedLines', 'viewerChanged', 'imageChanged');
 
 interface PanoramaxUser {
     id: string;
@@ -448,6 +448,7 @@ export default new class Panoramax implements IStreetSide {
         } else {
             _activeImage = null;
         }
+        if (_isViewerOpen) dispatch.call('imageChanged');
     }
 
     getActiveImage() {
@@ -788,7 +789,10 @@ export default new class Panoramax implements IStreetSide {
                 .classed('hide', false);
         }
 
-        _isViewerOpen = true;
+        if (!_isViewerOpen) {
+            _isViewerOpen = true;
+            dispatch.call('imageChanged');
+        }
         return this;
     }
 
@@ -806,8 +810,9 @@ export default new class Panoramax implements IStreetSide {
         context.container().selectAll('.viewfield-group, .sequence, .icon-sign')
             .classed('currentView', false);
 
-        this.setActiveImage(null);
         _isViewerOpen = false;
+        this.setActiveImage(null);
+        dispatch.call('imageChanged');
 
         return this.setStyles(context, null);
     }
