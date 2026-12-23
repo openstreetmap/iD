@@ -30,6 +30,7 @@ if (process.env.transifex_password) {
 /* eslint-enable no-process-env */
 
 const dataShortcuts = JSON.parse(fs.readFileSync('data/shortcuts.json', 'utf8'));
+const enCoreStrings = loadYaml(fs.readFileSync('data/core.yaml', 'utf8')).en;
 
 let shortcuts = [];
 dataShortcuts.forEach(tab => {
@@ -189,6 +190,7 @@ function getResource(resourceId, callback) {
         } else {
           if (resourceId === 'core') {
             checkForDuplicateShortcuts(codes[i], result);
+            checkForMismatchedPlaceholders(codes[i], result);
           }
 
           locale[codes[i]] = result;
@@ -317,4 +319,26 @@ function checkForDuplicateShortcuts(code, coreStrings) {
 
 function delay(t) {
   return new Promise(resolve => { setTimeout(resolve, t); });
+}
+
+function checkForMismatchedPlaceholders(code, coreStrings, refStrings = enCoreStrings, path = '') {
+  for (const key of Object.keys(refStrings)) {
+    if (!(key in coreStrings)) continue;
+
+    const refVal = refStrings[key];
+    const locVal = coreStrings[key];
+    const keyPath = path ? `${path}.${key}` : key;
+
+    if (typeof refVal === 'string' && typeof locVal === 'string') {
+      const refPlaceholders = [...new Set(refVal.match(/\{[^{}]+\}/g) || [])].sort();
+      const locPlaceholders = [...new Set(locVal.match(/\{[^{}]+\}/g) || [])].sort();
+
+      if (refPlaceholders.join(',') !== locPlaceholders.join(',')) {
+        const message = `${code}: mismatched placeholders in "${keyPath}" (expected [${refPlaceholders.join(', ')}], got [${locPlaceholders.join(', ')}])`;
+        console.warn(styleText('yellow', message));
+      }
+    } else if (refVal && locVal && typeof refVal === 'object' && typeof locVal === 'object') {
+      checkForMismatchedPlaceholders(code, locVal, refVal, keyPath);
+    }
+  }
 }
