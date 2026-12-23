@@ -125,7 +125,12 @@ export const operationOrthogonalize: CreateOperation = (context, selectedIDs) =>
         return _actions.map((action, idx) => {
             if (!action.disabled?.(graph)) {
                 const previewGraph = action(graph);
-                const way = previewGraph.hasEntity(selectedIDs[idx])!;
+                const selectedID = selectedIDs[idx];
+                const selectedEntity = graph.entity(selectedID);
+                const targetID = selectedEntity.type === 'node'
+                    ? graph.parentWays(selectedEntity)[0].id
+                    : selectedID;
+                const way = previewGraph.hasEntity(targetID)!;
                 const getPath = svgPath(context.projection, previewGraph, false);
                 return {
                     id: way.id,
