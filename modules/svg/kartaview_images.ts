@@ -6,6 +6,7 @@ import { services } from '../services';
 import type { Projection } from '../geo/raw_mercator';
 import type { KartaviewImage, KartaviewSequence } from '../services/kartaview';
 import type { coreContext } from '../core';
+import { getSet } from '../util/class';
 
 
 export function svgKartaviewImages(projection: Projection, context: coreContext, dispatch: Dispatch<object>) {
@@ -288,8 +289,7 @@ export function svgKartaviewImages(projection: Projection, context: coreContext,
     }
 
 
-    drawImages.enabled = function(_: boolean) {
-        if (!arguments.length) return svgKartaviewImages.enabled;
+    drawImages.enabled = getSet(drawImages, () => svgKartaviewImages.enabled, _ => {
         svgKartaviewImages.enabled = _;
         if (svgKartaviewImages.enabled) {
             showLayer();
@@ -299,8 +299,7 @@ export function svgKartaviewImages(projection: Projection, context: coreContext,
             context.photos().on('change.kartaview_images', null);
         }
         dispatch.call('change');
-        return this;
-    };
+    });
 
 
     drawImages.supported = function() {

@@ -3,7 +3,7 @@ import { isArray, isNumber } from 'es-toolkit/compat';
 
 import { localizer, t } from '../../core/localizer';
 import { uiConfirm } from '../confirm';
-import { utilRebind } from '../../util';
+import { utilBindDispatch } from '../../util';
 import { uiTooltip } from '../tooltip';
 import { svgIcon } from '../../svg';
 
@@ -52,7 +52,9 @@ export function uiSettingsLocalPhotos(context) {
                         .select('ul')
                         .append('li')
                         .classed('placeholder', true)
-                        .append('div');
+                        .append('svg')
+                        .append('use')
+                        .attr('href', '#iD-spinner');
                     dispatch.call('change', this, files);
                 }
                 d3_event.target.value = null;
@@ -135,5 +137,6 @@ export function uiSettingsLocalPhotos(context) {
             });
     }
 
-    return utilRebind(render, dispatch, 'on');
+    render.on = utilBindDispatch(render, dispatch);
+    return render;
 }

@@ -4,7 +4,7 @@ import {
 } from 'd3-selection';
 import { omit } from 'es-toolkit/compat';
 
-import { utilRebind } from '../../util/rebind';
+import { utilBindDispatch } from '../../util/rebind';
 import { localizer, t } from '../../core/localizer';
 import { actionReverse } from '../../actions/reverse';
 import { svgIcon } from '../../svg/icon';
@@ -13,6 +13,7 @@ import { osmOneWayBackwardTags, osmOneWayBiDirectionalTags, osmOneWayForwardTags
 import type { EntityId } from '../../osm';
 import { formatTag } from './tag_title';
 import { uiTooltip } from '../tooltip';
+import { getSet } from '../../util/class';
 
 export { uiFieldCheck as uiFieldDefaultCheck };
 export { uiFieldCheck as uiFieldOnewayCheck };
@@ -134,9 +135,9 @@ export function uiFieldCheck(field: any, context: iD.Context) {
             enter
                 .append('button')
                 .attr('class', 'reverser' + (reverserHidden() ? ' hide' : ''))
-                .call((uiTooltip() as any)
+                .call(uiTooltip<HTMLButtonElement>()
                      .title(() => t.append('inspector.check.reverser'))
-                     .keys([t('operations.reverse.key')])
+                     .keys(() => [t('operations.reverse.key')])
                      .placement('top')
                 )
                 .append('span')
@@ -196,11 +197,7 @@ export function uiFieldCheck(field: any, context: iD.Context) {
     };
 
 
-    check.entityIDs = function(val?: EntityId[]) {
-        if (!arguments.length) return _entityIDs;
-        _entityIDs = val!;
-        return check;
-    };
+    check.entityIDs = getSet(check, () => _entityIDs, _ => _entityIDs = _);
 
 
     check.tags = function(tags: TagsMulti) {
@@ -265,5 +262,6 @@ export function uiFieldCheck(field: any, context: iD.Context) {
         input.node()?.focus();
     };
 
-    return utilRebind(check, dispatch, 'on');
+    check.on = utilBindDispatch(check, dispatch);
+    return check;
 }

@@ -8,7 +8,7 @@ import { t, localizer } from '../../core/localizer';
 import { svgIcon } from '../../svg';
 import { uiTooltip } from '../tooltip';
 import { uiCombobox } from '../combobox';
-import { utilArrayUniq, utilGetSetValue, utilNoAuto, utilRebind, utilTotalExtent, utilUniqueDomId } from '../../util';
+import { utilArrayUniq, utilGetSetValue, utilNoAuto, utilBindDispatch, utilTotalExtent, utilUniqueDomId } from '../../util';
 import { uiLengthIndicator } from '../length_indicator';
 
 var _languagesArray = [];
@@ -29,12 +29,12 @@ export function uiFieldLocalized(field, context) {
     // the language() function will not work immediately.
     fileFetcher.get('languages')
         .then(loadLanguagesArray)
-        .catch(function() { /* ignore */ });
+        .catch(console.error);
 
     var _territoryLanguages = {};
     fileFetcher.get('territory_languages')
         .then(function(d) { _territoryLanguages = d; })
-        .catch(function() { /* ignore */ });
+        .catch(console.error);
 
     // reuse these combos
     var langCombo = uiCombobox(context, 'localized-lang')
@@ -65,7 +65,7 @@ export function uiFieldLocalized(field, context) {
 
             let nativeName = dataLanguages[metaCode].nativeName;
             if (!nativeName && dataLanguages[metaCode].base) {
-                nativeName = dataLanguages[dataLanguages[metaCode].base].nativeName;
+                nativeName = dataLanguages[dataLanguages[metaCode].base]?.nativeName;
             }
             _languagesArray.push({
                 localName: localizer.languageName(metaCode, { localOnly: true }),
@@ -553,5 +553,6 @@ export function uiFieldLocalized(field, context) {
         return _entityIDs && _entityIDs.length && utilTotalExtent(_entityIDs, context.graph());
     }
 
-    return utilRebind(localized, dispatch, 'on');
+    localized.on = utilBindDispatch(localized, dispatch);
+    return localized;
 }

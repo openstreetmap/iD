@@ -10,13 +10,14 @@ import { prefs } from '../core/preferences';
 import { geoExtent, geoRawMercator, geoScaleToZoom, geoZoomToScale } from '../geo';
 import { modeBrowse } from '../modes/browse';
 import { svgAreas, svgLabels, svgLayers, svgLines, svgMidpoints, svgPoints, svgVertices } from '../svg';
-import { utilFastMouse, utilFunctor, utilSetTransform, utilEntityAndDeepMemberIDs } from '../util/util';
+import { utilFastMouse, utilSetTransform, utilEntityAndDeepMemberIDs } from '../util/util';
 import { utilBindOnce } from '../util/bind_once';
 import { utilDetect } from '../util/detect';
 import { utilGetDimensions } from '../util/dimensions';
-import { utilRebind } from '../util/rebind';
+import { utilBindDispatch } from '../util/rebind';
 import { utilZoomPan } from '../util/zoom_pan';
 import { utilDoubleUp } from '../util/double_up';
+import { getSet } from '../util/class';
 
 // constants
 var TILESIZE = 256;
@@ -74,8 +75,7 @@ export function rendererMap(context) {
         .filter(zoomEventFilter)
         .on('zoom.map', zoomPan)
         .on('start.map', function(d3_event) {
-            _pointerDown = d3_event && (d3_event.type === 'pointerdown' ||
-                (d3_event.sourceEvent && d3_event.sourceEvent.type === 'pointerdown'));
+            _pointerDown = d3_event?.type === 'pointerdown';
         })
         .on('end.map', function() {
             _pointerDown = false;
@@ -347,7 +347,7 @@ export function rendererMap(context) {
                 if (entity) data.push(entity);
             });
             fullRedraw = true;
-            filter = utilFunctor(true);
+            filter = () => true;
             // selected features should always be visible, so we can skip filtering
             applyFeatureLayerFilters = false;
 
@@ -373,7 +373,7 @@ export function rendererMap(context) {
             } else {
                 data = all;
                 fullRedraw = true;
-                filter = utilFunctor(true);
+                filter = () => true;
             }
         }
 
@@ -728,18 +728,9 @@ export function rendererMap(context) {
     };
 
 
-    map.dblclickZoomEnable = function(val) {
-        if (!arguments.length) return _dblClickZoomEnabled;
-        _dblClickZoomEnabled = val;
-        return map;
-    };
+    map.dblclickZoomEnable = getSet(map, () => _dblClickZoomEnabled, _ => _dblClickZoomEnabled = _);
 
-
-    map.redrawEnable = function(val) {
-        if (!arguments.length) return _redrawEnabled;
-        _redrawEnabled = val;
-        return map;
-    };
+    map.redrawEnable = getSet(map, () => _redrawEnabled, _ => _redrawEnabled = _);
 
 
     map.isTransformed = function() {
@@ -1081,11 +1072,7 @@ export function rendererMap(context) {
     };
 
 
-    map.minzoom = function(val) {
-        if (!arguments.length) return _minzoom;
-        _minzoom = val;
-        return map;
-    };
+    map.minzoom = getSet(map, () => _minzoom, _ => _minzoom = _);
 
 
     map.toggleHighlightEdited = function() {
@@ -1140,5 +1127,6 @@ export function rendererMap(context) {
     };
 
 
-    return utilRebind(map, dispatch, 'on');
+    map.on = utilBindDispatch(map, dispatch);
+    return map;
 }

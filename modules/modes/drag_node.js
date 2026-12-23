@@ -26,6 +26,7 @@ import { modeBrowse } from './browse';
 import { modeSelect } from './select';
 import { osmJoinWays, osmNode } from '../osm';
 import { utilArrayIntersection, utilKeybinding } from '../util';
+import { getSet } from '../util/class';
 
 
 
@@ -186,7 +187,7 @@ export function modeDragNode(context) {
     function doMove(d3_event, entity, nudge) {
         nudge = nudge || [0, 0];
 
-        var currPoint = (d3_event && d3_event.point) || context.projection(_lastLoc);
+        var currPoint = context.projection(_lastLoc);
         var currMouse = geoVecSubtract(currPoint, nudge);
         var loc = context.projection.invert(currMouse);
 
@@ -319,7 +320,6 @@ export function modeDragNode(context) {
                             return 'multipolygonMember';
                         }
                     }
-                    rings[k].coords = nodes.map(function(n) { return n.loc; });
                 }
 
                 // test active ring for intersections with other rings in the multipolygon
@@ -496,25 +496,15 @@ export function modeDragNode(context) {
     };
 
 
-    mode.selectedIDs = function() {
-        if (!arguments.length) return _activeEntity ? [_activeEntity.id] : [];
+    mode.selectedIDs = getSet(mode, () => _activeEntity ? [_activeEntity.id] : [], () => {
         // no assign
-        return mode;
-    };
+    });
 
-
-    mode.activeID = function() {
-        if (!arguments.length) return _activeEntity && _activeEntity.id;
+    mode.activeID = getSet(mode, () => _activeEntity && _activeEntity.id, () => {
         // no assign
-        return mode;
-    };
+    });
 
-
-    mode.restoreSelectedIDs = function(_) {
-        if (!arguments.length) return _restoreSelectedIDs;
-        _restoreSelectedIDs = _;
-        return mode;
-    };
+    mode.restoreSelectedIDs = getSet(mode, () => _restoreSelectedIDs, _ => _restoreSelectedIDs = _);
 
 
     mode.behavior = drag;

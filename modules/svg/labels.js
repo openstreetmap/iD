@@ -139,9 +139,6 @@ export function svgLabels(projection, context) {
 
 
     function drawPointLabels(selection, labels, filter, classes) {
-        if (classes.includes('pointlabel-halo')) {
-            labels = labels.filter(d => !d.position.isAddr);
-        }
         var texts = selection.selectAll('text.' + classes)
             .filter(d => filter(d.entity))
             .data(labels, d => osmIdManager.key(d.entity));
@@ -167,7 +164,7 @@ export function svgLabels(projection, context) {
         drawPointLabels(selection, labels, filter, classes);
 
         function hasText(d) {
-            return d.position.hasOwnProperty('x') && d.position.hasOwnProperty('y');
+            return Object.hasOwn(d.position, 'x') && Object.hasOwn(d.position, 'y');
         }
     }
 

@@ -12,9 +12,10 @@ import { uiViewOnOSM } from './view_on_osm';
 
 import {
     utilNoAuto,
-    utilRebind
+    utilBindDispatch
 } from '../util';
 import { osmNote } from '../osm';
+import { getSet } from '../util/class';
 
 
 export function uiNoteEditor(context) {
@@ -252,7 +253,7 @@ export function uiNoteEditor(context) {
             .merge(prose);
 
         osm.userDetails(function(err, user) {
-            if (err) return;
+            if (err) { console.error(err); return; }
 
             const userLink = selection => {
                 if (user.image_url) {
@@ -366,7 +367,16 @@ export function uiNoteEditor(context) {
         this.blur();    // avoid keeping focus on the button - #4641
         var osm = services.osm;
         if (osm) {
-            osm.postNoteCreate(note, (err, d) => dispatch.call('change', d));
+            const button = d3_select(this)
+                .classed('loading', true)
+                .attr('disabled', true);
+
+            osm.postNoteCreate(note, (err, d) => {
+                button
+                    .classed('loading', false)
+                    .attr('disabled', null);
+                dispatch.call('change', d);
+            });
         }
     }
 
@@ -375,7 +385,15 @@ export function uiNoteEditor(context) {
         this.blur();    // avoid keeping focus on the button - #4641
         var osm = services.osm;
         if (osm) {
+            const button = d3_select(this)
+                .classed('loading', true)
+                .attr('disabled', true);
+
             osm.postNoteUpdate(note, newStatus || note.status, function(err, d) {
+                button
+                    .classed('loading', false)
+                    .attr('disabled', null);
+
                 if (!err) {
                     dispatch.call('change', d);
                 } else if (err.status === 409) {
@@ -393,18 +411,11 @@ export function uiNoteEditor(context) {
     }
 
 
-    noteEditor.note = function(val) {
-        if (!arguments.length) return _note;
-        _note = val;
-        return noteEditor;
-    };
+    noteEditor.note = getSet(noteEditor, () => _note, _ => _note = _);
 
-    noteEditor.newNote = function(val) {
-        if (!arguments.length) return _newNote;
-        _newNote = val;
-        return noteEditor;
-    };
+    noteEditor.newNote = getSet(noteEditor, () => _newNote, _ => _newNote = _);
 
 
-    return utilRebind(noteEditor, dispatch, 'on');
+    noteEditor.on = utilBindDispatch(noteEditor, dispatch);
+    return noteEditor;
 }

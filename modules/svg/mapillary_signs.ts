@@ -6,6 +6,7 @@ import { services } from '../services';
 import type { Projection } from '../geo/raw_mercator';
 import type { MlyImage } from '../services/mapillary';
 import type { coreContext } from '../core';
+import { getSet } from '../util/class';
 
 
 export function svgMapillarySigns(projection: Projection, context: coreContext, dispatch: Dispatch<object>) {
@@ -182,8 +183,7 @@ export function svgMapillarySigns(projection: Projection, context: coreContext, 
     }
 
 
-    drawSigns.enabled = function(_: boolean) {
-        if (!arguments.length) return svgMapillarySigns.enabled;
+    drawSigns.enabled = getSet(drawSigns, () => svgMapillarySigns.enabled, _ => {
         svgMapillarySigns.enabled = _;
         if (svgMapillarySigns.enabled) {
             showLayer();
@@ -193,8 +193,7 @@ export function svgMapillarySigns(projection: Projection, context: coreContext, 
             context.photos().on('change.mapillary_signs', null);
         }
         dispatch.call('change');
-        return this;
-    };
+    });
 
 
     drawSigns.supported = function() {

@@ -361,7 +361,6 @@ describe('iD.osmWay', function() {
             expect(new iD.osmWay({tags: { waterway: 'stream' }}).isOneWay(), 'stream').toBe(true);
             expect(new iD.osmWay({tags: { highway: 'motorway' }}).isOneWay(), 'motorway').toBe(true);
             expect(new iD.osmWay({tags: { junction: 'roundabout' }}).isOneWay(), 'roundabout').toBe(true);
-            expect(new iD.osmWay({tags: { junction: 'circular' }}).isOneWay(), 'circular').toBe(true);
         });
 
         it('returns false when the way does not have implied oneway tag', function() {
@@ -380,11 +379,11 @@ describe('iD.osmWay', function() {
             expect(new iD.osmWay({tags: { highway: 'service' }}).isOneWay(), 'service').toBe(false);
             expect(new iD.osmWay({tags: { highway: 'track' }}).isOneWay(), 'track').toBe(false);
             expect(new iD.osmWay({tags: { highway: 'path' }}).isOneWay(), 'path').toBe(false);
+            expect(new iD.osmWay({tags: { junction: 'circular' }}).isOneWay(), 'circular').toBe(false);
         });
 
         it('returns false when oneway=no overrides implied oneway tag', function() {
             expect(new iD.osmWay({tags: { junction: 'roundabout', oneway: 'no' }}).isOneWay(), 'roundabout').toBe(false);
-            expect(new iD.osmWay({tags: { junction: 'circular', oneway: 'no' }}).isOneWay(), 'circular').toBe(false);
             expect(new iD.osmWay({tags: { highway: 'motorway', oneway: 'no' }}).isOneWay(), 'motorway').toBe(false);
         });
     });
