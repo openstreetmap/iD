@@ -47,6 +47,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :bug: Bugfixes
 * Do not render oneway-arrows on roads with `junction=circular` tag ([#13355], thanks [@Hirdyansh-bh])
 * Fix every language from s-z not available in the name:* dropdown ([#13401], thanks [@k-yle])
+* Fix "Square" hover preview not showing the squared way when a single corner is selected ([#13458])
 #### :earth_asia: Localization
 * Don't show postcode and city for the address field in Belgium ([thread](https://community.openstreetmap.org/t/hide-postcode-and-city-fields-in-id-in-belgium/149493)) ([#13229])
 #### :hourglass: Performance
@@ -61,6 +62,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#13385]: https://github.com/openstreetmap/iD/pull/13385
 [#13392]: https://github.com/openstreetmap/iD/pull/13392
 [#13401]: https://github.com/openstreetmap/iD/pull/13401
+[#13458]: https://github.com/openstreetmap/iD/issues/13458
 [@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
 [@maxwellward]: https://github.com/maxwellward
 
