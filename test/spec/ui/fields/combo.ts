@@ -67,5 +67,33 @@ describe('iD.uiFieldCombo', () => {
                 destination: 'none;kirribilli' // whitespace was trimmed, no duplicate
             });
         });
+
+        describe('raw/known values', () => {
+            const field = iD.presetField('surface', {
+                key: 'surface',
+                type: 'combo',
+                options: ['concrete', 'fibre_reinforced_polymer_grate']
+            } as Field);
+
+            it('renders values from id-tagging-schema with .known-value', () => {
+                const instance = iD.uiFieldCombo(field, context);
+                selection.call(instance);
+                instance.tags({ surface: 'fibre_reinforced_polymer_grate' });
+
+                expect(selection.node()?.querySelector('.raw-value')).toBeFalsy();
+                expect(selection.node()?.querySelector('.known-value')).toBeTruthy();
+                expect(selection.node()?.querySelector<HTMLInputElement>('.known-value')?.value).toBe('FRP Decking'); // translation shown
+            });
+
+            it('renders other unknown values with .raw-value', () => {
+                const instance = iD.uiFieldCombo(field, context);
+                selection.call(instance);
+                instance.tags({ surface: 'tYpo' });
+
+                expect(selection.node()?.querySelector('.known-value')).toBeFalsy();
+                expect(selection.node()?.querySelector('.raw-value')).toBeTruthy();
+                expect(selection.node()?.querySelector<HTMLInputElement>('.raw-value')?.value).toBe('tYpo'); // raw tag-value shown
+            });
+        });
     });
 });
