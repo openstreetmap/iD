@@ -41,6 +41,13 @@ cached.locale_tagging_en = {
         restrictions: {
           label: 'Turn Restrictions'
         },
+        surface: {
+          label: 'Surface',
+          options: {
+            concrete: 'Concrete',
+            fibre_reinforced_polymer_grate: 'FRP Decking',
+          }
+        },
         access: {
           label: 'Allowed Access',
           placeholder: 'Not Specified',
