@@ -5976,6 +5976,11 @@ li.hide + li.version .badge .tooltip .popover-arrow {
     border-radius: 6px;
     cursor: auto;
 }
+
+.sidebar .inspector-body::-webkit-scrollbar-thumb {
+    background-color: var(--passive-bg-color);
+}
+
 ::-webkit-scrollbar-track:active {
     background-color: rgba(0,0,0,.05);
 }
@@ -5989,6 +5994,10 @@ li.hide + li.version .badge .tooltip .popover-arrow {
 	* {
 	    scrollbar-width: thin;
 	}
+
+    .sidebar .inspector-body {
+        scrollbar-color: var(--passive-bg-color) transparent;
+    }
 }
 
 :dir(rtl)::-webkit-scrollbar {
