@@ -12,6 +12,7 @@ import { services } from '../services';
 import { modeBrowse } from './browse';
 import { modeDragNode } from './drag_node';
 import { modeDragNote } from './drag_note';
+import { uiOsmiDetails } from '../ui/osmi_details';
 import { uiOsmoseEditor } from '../ui/osmose_editor';
 import { utilKeybinding } from '../util';
 
@@ -27,6 +28,9 @@ export function modeSelectError(context, selectedErrorID, selectedErrorService) 
     var errorService = services[selectedErrorService];
     var errorEditor;
     switch (selectedErrorService) {
+        case 'osmi':
+            errorEditor = uiOsmiDetails(context);
+            break;
         case 'osmose':
             errorEditor = uiOsmoseEditor(context)
             .on('change', function() {

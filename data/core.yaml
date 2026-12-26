@@ -871,6 +871,9 @@ en:
       osmose:
         tooltip: Data issues detected by osmose.openstreetmap.fr
         title: Osmose Issues
+      osmi:
+        title: OSM Inspector
+        tooltip: "Geofabrik geometry issues at zoom 14 and above. Enabling this layer sends tile requests to Geofabrik."
       custom:
         tooltip: "Drag and drop a data file onto the page, or click the button to setup"
         title: Custom Map Data
@@ -1120,6 +1123,12 @@ en:
       lines: Lines cannot cross over themselves.
       areas: Areas cannot cross over themselves.
   QA:
+    osmi:
+      load_error: "Some OSM Inspector issues could not be loaded."
+      geometry_self_intersection_points: "This way crosses itself. Check whether the intersection is intentional."
+      geometry_duplicate_node_in_way_node: "This way contains a repeated node. Check its geometry before editing."
+      way: "View way {id} on OpenStreetMap"
+      source: "View on Geofabrik OSM Inspector"
     osmose:
       title: Osmose Issue
       detail_title: Details
