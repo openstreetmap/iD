@@ -2258,6 +2258,8 @@ en:
         nudge_more: "Nudge selected features by a lot"
         scale: "Scale selected features"
         scale_more: "Scale selected features by a lot"
+        stretch: "Increase width or height of selected features"
+        shrink: "Decrease width or height of selected features"
         rotate: "Rotate selected features"
         orthogonalize: "Square corners of a line or area"
         straighten: "Straighten a line or points"
