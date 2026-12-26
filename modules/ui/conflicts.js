@@ -170,12 +170,13 @@ export function uiConflicts(context) {
         conflictEnter
             .append('a')
             .attr('class', 'conflict-description')
-            .attr('href', '#')
-            .text(function(d) { return d.name; })
-            .on('click', function(d3_event, d) {
-                d3_event.preventDefault();
-                zoomToEntity(d.id);
-            });
+            .attr('target', '_blank')
+            .attr('href', function(d) {
+                // use the base graph, because the entity might be deleted in the current one
+                const entity = context.history().base().entity(d.id);
+                return context.connection().entityURL(entity);
+            })
+            .text(function(d) { return d.name; });
 
         var details = conflictEnter
             .append('div')
