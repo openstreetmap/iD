@@ -10,8 +10,9 @@ import {
 import { t } from '../core/localizer';
 import { actionRotate } from '../actions/rotate';
 import { actionNoop } from '../actions/noop';
+import { behaviorTransform } from '../behavior/transform';
 import { behaviorEdit } from '../behavior/edit';
-import { geoVecInterp, geoVecLength } from '../geo/vector';
+import { geoVecInterp } from '../geo/vector';
 import { modeBrowse } from './browse';
 import { modeSelect } from './select';
 
@@ -22,13 +23,11 @@ import { operationOrthogonalize } from '../operations/orthogonalize';
 import { operationReflectLong, operationReflectShort } from '../operations/reflect';
 
 import { utilKeybinding } from '../util/keybinding';
-import { utilFastMouse, utilGetAllNodes } from '../util/util';
+import { utilGetAllNodes } from '../util/util';
 import { getSet } from '../util/class';
 
 
 export function modeRotate(context, entityIDs) {
-
-    var _tolerancePx = 4; // see also behaviorDrag, behaviorSelect, modeMove
 
     /** @type {import('../core/context').Mode} */
     var mode = {
@@ -39,6 +38,7 @@ export function modeRotate(context, entityIDs) {
     var keybinding = utilKeybinding('rotate');
     var behaviors = [
         behaviorEdit(context),
+        behaviorTransform(doRotate, finish, cancel),
         operationCircularize(context, entityIDs).behavior,
         operationDelete(context, entityIDs).behavior,
         operationMove(context, entityIDs).behavior,
@@ -54,10 +54,6 @@ export function modeRotate(context, entityIDs) {
     var _prevAngle;
     var _prevTransform;
     var _pivot;
-
-    // use pointer events on supported platforms; fallback to mouse events
-    var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
-
 
     function doRotate(d3_event) {
         var fn;
@@ -137,27 +133,6 @@ export function modeRotate(context, entityIDs) {
 
         behaviors.forEach(context.install);
 
-        var downEvent;
-
-        context.surface()
-            .on(_pointerPrefix + 'down.modeRotate', function(d3_event) {
-                downEvent = d3_event;
-            });
-
-        d3_select(window)
-            .on(_pointerPrefix + 'move.modeRotate', doRotate, true)
-            .on(_pointerPrefix + 'up.modeRotate', function(d3_event) {
-                if (!downEvent) return;
-                var mapNode = context.container().select('.main-map').node();
-                var pointGetter = utilFastMouse(mapNode);
-                var p1 = pointGetter(downEvent);
-                var p2 = pointGetter(d3_event);
-                var dist = geoVecLength(p1, p2);
-
-                if (dist <= _tolerancePx) finish(d3_event);
-                downEvent = null;
-            }, true);
-
         context.history()
             .on('undone.modeRotate', undone);
 
@@ -172,13 +147,6 @@ export function modeRotate(context, entityIDs) {
 
     mode.exit = function() {
         behaviors.forEach(context.uninstall);
-
-        context.surface()
-            .on(_pointerPrefix + 'down.modeRotate', null);
-
-        d3_select(window)
-            .on(_pointerPrefix + 'move.modeRotate', null)
-            .on(_pointerPrefix + 'up.modeRotate', null);
 
         context.history()
             .on('undone.modeRotate', null);

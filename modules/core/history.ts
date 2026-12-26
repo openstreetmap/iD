@@ -39,7 +39,6 @@ export interface Operation {
     keys: string[];
     title: LocalizedTextRenderer;
     behavior?: unknown;
-    mouseOnly?: boolean;
     relatedEntityIds?(): EntityId[];
     point?(point: Vec2): unknown;
     getAuxiliaryGeometry?(): {
