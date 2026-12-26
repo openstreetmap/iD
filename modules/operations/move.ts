@@ -76,7 +76,6 @@ export const operationMove: CreateOperation = (context, selectedIDs) => {
     operation.title = t.append('operations.move.title');
     operation.behavior = behaviorOperation(context).which(operation);
 
-    operation.mouseOnly = true;
 
     return operation;
 };

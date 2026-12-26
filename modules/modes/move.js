@@ -6,13 +6,13 @@ import { t } from '../core/localizer';
 
 import { actionMove } from '../actions/move';
 import { actionNoop } from '../actions/noop';
+import { behaviorTransform } from '../behavior/transform';
 import { behaviorEdit } from '../behavior/edit';
-import { geoVecLength, geoVecSubtract } from '../geo/vector';
+import { geoVecSubtract } from '../geo/vector';
 import { geoViewportEdge } from '../geo/geom';
 import { modeBrowse } from './browse';
 import { modeSelect } from './select';
 import { utilKeybinding } from '../util';
-import { utilFastMouse } from '../util/util';
 
 
 import { operationCircularize } from '../operations/circularize';
@@ -25,8 +25,6 @@ import { getSet } from '../util/class';
 
 export function modeMove(context, entityIDs, baseGraph) {
 
-    var _tolerancePx = 4; // see also behaviorDrag, behaviorSelect, modeRotate
-
     /** @type {import('../core/context').Mode} */
     var mode = {
         id: 'move',
@@ -36,6 +34,7 @@ export function modeMove(context, entityIDs, baseGraph) {
     var keybinding = utilKeybinding('move');
     var behaviors = [
         behaviorEdit(context),
+        behaviorTransform(move, finish, cancel),
         operationCircularize(context, entityIDs).behavior,
         operationDelete(context, entityIDs).behavior,
         operationOrthogonalize(context, entityIDs).behavior,
@@ -52,17 +51,12 @@ export function modeMove(context, entityIDs, baseGraph) {
     var _origMouseCoords;
     var _nudgeInterval;
 
-    // use pointer events on supported platforms; fallback to mouse events
-    var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
-
-
-    function doMove(nudge) {
-        nudge = nudge || [0, 0];
+    function doMove(nudge = [0, 0], currMouseCoords = context.map().mouseCoordinates()) {
 
         let fn;
         if (_prevGraph !== context.graph()) {
             _cache = {};
-            _origMouseCoords = context.map().mouseCoordinates();
+            _origMouseCoords = currMouseCoords;
             fn = context.perform;
         } else {
             fn = action => {
@@ -71,7 +65,6 @@ export function modeMove(context, entityIDs, baseGraph) {
             };
         }
 
-        const currMouseCoords = context.map().mouseCoordinates();
         const currMouse = context.projection(currMouseCoords);
         const origMouse = context.projection(_origMouseCoords);
         const delta = geoVecSubtract(geoVecSubtract(currMouse, origMouse), nudge);
@@ -98,9 +91,10 @@ export function modeMove(context, entityIDs, baseGraph) {
     }
 
 
-    function move() {
-        doMove();
-        var nudge = geoViewportEdge(context.map().mouse(), context.map().dimensions());
+    function move(event) {
+        const point = context.map().mouse(event);
+        doMove(undefined, context.projection.invert(point));
+        var nudge = geoViewportEdge(point, context.map().dimensions());
         if (nudge) {
             startNudge(nudge);
         } else {
@@ -143,27 +137,6 @@ export function modeMove(context, entityIDs, baseGraph) {
 
         behaviors.forEach(context.install);
 
-        var downEvent;
-
-        context.surface()
-            .on(_pointerPrefix + 'down.modeMove', function(d3_event) {
-                downEvent = d3_event;
-            });
-
-        d3_select(window)
-            .on(_pointerPrefix + 'move.modeMove', move, true)
-            .on(_pointerPrefix + 'up.modeMove', function(d3_event) {
-                if (!downEvent) return;
-                var mapNode = context.container().select('.main-map').node();
-                var pointGetter = utilFastMouse(mapNode);
-                var p1 = pointGetter(downEvent);
-                var p2 = pointGetter(d3_event);
-                var dist = geoVecLength(p1, p2);
-
-                if (dist <= _tolerancePx) finish(d3_event);
-                downEvent = null;
-            }, true);
-
         context.history()
             .on('undone.modeMove', undone);
 
@@ -182,13 +155,6 @@ export function modeMove(context, entityIDs, baseGraph) {
         behaviors.forEach(function(behavior) {
             context.uninstall(behavior);
         });
-
-        context.surface()
-            .on(_pointerPrefix + 'down.modeMove', null);
-
-        d3_select(window)
-            .on(_pointerPrefix + 'move.modeMove', null)
-            .on(_pointerPrefix + 'up.modeMove', null);
 
         context.history()
             .on('undone.modeMove', null);
