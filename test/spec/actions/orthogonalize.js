@@ -42,15 +42,37 @@ describe('iD.actionOrthogonalize', function () {
             //    | \
             //    |   \
             //     b - c
+            for (const nodes of [['a', 'b', 'c', 'a'], ['b', 'c', 'a', 'b'], ['c', 'a', 'b', 'c']]) {
+                var graph = new iD.coreGraph([
+                    new iD.osmNode({id: 'a', loc: [0, 3]}),
+                    new iD.osmNode({id: 'b', loc: [0.1, 0]}),
+                    new iD.osmNode({id: 'c', loc: [3, 0]}),
+                    new iD.osmWay({id: '-', nodes: nodes})
+                ]);
+
+                var result = iD.actionOrthogonalize('-', projection)(graph);
+                var diff = iD.coreDifference(graph, result);
+                expect(result.entity('-').nodes).toHaveLength(4);
+                expect(Object.keys(diff.changes())).toEqual(['b']);
+
+                var a = result.entity('a').loc;
+                var b = result.entity('b').loc;
+                var c = result.entity('c').loc;
+                expect(Math.abs(iD.geoVecNormalizedDot(a, c, b))).toBeLessThan(1e-4);
+            }
+        });
+
+        it('orthogonalizes the corner closest to 90 degrees in a triangle', function () {
             var graph = new iD.coreGraph([
-                new iD.osmNode({id: 'a', loc: [0, 3]}),
-                new iD.osmNode({id: 'b', loc: [0.1, 0]}),
-                new iD.osmNode({id: 'c', loc: [3, 0]}),
+                new iD.osmNode({id: 'a', loc: [0, 5]}),   // ~11 deg
+                new iD.osmNode({id: 'b', loc: [1, 0]}),   // ~79 deg (within 13 deg threshold, at index 1)
+                new iD.osmNode({id: 'c', loc: [0.1, 0]}), // ~89 deg (closest to 90 deg, at index 2)
                 new iD.osmWay({id: '-', nodes: ['a', 'b', 'c', 'a']})
             ]);
 
-            graph = iD.actionOrthogonalize('-', projection)(graph);
-            expect(graph.entity('-').nodes).toHaveLength(4);
+            var result = iD.actionOrthogonalize('-', projection)(graph);
+            var diff = iD.coreDifference(graph, result);
+            expect(Object.keys(diff.changes())).toEqual(['c']);
         });
 
         it('deletes empty redundant nodes', function() {
