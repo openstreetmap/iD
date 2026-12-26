@@ -942,6 +942,9 @@ en:
     indoor:
       description: Indoor Features
       tooltip: "Rooms, Corridors, Stairwells, etc."
+    underground:
+      description: Underground Features
+      tooltip: "Features tagged with location=underground"
     landuse:
       description: Land Use Features
       tooltip: "Forests, Farmland, Parks, Residential, Commercial, etc."

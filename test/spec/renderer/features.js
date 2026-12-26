@@ -538,6 +538,82 @@ describe('iD.rendererFeatures', function() {
     });
 
 
+    describe('underground features', function() {
+        it('hides only explicitly underground features and restores them', function() {
+            const cable = new iD.osmWay({id: 'w1', tags: {power: 'cable', location: 'underground'}, version: 1});
+            const tunnel = new iD.osmWay({id: 'w2', tags: {railway: 'rail', tunnel: 'yes', layer: '-1'}, version: 1});
+            const point = new iD.osmNode({id: 'n1', tags: {location: 'underground'}, version: 1});
+            const all = [cable, tunnel, point];
+            const graph = new iD.coreGraph(all);
+
+            features.gatherStats(all, graph, dimensions);
+            expect(features.stats().underground).toBe(2);
+            expect(features.filter(all, graph)).toEqual(all);
+            features.disable('underground');
+            expect(features.filter(all, graph)).toEqual([tunnel]);
+            features.enable('underground');
+            expect(features.filter(all, graph)).toEqual(all);
+        });
+
+        it('respects other filters when underground features are enabled', function() {
+            const rail = new iD.osmWay({id: 'w1', tags: {railway: 'subway', location: 'underground'}, version: 1});
+            const pipe = new iD.osmWay({id: 'w2', tags: {man_made: 'pipeline', location: 'underground'}, version: 1});
+            const graph = new iD.coreGraph([rail, pipe]);
+
+            features.disable('rail');
+            expect(features.filter([rail, pipe], graph)).toEqual([pipe]);
+            features.disable('others');
+            expect(features.filter([rail, pipe], graph)).toEqual([]);
+        });
+
+        it('preserves the visibility of new and force-visible features', function() {
+            const tags = {location: 'underground'};
+            const existing = new iD.osmNode({id: 'n1', tags, version: 1});
+            const added = new iD.osmNode({id: 'n-1', tags});
+            const all = [existing, added];
+            const graph = new iD.coreGraph(all);
+
+            features.disable('underground');
+            features.forceVisible([existing.id]);
+            expect(features.filter(all, graph)).toEqual(all);
+        });
+
+        it('inherits underground visibility from a multipolygon', function() {
+            const outer = new iD.osmWay({id: 'w1', version: 1});
+            const area = new iD.osmRelation({
+                id: 'r1', version: 1, tags: {type: 'multipolygon', building: 'yes', location: 'underground'},
+                members: [{id: outer.id, role: 'outer', type: 'way'}]
+            });
+            const graph = new iD.coreGraph([outer, area]);
+
+            features.disable('underground');
+            expect(features.filter([outer, area], graph)).toEqual([]);
+        });
+
+        it('reports the underground filter for a hidden preset', function() {
+            const preset = {tags: {railway: 'subway', location: 'underground'}, setTags: tags => tags};
+            features.disable('underground');
+            expect(features.isHiddenPreset(preset, 'line')).toBe('underground');
+            features.enable('underground');
+            features.disable('rail');
+            expect(features.isHiddenPreset(preset, 'line')).toBe('rail');
+        });
+
+        it('keeps shared vertices visible and protects hidden connections', function() {
+            const a = new iD.osmNode({id: 'n1', version: 1});
+            const b = new iD.osmNode({id: 'n2', version: 1});
+            const c = new iD.osmNode({id: 'n3', version: 1});
+            const pipe = new iD.osmWay({id: 'w1', nodes: [a.id, b.id], tags: {location: 'underground'}, version: 1});
+            const road = new iD.osmWay({id: 'w2', nodes: [b.id, c.id], tags: {highway: 'service'}, version: 1});
+            const all = [a, b, c, pipe, road];
+            const graph = new iD.coreGraph(all);
+
+            features.disable('underground');
+            expect(features.filter(all, graph)).toEqual([b, c, road]);
+            expect(features.hasHiddenConnections(road, graph)).toBe(true);
+        });
+    });
+
     describe('hiding', function() {
         it('hides child vertices on a hidden way', function() {
             var a = new iD.osmNode({id: 'a', version: 1});
