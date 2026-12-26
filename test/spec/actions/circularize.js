@@ -228,6 +228,49 @@ describe('iD.actionCircularize', function () {
         expect(graph.entity('=').isConvex(graph)).toBe(false);
     });
 
+    it.each([
+        ['opposite and opposite', ['a', 'e', 'g', 'f', 'b', 'a'], ['a', 'e', 'i', 'h', 'b', 'a']],
+        ['opposite and same', ['a', 'e', 'g', 'f', 'b', 'a'], ['a', 'b', 'h', 'i', 'e', 'a']],
+        ['same and opposite', ['a', 'b', 'f', 'g', 'e', 'a'], ['a', 'e', 'i', 'h', 'b', 'a']]
+    ])('adds new nodes in the correct order on two shared ways with %s node order', function (_, nodes1, nodes2) {
+        //    c ---- b ---- f ---- h
+        //    |     /       |      |
+        //    |    a        |      |
+        //    |     \       |      |
+        //    d ---- e ---- g ---- i
+        //
+        let graph = new iD.coreGraph([
+            new iD.osmNode({id: 'a', loc: [ 0,  0]}),
+            new iD.osmNode({id: 'b', loc: [ 1,  2]}),
+            new iD.osmNode({id: 'c', loc: [-2,  2]}),
+            new iD.osmNode({id: 'd', loc: [-2, -2]}),
+            new iD.osmNode({id: 'e', loc: [ 1, -2]}),
+            new iD.osmNode({id: 'f', loc: [ 3,  2]}),
+            new iD.osmNode({id: 'g', loc: [ 3, -2]}),
+            new iD.osmNode({id: 'h', loc: [ 5,  2]}),
+            new iD.osmNode({id: 'i', loc: [ 5, -2]}),
+            new iD.osmWay({id: '-', nodes: ['a', 'b', 'c', 'd', 'e', 'a']}),
+            new iD.osmWay({id: '=', nodes: nodes1}),
+            new iD.osmWay({id: '#', nodes: nodes2})
+        ]);
+
+        graph = iD.actionCircularize('-', projection)(graph);
+
+        const circle = graph.entity('-');
+        for (const id of ['=', '#']) {
+            const way = graph.entity(id);
+            const shared = way.nodes.slice(1).filter(n => circle.contains(n));
+            expect(shared.length).toBeGreaterThan(4);
+            // the shared section must follow exactly the same segments in both ways
+            const mismatches = way.nodes
+                .slice(1)
+                .map((n, i) => [way.nodes[i], n])
+                .filter(([n1, n2]) => circle.contains(n1) && circle.contains(n2))
+                .filter(([n1, n2]) => !circle.areAdjacent(n1, n2));
+            expect(mismatches).toEqual([]);
+        }
+    });
+
     it('circularizes extremely concave ways with a key node on the wrong side of the centroid', function () {
         //    c ------------ b -- f
         //    |       ___---      |
