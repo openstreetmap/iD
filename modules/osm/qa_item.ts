@@ -1,5 +1,4 @@
 import type { Vec2 } from '../geo/vector';
-import type { Osmose } from '../services/osmose';
 import type { EntityId } from './id_manager';
 
 type Props = Partial<Pick<QAItem, 'item' | 'icon' | 'elems' | 'detail' | 'newStatus'>>;
@@ -17,7 +16,7 @@ export class QAItem {
   status?: never;
   newStatus?: 'done' | 'false';
 
-  constructor(loc: Vec2, service: Osmose, itemType: string, id: string, props: Props & Pick<QAItem, 'item'>) {
+  constructor(loc: Vec2, service: { title: string; getIcon(type: string): string | undefined }, itemType: string, id: string, props: Props & Pick<QAItem, 'item'>) {
     // Store required properties
     this.loc = loc;
     this.service = service.title;
