@@ -265,6 +265,10 @@ export function modeSelect(context, selectedIDs) {
             .on(utilKeybinding.plusKeys.map((key) => uiCmd('⇧⌥' + key)), scaleSelection(Math.pow(1.05, 5)))
             .on(utilKeybinding.minusKeys.map((key) => uiCmd('⇧' + key)), scaleSelection(1/1.05))
             .on(utilKeybinding.minusKeys.map((key) => uiCmd('⇧⌥' + key)), scaleSelection(1/Math.pow(1.05, 5)))
+            .on(uiCmd('⇧J'), scaleSelection(1.05, 'x'))
+            .on(uiCmd('⇧K'), scaleSelection(1.05, 'y'))
+            .on(uiCmd('⇧⌥J'), scaleSelection(1/1.05, 'x'))
+            .on(uiCmd('⇧⌥K'), scaleSelection(1/1.05, 'y'))
             .on(['\\', 'pause'], focusNextParent)
             .on(uiCmd('⌘↑'), selectParent)
             .on(uiCmd('⌘↓'), selectChild)
@@ -332,7 +336,7 @@ export function modeSelect(context, selectedIDs) {
             };
         }
 
-        function scaleSelection(factor) {
+        function scaleSelection(factor, axis) {
             return function() {
                 // prevent scaling during low zoom selection
                 if (!context.map().withinEditableZoom()) return;
@@ -345,6 +349,9 @@ export function modeSelect(context, selectedIDs) {
                 if (nodes.length <= 1) return;
 
                 let extent = utilTotalExtent(selectedIDs, context.graph());
+                const dLon = Math.abs(extent[1][0] - extent[0][0]);
+                const dLat = Math.abs(extent[1][1] - extent[0][1]);
+                if ((axis === 'x' && !dLon) || (axis === 'y' && !dLat)) return;
 
                 // These disabled checks would normally be handled by an operation
                 // object, but we don't want an actual scale operation at this point.
@@ -364,10 +371,11 @@ export function modeSelect(context, selectedIDs) {
 
                     function tooSmall() {
                         if (isUp) return false;
-                        let dLon = Math.abs(extent[1][0] - extent[0][0]);
-                        let dLat = Math.abs(extent[1][1] - extent[0][1]);
-                        return dLon < geoMetersToLon(1, extent[1][1]) &&
-                            dLat < geoMetersToLat(1);
+                        const narrow = dLon < geoMetersToLon(1, extent[1][1]);
+                        const short = dLat < geoMetersToLat(1);
+                        if (axis === 'x') return narrow;
+                        if (axis === 'y') return short;
+                        return narrow && short;
                     }
 
                     function someMissing() {
@@ -401,7 +409,8 @@ export function modeSelect(context, selectedIDs) {
                 } else {
                     const pivot = context.projection(extent.center());
                     const annotation = t('operations.scale.annotation.' + (isUp ? 'up' : 'down') + '.feature', { n: selectedIDs.length });
-                    context.perform(actionScale(selectedIDs, pivot, factor, context.projection), annotation);
+                    const scale = axis === 'x' ? [factor, 1] : axis === 'y' ? [1, factor] : factor;
+                    context.perform(actionScale(selectedIDs, pivot, scale, context.projection), annotation);
                     context.validator().validate();
                 }
             };
