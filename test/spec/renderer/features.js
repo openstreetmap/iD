@@ -538,6 +538,33 @@ describe('iD.rendererFeatures', function() {
     });
 
 
+    describe('#isHiddenPreset', function() {
+        it('keeps power poles available when points are hidden but power is visible', function() {
+            const pole = iD.presetPreset('power/pole', {tags: {power: 'pole'}});
+            features.disable('points');
+            expect(features.isHiddenPreset(pole, 'point')).toBe(false);
+        });
+
+        it('returns the first hidden category when all matching categories are hidden', function() {
+            const pole = iD.presetPreset('power/pole', {tags: {power: 'pole'}});
+            features.disable('power');
+            expect(features.isHiddenPreset(pole, 'point')).toBe(false);
+            features.disable('points');
+            expect(features.isHiddenPreset(pole, 'point')).toBe('points');
+        });
+
+        it('only considers others for areas without a more specific match', function() {
+            const site = iD.presetPreset('landuse/construction', {tags: {landuse: 'construction'}});
+            const area = iD.presetPreset('area', {tags: {area: 'yes'}});
+            features.disable('landuse');
+            expect(features.isHiddenPreset(site, 'area')).toBe(false);
+            features.disable('past_future');
+            expect(features.isHiddenPreset(site, 'area')).toBe('landuse');
+            features.disable('others');
+            expect(features.isHiddenPreset(area, 'area')).toBe('others');
+        });
+    });
+
     describe('hiding', function() {
         it('hides child vertices on a hidden way', function() {
             var a = new iD.osmNode({id: 'a', version: 1});
