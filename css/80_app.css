@@ -5977,8 +5977,26 @@ li.hide + li.version .badge .tooltip .popover-arrow {
     cursor: auto;
 }
 
+/* Sidebar scrollbar */
+.sidebar .inspector-body::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+    border-left: 1px solid var(--border-color-2);
+}
+
 .sidebar .inspector-body::-webkit-scrollbar-thumb {
     background-color: var(--passive-bg-color);
+}
+
+/* Sidebar scrollbar track hover and active */
+.sidebar .inspector-body::-webkit-scrollbar-track:hover,
+.sidebar .inspector-body::-webkit-scrollbar-track:active {
+    background-color: var(--active-bg-color);
+}
+
+/* Sidebar scrollbar thumb hover and active */
+.sidebar .inspector-body::-webkit-scrollbar-thumb:active {
+    background-color: var(--text-color);
 }
 
 ::-webkit-scrollbar-track:active {
@@ -5996,6 +6014,7 @@ li.hide + li.version .badge .tooltip .popover-arrow {
 	}
 
     .sidebar .inspector-body {
+        scrollbar-width: auto;
         scrollbar-color: var(--passive-bg-color) transparent;
     }
 }
