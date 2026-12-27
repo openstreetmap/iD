@@ -19,6 +19,8 @@ export function behaviorBreathe() {
     var _params = {};
     var _done = false;
     var _timer;
+    var _surface;
+    var _motionQuery;
 
 
     function ratchetyInterpolator(a, b, steps, units) {
@@ -115,7 +117,7 @@ export function behaviorBreathe() {
         var currSelected = surface.selectAll(selector);
         var currClassed = surface.attr('class');
 
-        if (_done || currSelected.empty()) {
+        if (_done || _motionQuery?.matches || currSelected.empty()) {
             _selected.call(reset);
             _selected = d3_select(null);
             return;
@@ -148,8 +150,17 @@ export function behaviorBreathe() {
             });
     }
 
-    function behavior(surface) {
-        _done = false;
+    function stopAnimation() {
+        if (_timer) {
+            _timer.stop();
+        }
+        _selected
+            .interrupt()
+            .call(reset);
+        _selected = d3_select(null);
+    }
+
+    function startAnimation(surface) {
         _timer = d3_timer(function() {
             // wait for elements to actually become selected
             if (surface.selectAll(selector).empty()) {
@@ -162,8 +173,28 @@ export function behaviorBreathe() {
         }, 20);
     }
 
+    function motionPreferenceChanged() {
+        stopAnimation();
+        if (!_done && !_motionQuery?.matches) {
+            startAnimation(_surface);
+        }
+    }
+
+    function behavior(surface) {
+        behavior.off();
+        _done = false;
+        _surface = surface;
+        _motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+        _motionQuery?.addEventListener('change', motionPreferenceChanged);
+
+        // The selected elements already have a static highlight from CSS.
+        if (!_motionQuery?.matches) {
+            startAnimation(surface);
+        }
+    }
+
     behavior.restartIfNeeded = function(surface) {
-        if (_selected.empty()) {
+        if (!_done && !_motionQuery?.matches && _selected.empty()) {
             surface.call(run, 'from');
             if (_timer) {
                 _timer.stop();
@@ -173,12 +204,10 @@ export function behaviorBreathe() {
 
     behavior.off = function() {
         _done = true;
-        if (_timer) {
-            _timer.stop();
-        }
-        _selected
-            .interrupt()
-            .call(reset);
+        _motionQuery?.removeEventListener('change', motionPreferenceChanged);
+        _motionQuery = undefined;
+        _surface = undefined;
+        stopAnimation();
     };
 
 
