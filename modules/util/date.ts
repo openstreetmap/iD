@@ -52,3 +52,16 @@ export function localeTimestamp(date: Date, options?: Intl.DateTimeFormatOptions
     };
     return date.toLocaleString(localizer.localeCode(), options);
 }
+
+/**
+ * Converts a photo date filter string (`YYYY-MM-DD`) into an inclusive
+ * UTC day-boundary timestamp in milliseconds (`00:00:00.000Z` for start of day,
+ * `23:59:59.999Z` for end of day).
+ */
+export function photoDateTimestamp(dateStr: string, endOfDay = false): number {
+    const date = new Date(dateStr);
+    if (endOfDay) {
+        date.setUTCHours(23, 59, 59, 999);
+    }
+    return date.getTime();
+}

@@ -3,6 +3,7 @@ import type { Dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
 import { services } from '../services';
 import {svgPath, svgPointTransform} from './helpers';
+import { photoDateTimestamp } from '../util/date';
 import type { Projection } from '../geo/raw_mercator';
 import type { PanoramaxImage, RawPanoramaxSequence } from '../services/panoramax';
 import type { coreContext } from '../core';
@@ -61,13 +62,15 @@ export function svgPanoramaxImages(projection: Projection, context: coreContext,
             });
         }
         if (fromDate && !skipDateFilter) {
+            const fromTimestamp = photoDateTimestamp(fromDate);
             images = images.filter(function(image) {
-                return new Date(image.capture_time).getTime() >= new Date(fromDate).getTime();
+                return new Date(image.capture_time).getTime() >= fromTimestamp;
             });
         }
         if (toDate && !skipDateFilter) {
+            const toTimestamp = photoDateTimestamp(toDate, true);
             images = images.filter(function(image) {
-                return new Date(image.capture_time).getTime() <= new Date(toDate).getTime();
+                return new Date(image.capture_time).getTime() <= toTimestamp;
             });
         }
         if (username && service) {
@@ -112,13 +115,15 @@ export function svgPanoramaxImages(projection: Projection, context: coreContext,
             });
         }
         if (fromDate && !skipDateFilter) {
+            const fromTimestamp = photoDateTimestamp(fromDate);
             sequences = sequences.filter(function(sequence) {
-                return new Date(sequence.properties.date).getTime() >= new Date(fromDate).getTime();
+                return new Date(sequence.properties.date).getTime() >= fromTimestamp;
             });
         }
         if (toDate && !skipDateFilter) {
+            const toTimestamp = photoDateTimestamp(toDate, true);
             sequences = sequences.filter(function(sequence) {
-                return new Date(sequence.properties.date).getTime() <= new Date(toDate).getTime();
+                return new Date(sequence.properties.date).getTime() <= toTimestamp;
             });
         }
         if (username && service) {
