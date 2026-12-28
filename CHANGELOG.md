@@ -70,7 +70,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 ##### 2026-Dec-09
 
 #### :sparkles: Usability & Accessibility
-* Include upcoming events from [OpenStreetMap Calendar](osmcal.org) in post-upload dialog ([#12678])
+* Include upcoming events from [OpenStreetMap Calendar](https://osmcal.org) in post-upload dialog ([#12678])
 * Increase the colour contrast of the blue text used for links and preset fields ([#12724], thanks [@k-yle])
 * Render diameter and radius tags when a node is selected ([#9732], thanks [@k-yle])
 * Dedicated rendering for road sections tagged with `ford=yes` ([#12830], thanks [@Geo-2695])
@@ -80,6 +80,8 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Dedicated, more visible rendering for `railway=platform_edge`, so that it stands out on the outline of `railway=platform` areas ([#12858], thanks [@matkoniecz])
 * Make `waterway=dam` lines more visible on the map, and render them above water areas ([#12540], thanks [@matkoniecz])
 * Render in purple playground objects mapped lines/areas ([#13042], thanks [@matkoniecz])
+* Render `railway=ferry` ([648c7b](https://github.com/openstreetmap/iD/commit/648c7b))
+* Enable the OpenSeaMap overlay ([#8824], thanks [@k-yle])
 * Don't discard incomplete lines in the (text mode) raw tag editor when switching browser tabs ([#12958], thanks [@aakarshitv])
 * Disable the locator overlay when osm carto is selected as the background ([#9931], thanks [@k-yle])
 * Add invert filter for background imagery ([#12340], thanks [@kalucky0])
@@ -95,11 +97,12 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Improve wording for "connect the features (manually)" fix for routing-islands validator, and show tooltip with further instructions ([#8402])
 * Show all `mutually_exclusive_tags` validation warnings when there are multiple present on a single object ([#13016], thanks [@matkoniecz])
 * Show "reset ignored issues" button also if only a part of the visible issues have been ignored ([#7978])
+* Do not suggest adding roads and bridges on ice roads ([#13096], thanks [@matkoniecz])
 #### :bug: Bugfixes
 * Preserve universal fields when changing presets ([#13105], thanks [@Hirdyansh-bh])
 * Fix crash when using the osmose integration ([#13043], [#13074], thanks [@k-yle])
 * Fix exceptions when resizing the browser tab when nothing is selected ([#12800], thanks [@k-yle])
-* Allow tags like `not:*:wikidata` to have multiple values ([#12736], thanks [@k-yle])
+* Allow tags like `not:*:wikidata` to have multiple values ([#12737], thanks [@k-yle])
 * Fix the icon of the GPS Overlay layer not working ([#12760], thanks [@hlfan])
 * Fix some tags (such as `railway:preferred_direction`) from being falsely detected as non-reversible ([#13018], thanks [@matkoniecz])
 * Prevent certain keyboard shortcuts causing work on the currently drawn feature to be lost ([#10118], thanks [@k-yle])
@@ -117,6 +120,15 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Fix the undo/redo annotation shown after converting an area to a line, or a line to an area, through a validation fix ([#12978], thanks [@wantaekchoi])
 * Fix bug where `ref=*` labels did not appear for relation members ([#13097], thanks [@k-yle])
 * Fix the browser freezing when hovering over or selecting large GPX tracks loaded as custom map data, by truncating very long property values ([#13169], thanks [@jonorossi])
+* Don't interpret an empty `layer=` value as `0` ([#13117], thanks [@matkoniecz])
+* Fix drag behavior getting stuck after attempting to move a vertex with hidden connections
+* Fix `parking:both:orientation` not working properly ([#12906], thanks [@k-yle])
+* Fix console error when trying to perform an invalid _straighten_ operation ([#12730], thanks [@k-yle])
+* Fix the preset icon for Aerialway Route ([#13056], thanks [@Geo-2695])
+* Fix the disabled state of the Add Note button ([#13065], thanks [@V3DxNT])
+* Stronger rounding of relative dates ([#13088], thanks [@matkoniecz])
+* Fix the circularize operation being disabled in some unexpected situations ([#13133], thanks [@Moonlightdi])
+* Fix display error in the turn restriction help panel ([#13129], thanks [@Moonlightdi])
 #### :earth_asia: Localization
 * Support 835 new languages in the dropdown when adding a `name:*` tag ([#12803])
 * Fix the streetside photo resizer backwards in RTL layouts ([#13180], thanks [@k-yle])
@@ -139,6 +151,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Drop code previously responsible for _maprules_ integration (which has been defunct for a while now) ([#12679])
 * Drop support for `oneway=1` ([#13026], thanks [@k-yle])
 * Drop confusing dead code ([#13014], thanks [@matkoniecz])
+* Remove workarounds for legacy browsers like Internet Explorer ([#13049], [#13050], [#13051], [#13052], [#13053], thanks [@matkoniecz])
 
 [#7951]: https://github.com/openstreetmap/iD/issues/7951
 [#7978]: https://github.com/openstreetmap/iD/issues/7978
@@ -146,6 +159,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#8015]: https://github.com/openstreetmap/iD/issues/8015
 [#8402]: https://github.com/openstreetmap/iD/issues/8402
 [#8424]: https://github.com/openstreetmap/iD/issues/8424
+[#8824]: https://github.com/openstreetmap/iD/pull/8824
 [#9732]: https://github.com/openstreetmap/iD/pull/9732
 [#9931]: https://github.com/openstreetmap/iD/pull/9931
 [#10118]: https://github.com/openstreetmap/iD/pull/10118
@@ -157,7 +171,8 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12679]: https://github.com/openstreetmap/iD/pull/12679
 [#12704]: https://github.com/openstreetmap/iD/pull/12704
 [#12724]: https://github.com/openstreetmap/iD/pull/12724
-[#12736]: https://github.com/openstreetmap/iD/pull/12736
+[#12730]: https://github.com/openstreetmap/iD/pull/12730
+[#12737]: https://github.com/openstreetmap/iD/pull/12737
 [#12740]: https://github.com/openstreetmap/iD/issues/12740
 [#12758]: https://github.com/openstreetmap/iD/pull/12758
 [#12760]: https://github.com/openstreetmap/iD/pull/12760
@@ -167,7 +182,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12828]: https://github.com/openstreetmap/iD/pull/12828
 [#12830]: https://github.com/openstreetmap/iD/pull/12830
 [#12878]: https://github.com/openstreetmap/iD/pull/12878
-[#12910]: https://github.com/openstreetmap/iD/pull/12910
+[#12906]: https://github.com/openstreetmap/iD/pull/12906
 [#12928]: https://github.com/openstreetmap/iD/pull/12928
 [#12971]: https://github.com/openstreetmap/iD/pull/12971
 [#13018]: https://github.com/openstreetmap/iD/pull/13018
@@ -184,14 +199,26 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12978]: https://github.com/openstreetmap/iD/pull/12978
 [#13042]: https://github.com/openstreetmap/iD/pull/13042
 [#13043]: https://github.com/openstreetmap/iD/pull/13043
+[#13049]: https://github.com/openstreetmap/iD/pull/13049
+[#13050]: https://github.com/openstreetmap/iD/pull/13050
+[#13051]: https://github.com/openstreetmap/iD/pull/13051
+[#13052]: https://github.com/openstreetmap/iD/pull/13052
+[#13053]: https://github.com/openstreetmap/iD/pull/13053
+[#13056]: https://github.com/openstreetmap/iD/pull/13056
+[#13065]: https://github.com/openstreetmap/iD/pull/13065
 [#13074]: https://github.com/openstreetmap/iD/pull/13074
 [#13081]: https://github.com/openstreetmap/iD/pull/13081
+[#13088]: https://github.com/openstreetmap/iD/pull/13088
 [#13090]: https://github.com/openstreetmap/iD/pull/13090
+[#13096]: https://github.com/openstreetmap/iD/pull/13096
 [#13097]: https://github.com/openstreetmap/iD/pull/13097
 [#13098]: https://github.com/openstreetmap/iD/pull/13098
 [#13100]: https://github.com/openstreetmap/iD/pull/13100
 [#13102]: https://github.com/openstreetmap/iD/pull/13102
 [#13105]: https://github.com/openstreetmap/iD/pull/13105
+[#13117]: https://github.com/openstreetmap/iD/pull/13117
+[#13129]: https://github.com/openstreetmap/iD/pull/13129
+[#13133]: https://github.com/openstreetmap/iD/pull/13133
 [#13146]: https://github.com/openstreetmap/iD/pull/13146
 [#13169]: https://github.com/openstreetmap/iD/pull/13169
 [#13178]: https://github.com/openstreetmap/iD/pull/13178
@@ -206,7 +233,9 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
 [@jonorossi]: https://github.com/jonorossi
 [@kalucky0]: https://github.com/kalucky0
+[@Moonlightdi]: https://github.com/Moonlightdi
 [@SaifuddinM23]: https://github.com/SaifuddinM23
+[@V3DxNT]: https://github.com/V3DxNT
 
 
 # 2.42.3
