@@ -8,25 +8,28 @@ import { displayArea, displayLength, decimalCoordinatePair, dmsCoordinatePair } 
 import { geoExtent, geoSphericalDistance } from '../../geo';
 import { services } from '../../services';
 import { utilGetAllNodes } from '../../util';
+import type { coreContext } from '../../core';
+import type { FeatureCollection, Geometry, LineString } from 'geojson';
+import type { Panel } from '.';
 
-export function radiansToMeters(r) {
+export function radiansToMeters(r: number) {
     // using WGS84 authalic radius (6371007.1809 m)
     return r * 6371007.1809;
 }
 
-export function uiPanelMeasurement(context) {
+export function uiPanelMeasurement(context: coreContext) {
 
 
-    function steradiansToSqmeters(r) {
+    function steradiansToSqmeters(r: number) {
         // http://gis.stackexchange.com/a/124857/40446
         return r / (4 * Math.PI) * 510065621724000;
     }
 
 
-    function toLineString(feature) {
+    function toLineString(feature: Geometry | FeatureCollection) {
         if (feature.type === 'LineString') return feature;
 
-        var result = { type: 'LineString', coordinates: [] };
+        var result: LineString = { type: 'LineString', coordinates: [] };
         if (feature.type === 'Polygon') {
             result.coordinates = feature.coordinates[0];
         } else if (feature.type === 'MultiPolygon') {
@@ -38,7 +41,7 @@ export function uiPanelMeasurement(context) {
 
     var _isImperial = !localizer.usesMetric();
 
-    function redraw(selection) {
+    function redraw(selection: d3.Selection) {
         var graph = context.graph();
         var selectedNoteID = context.selectedNoteID();
         var osm = services.osm;
@@ -70,12 +73,12 @@ export function uiPanelMeasurement(context) {
             if (selected.length) {
                 var extent = geoExtent();
                 for (var i in selected) {
-                    var entity = selected[i];
+                    const entity = selected[i];
                     extent._extend(entity.extent(graph));
 
                     geometry = entity.geometry(graph);
                     if (geometry === 'line' || geometry === 'area') {
-                        closed = (entity.type === 'relation') || (entity.isClosed() && !entity.isDegenerate());
+                        const isClosed = (entity.type === 'relation') || (entity.type === 'way' && entity.isClosed() && !entity.isDegenerate());
                         var feature = entity.asGeoJSON(graph);
                         length += radiansToMeters(d3_geoLength(toLineString(feature)));
                         centroid = d3_geoPath(context.projection).centroid(entity.asGeoJSON(graph));
@@ -83,7 +86,8 @@ export function uiPanelMeasurement(context) {
                         if (!centroid  || !isFinite(centroid[0]) || !isFinite(centroid[1])) {
                             centroid = entity.extent(graph).center();
                         }
-                        if (closed) {
+                        closed = isClosed;
+                        if (isClosed) {
                             area += steradiansToSqmeters(entity.area(graph));
                         }
                     }
@@ -219,7 +223,7 @@ export function uiPanelMeasurement(context) {
     }
 
 
-    var panel = function(selection) {
+    const panel: Panel = function(selection) {
         selection.call(redraw);
 
         context.map()
