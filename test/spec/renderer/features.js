@@ -18,7 +18,7 @@ describe('iD.rendererFeatures', function() {
             var keys = features.keys();
             expect(keys).toContain(
                 'points', 'traffic_roads', 'service_roads', 'paths',
-                'buildings', 'landuse', 'boundaries', 'water', 'rail',
+                'buildings', 'landuse', 'boundaries', 'water', 'waterways', 'rail',
                 'power', 'past_future', 'others'
             );
         });
@@ -83,7 +83,8 @@ describe('iD.rendererFeatures', function() {
             expect(stats.points).toEqual(5);
             expect(stats.power).toEqual(1);
             expect(stats.rail).toEqual(1);
-            expect(stats.water).toEqual(1);
+            expect(stats.water).toEqual(0);
+            expect(stats.waterways).toEqual(1);
         });
     });
 
@@ -206,6 +207,7 @@ describe('iD.rendererFeatures', function() {
             new iD.osmWay({id: 'basin', tags: {area: 'yes', landuse: 'basin'}, version: 1}),
             new iD.osmWay({id: 'reservoir', tags: {area: 'yes', landuse: 'reservoir'}, version: 1}),
             new iD.osmWay({id: 'salt_pond', tags: {area: 'yes', landuse: 'salt_pond'}, version: 1}),
+            new iD.osmWay({id: 'riverbank', tags: {area: 'yes', waterway: 'riverbank'}, version: 1}),
             new iD.osmWay({id: 'river', tags: {waterway: 'river'}, version: 1}),
 
             // Rail
@@ -462,15 +464,23 @@ describe('iD.rendererFeatures', function() {
             features.gatherStats(all, graph, dimensions);
 
             doMatch('water', [
-                'point_dock', 'water', 'coastline', 'bay', 'pond',
-                'basin', 'reservoir', 'salt_pond', 'river'
+                'water', 'coastline', 'bay', 'pond',
+                'basin', 'reservoir', 'salt_pond', 'riverbank'
             ]);
 
             dontMatch('water', [
-                'point_bar', 'motorway', 'service', 'path', 'building_yes',
+                'point_bar', 'point_dock', 'motorway', 'service', 'path', 'building_yes',
                 'forest', 'boundary', 'boundary_member', 'railway', 'power_line',
-                'motorway_construction', 'fence'
+                'motorway_construction', 'fence', 'river'
             ]);
+        });
+
+
+        it('matches waterways separately from water areas', function () {
+            features.gatherStats(all, graph, dimensions);
+
+            doMatch('waterways', ['point_dock', 'river']);
+            dontMatch('waterways', ['water', 'riverbank', 'pond', 'point_bar']);
         });
 
 
@@ -539,6 +549,24 @@ describe('iD.rendererFeatures', function() {
 
 
     describe('hiding', function() {
+        it('keeps water areas visible when waterways are disabled', function() {
+            var river = new iD.osmWay({id: 'river', nodes: ['a', 'b'], tags: {waterway: 'river'}, version: 1});
+            var water = new iD.osmWay({id: 'water', nodes: ['c', 'd', 'e', 'c'], tags: {natural: 'water'}, version: 1});
+            var a = new iD.osmNode({id: 'a'});
+            var b = new iD.osmNode({id: 'b'});
+            var c = new iD.osmNode({id: 'c'});
+            var d = new iD.osmNode({id: 'd'});
+            var e = new iD.osmNode({id: 'e'});
+            var graph = new iD.coreGraph([a, b, c, d, e, river, water]);
+            var all = Object.values(graph.base().entities);
+
+            features.disable('waterways');
+            features.gatherStats(all, graph, dimensions);
+
+            expect(features.isHidden(river, graph, river.geometry(graph))).toBe(true);
+            expect(features.isHidden(water, graph, water.geometry(graph))).toBe(false);
+        });
+
         it('hides child vertices on a hidden way', function() {
             var a = new iD.osmNode({id: 'a', version: 1});
             var b = new iD.osmNode({id: 'b', version: 1});

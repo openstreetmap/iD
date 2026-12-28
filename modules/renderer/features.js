@@ -152,7 +152,7 @@ export function rendererFeatures(context) {
             !_rules.buildings.filter(tags) &&
             !_rules.building_parts.filter(tags) &&
             !_rules.indoor.filter(tags) &&
-            !_rules.water.filter(tags) &&
+            !_rules.water.filter(tags, geometry) &&
             !_rules.pistes.filter(tags);
     });
 
@@ -176,9 +176,9 @@ export function rendererFeatures(context) {
         );
     });
 
-    defineRule('water', function isWater(tags) {
+    defineRule('water', function isWater(tags, geometry) {
         return (
-            !!tags.waterway ||
+            (geometry === 'area' && !!tags.waterway) ||
             tags.natural === 'water' ||
             tags.natural === 'coastline' ||
             tags.natural === 'bay' ||
@@ -187,6 +187,10 @@ export function rendererFeatures(context) {
             tags.landuse === 'reservoir' ||
             tags.landuse === 'salt_pond'
         );
+    });
+
+    defineRule('waterways', function isWaterway(tags, geometry) {
+        return !!tags.waterway && geometry !== 'area';
     });
 
     defineRule('rail', function isRail(tags) {
