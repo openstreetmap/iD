@@ -45,7 +45,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :bug: Bugfixes
 * Do not render oneway-arrows on roads with `junction=circular` tag ([#13355], thanks [@Hirdyansh-bh])
 #### :earth_asia: Localization
-* Don't show postcode and city for the address field in Belgium ([#13229])
+* Don't show postcode and city for the address field in Belgium ([thread](https://community.openstreetmap.org/t/hide-postcode-and-city-fields-in-id-in-belgium/149493)) ([#13229])
 #### :hourglass: Performance
 #### :mortar_board: Walkthrough / Help
 #### :hammer: Development
@@ -60,7 +60,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 ##### 2026-Dec-09
 
 #### :sparkles: Usability & Accessibility
-* Include upcoming events from [OpenStreetMap Calendar](osmcal.org) in post-upload dialog ([#12678])
+* Include upcoming events from [OpenStreetMap Calendar](https://osmcal.org) in post-upload dialog ([#12678])
 * Increase the colour contrast of the blue text used for links and preset fields ([#12724], thanks [@k-yle])
 * Render diameter and radius tags when a node is selected ([#9732], thanks [@k-yle])
 * Dedicated rendering for road sections tagged with `ford=yes` ([#12830], thanks [@Geo-2695])
@@ -70,7 +70,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Dedicated, more visible rendering for `railway=platform_edge`, so that it stands out on the outline of `railway=platform` areas ([#12858], thanks [@matkoniecz])
 * Make `waterway=dam` lines more visible on the map, and render them above water areas ([#12540], thanks [@matkoniecz])
 * Render in purple playground objects mapped lines/areas ([#13042], thanks [@matkoniecz])
-* Render `railway=ferry` ([648c7b])
+* Render `railway=ferry` ([648c7b](https://github.com/openstreetmap/iD/commit/648c7b))
 * Enable the OpenSeaMap overlay ([#8824], thanks [@k-yle])
 * Don't discard incomplete lines in the (text mode) raw tag editor when switching browser tabs ([#12958], thanks [@aakarshitv])
 * Disable the locator overlay when osm carto is selected as the background ([#9931], thanks [@k-yle])
@@ -92,7 +92,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Preserve universal fields when changing presets ([#13105], thanks [@Hirdyansh-bh])
 * Fix crash when using the osmose integration ([#13043], [#13074], thanks [@k-yle])
 * Fix exceptions when resizing the browser tab when nothing is selected ([#12800], thanks [@k-yle])
-* Allow tags like `not:*:wikidata` to have multiple values ([#12736], thanks [@k-yle])
+* Allow tags like `not:*:wikidata` to have multiple values ([#12737], thanks [@k-yle])
 * Fix the icon of the GPS Overlay layer not working ([#12760], thanks [@hlfan])
 * Fix some tags (such as `railway:preferred_direction`) from being falsely detected as non-reversible ([#13018], thanks [@matkoniecz])
 * Prevent certain keyboard shortcuts causing work on the currently drawn feature to be lost ([#10118], thanks [@k-yle])
@@ -116,7 +116,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 * Fix console error when trying to perform an invalid _straighten_ operation ([#12730], thanks [@k-yle])
 * Fix the preset icon for Aerialway Route ([#13056], thanks [@Geo-2695])
 * Fix the disabled state of the Add Note button ([#13065], thanks [@V3DxNT])
-* Fix relative dates being wrongly rounded ([#13088], thanks [@matkoniecz])
+* Stronger rounding of relative dates ([#13088], thanks [@matkoniecz])
 * Fix the circularize operation being disabled in some unexpected situations ([#13133], thanks [@Moonlightdi])
 * Fix display error in the turn restriction help panel ([#13129], thanks [@Moonlightdi])
 #### :earth_asia: Localization
@@ -162,7 +162,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12704]: https://github.com/openstreetmap/iD/pull/12704
 [#12724]: https://github.com/openstreetmap/iD/pull/12724
 [#12730]: https://github.com/openstreetmap/iD/pull/12730
-[#12736]: https://github.com/openstreetmap/iD/pull/12736
+[#12737]: https://github.com/openstreetmap/iD/pull/12737
 [#12740]: https://github.com/openstreetmap/iD/issues/12740
 [#12758]: https://github.com/openstreetmap/iD/pull/12758
 [#12760]: https://github.com/openstreetmap/iD/pull/12760
@@ -173,7 +173,6 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#12830]: https://github.com/openstreetmap/iD/pull/12830
 [#12878]: https://github.com/openstreetmap/iD/pull/12878
 [#12906]: https://github.com/openstreetmap/iD/pull/12906
-[#12910]: https://github.com/openstreetmap/iD/pull/12910
 [#12928]: https://github.com/openstreetmap/iD/pull/12928
 [#12971]: https://github.com/openstreetmap/iD/pull/12971
 [#13018]: https://github.com/openstreetmap/iD/pull/13018
