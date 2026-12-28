@@ -149,6 +149,36 @@ export function uiToolDrawModes(context) {
                 .classed('disabled', function(d) { return !enabled(d); })
                 .attr('aria-pressed', function(d) { return context.mode() && context.mode().button === d.button; })
                 .classed('active', function(d) { return context.mode() && context.mode().button === d.button; });
+
+            var currentMode = context.mode();
+            var canFinish = !!(currentMode && utilIsDrawing(currentMode.id) && typeof currentMode.finish === 'function');
+            var finishButton = wrap.selectAll('button.finish-drawing-button')
+                .data(canFinish ? [currentMode] : []);
+
+            finishButton.exit()
+                .remove();
+
+            var finishEnter = finishButton.enter()
+                .append('button')
+                .attr('class', 'finish-drawing-button bar-button')
+                .attr('title', t('toolbar.finish_drawing'))
+                .on('click.finish-drawing', function(d3_event) {
+                    d3_event.preventDefault();
+                    var mode = context.mode();
+                    if (mode && typeof mode.finish === 'function') {
+                        mode.finish();
+                    }
+                })
+                .call(svgIcon('#iD-icon-apply'));
+
+            finishEnter
+                .append('span')
+                .attr('class', 'label')
+                .call(t.append('toolbar.finish_drawing'));
+
+            if (finishEnter.size() || finishButton.exit().size()) {
+                context.ui().checkOverflow('.top-toolbar', true);
+            }
         }
     };
 

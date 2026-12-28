@@ -37,5 +37,9 @@ export function modeDrawLine(context, wayID, startGraph, button, affix, continui
         return behavior?.activeID();
     };
 
+    mode.finish = function() {
+        behavior.finish();
+    };
+
     return mode;
 }
