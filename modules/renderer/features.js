@@ -498,16 +498,15 @@ export function rendererFeatures(context) {
         if (!_hidden.length) return false;
         if (!preset.tags) return false;
 
-        var test = preset.setTags({...preset.tags}, geometry);
-        for (var key in _rules) {
-            if (_rules[key].filter(test, geometry)) {
-                if (_hidden.indexOf(key) !== -1) {
-                    return key;
-                }
-                return false;
-            }
+        const tags = preset.setTags({...preset.tags}, geometry);
+        let hiddenKey = false;
+        for (const key of _keys) {
+            if (key === 'others' && hiddenKey) break;
+            if (!_rules[key].filter(tags, geometry)) continue;
+            if (!features.hidden(key)) return false;
+            if (!hiddenKey) hiddenKey = key;
         }
-        return false;
+        return hiddenKey;
     };
 
 
