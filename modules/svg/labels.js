@@ -170,6 +170,7 @@ export function svgLabels(projection, context) {
 
 
     function drawAreaIcons(selection, labels, filter, classes) {
+        labels = labels.filter(d => d.position.transform);
         var icons = selection.selectAll('use.' + classes)
             .filter(d => filter(d.entity))
             .data(labels, d => osmIdManager.key(d.entity));
