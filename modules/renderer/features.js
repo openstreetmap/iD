@@ -229,7 +229,13 @@ export function rendererFeatures(context) {
             const parts = key.split(':');
             if (parts.length === 1) continue;
             const prefix = parts[0];
-            if (osmLifecyclePrefixes[prefix]) return true; // lifecycle tagging, e.g. `demolished:building=yes`
+            if (osmLifecyclePrefixes[prefix]) {
+                // Ignore lifecycle-prefixed subtags when the base feature is active,
+                // e.g. `construction:railway:etcs=2` on an existing railway.
+                const baseKey = parts[1];
+                if (parts.length > 2 && Object.prototype.hasOwnProperty.call(tags, baseKey) && !osmLifecyclePrefixes[tags[baseKey]]) continue;
+                return true; // lifecycle tagging, e.g. `demolished:building=yes`
+            }
         }
         return false;
     });
