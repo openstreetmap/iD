@@ -318,6 +318,18 @@
             "separator": ","
           },
           {
+            "modifiers": ["⇧"],
+            "shortcuts": ["J", "K"],
+            "text": "shortcuts.editing.operations.stretch",
+            "separator": ","
+          },
+          {
+            "modifiers": ["⌥", "⇧"],
+            "shortcuts": ["J", "K"],
+            "text": "shortcuts.editing.operations.shrink",
+            "separator": ","
+          },
+          {
             "shortcuts": ["operations.rotate.key"],
             "text": "shortcuts.editing.operations.rotate"
           },

@@ -22,6 +22,66 @@ describe('iD.modeSelect', function() {
         container.remove();
     });
 
+    describe('scaleSelection', function() {
+        function selectWay(longitude = 0.0001) {
+            context.map().dimensions([800, 600]).centerZoom([0, 0], 19);
+            context.perform(
+                iD.actionAddEntity(new iD.osmNode({id: 'n1', loc: [-0.0001, -0.0001]})),
+                iD.actionAddEntity(new iD.osmNode({id: 'n2', loc: [longitude, 0.0001]})),
+                iD.actionAddEntity(new iD.osmWay({id: 'w1', nodes: ['n1', 'n2']})),
+                'Add way'
+            );
+            context.enter(iD.modeSelect(context, ['w1']));
+        }
+
+        function scale(key, altKey = false) {
+            const keyCode = key === '+' ? 187 : key.charCodeAt(0);
+            document.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, shiftKey: true, altKey }));
+        }
+
+        it('changes width about the center without moving nodes vertically', function() {
+            selectWay();
+            scale('J');
+            expect(context.entity('n1').loc[0]).toBeCloseTo(-0.000105, 10);
+            expect(context.entity('n2').loc[0]).toBeCloseTo(0.000105, 10);
+            expect(context.entity('n2').loc[1]).toBe(0.0001);
+            scale('J', true);
+            expect(context.entity('n2').loc[0]).toBeCloseTo(0.0001, 10);
+        });
+
+        it('changes height independently and supports undo', function() {
+            selectWay();
+            scale('K');
+            expect(context.entity('n2').loc[0]).toBe(0.0001);
+            expect(context.entity('n2').loc[1]).toBeCloseTo(0.000105, 10);
+            scale('K', true);
+            expect(context.entity('n2').loc[1]).toBeCloseTo(0.0001, 10);
+            context.history().undo();
+            expect(context.entity('n2').loc[1]).toBeCloseTo(0.000105, 10);
+        });
+
+        it('ignores a stretch along an axis with no extent', function() {
+            selectWay(-0.0001);
+            const graph = context.graph();
+            scale('J');
+            expect(context.graph()).toBe(graph);
+        });
+
+        it('does not shrink a sub-meter width even when the feature is tall', function() {
+            selectWay(-0.000099);
+            const graph = context.graph();
+            scale('J', true);
+            expect(context.graph()).toBe(graph);
+        });
+
+        it('still scales both axes with Shift and plus', function() {
+            selectWay();
+            scale('+');
+            expect(context.entity('n2').loc[0]).toBeCloseTo(0.000105, 10);
+            expect(context.entity('n2').loc[1]).toBeCloseTo(0.000105, 10);
+        });
+    });
+
     describe('selectChild', function() {
         it('selects all child nodes when an open way is selected', function() {
             const node1 = new iD.osmNode({id: 'n1', loc: [0, 0]});
