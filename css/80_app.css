@@ -361,6 +361,10 @@ button.hover {
 button.active {
     background: var(--link-color);
 }
+/* line or area drawing has started */
+button.active.drawing {
+    box-shadow: inset 0 0 0 2px #fff;
+}
 button.disabled {
     background-color: var(--transparent-button-color);
     color: var(--transparent-text-emphasis-color);
