@@ -788,7 +788,7 @@ export default {
             .then(handleApiErrors)
             .then((r) => r.json())
             .then(function(data) { errback(null, data); })
-            .catch(function(err) { errback(err.message); });
+            .catch(function(err) { errback(err); });
 
         function done(err, payload) {
             if (err) {
