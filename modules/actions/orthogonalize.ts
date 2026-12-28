@@ -61,19 +61,42 @@ export function actionOrthogonalize(wayID: WayId, projection: Projection, vertex
 
 
         if (points.length === 3) {   // move only one vertex for right triangle
-            for (i = 0; i < 1000; i++) {
-                const motion = calcMotion(points[1], 1, points);
-
-                points[corner.i].coord = geoVecAdd(points[corner.i].coord, motion);
-                score = corner.dotp;
-                if (score < epsilon) {
-                    break;
+            let cornerIndex = 1;
+            if (isClosed && vertexID === undefined) {
+                let bestDotp = Infinity;
+                cornerIndex = -1;
+                for (i = 0; i < 3; i++) {
+                    const a = points[(i + 2) % 3].coord;
+                    const origin = points[i].coord;
+                    const b = points[(i + 1) % 3].coord;
+                    const val = Math.abs(geoVecNormalizedDot(a, b, origin));
+                    if (val < lowerThreshold && val < bestDotp) {
+                        bestDotp = val;
+                        cornerIndex = i;
+                    }
                 }
             }
 
-            node = graph.entity(nodes[corner.i].id);
-            loc = projection.invert(points[corner.i].coord);
-            graph = graph.replace(node.move(geoVecInterp(node.loc, loc, t)));
+            if (cornerIndex !== -1) {
+                for (i = 0; i < 1000; i++) {
+                    const motion = calcMotion(points[cornerIndex], cornerIndex, points);
+                    if (corner.dotp >= lowerThreshold) {
+                        break;
+                    }
+
+                    points[corner.i].coord = geoVecAdd(points[corner.i].coord, motion);
+                    score = corner.dotp;
+                    if (score < epsilon) {
+                        break;
+                    }
+                }
+
+                if (corner.dotp < lowerThreshold) {
+                    node = graph.entity(nodes[corner.i].id);
+                    loc = projection.invert(points[corner.i].coord);
+                    graph = graph.replace(node.move(geoVecInterp(node.loc, loc, t)));
+                }
+            }
 
         } else {
             const straights = [];
