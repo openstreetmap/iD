@@ -59,9 +59,8 @@ export const validationUnsquareWay: CreateValidator = (context) => {
 
         // user-configurable square threshold
         var storedDegreeThreshold = prefs('validate-square-degrees');
-        // NOTE: this is an existing bug, the unsquare_way validator does not
-        // work unless you toggle the switch on an off. This will be fixed separately.
-        var degreeThreshold = storedDegreeThreshold === null || isFinite(+storedDegreeThreshold) ? Number(storedDegreeThreshold) : DEFAULT_DEG_THRESHOLD;
+        // `prefs` returns null if the user never changed the threshold, and Number(null) is 0
+        var degreeThreshold = storedDegreeThreshold !== null && isFinite(+storedDegreeThreshold) ? Number(storedDegreeThreshold) : DEFAULT_DEG_THRESHOLD;
 
         var points = nodes.map(function(node) { return context.projection(node.loc); });
         if (!geoOrthoCanOrthogonalize(points, isClosed, epsilon, degreeThreshold, true)) return [];
