@@ -297,14 +297,17 @@ export function uiConflicts(context) {
         context.surface().selectAll('.hover')
             .classed('hover', false);
 
-        var entity = context.graph().hasEntity(id);
+        // fall back to the base graph if the entity is deleted in the current one
+        const graph = context.graph().hasEntity(id) ? context.graph() : context.history().base();
+        const entity = graph.hasEntity(id);
         if (entity) {
-            if (extent) {
+            // the extent is empty (infinite) if the entity was already deleted
+            if (extent && isFinite(extent.area())) {
                 context.map().trimmedExtent(extent);
             } else {
-                context.map().zoomToEase(entity);
+                context.map().zoomToEase(entity.extent(graph));
             }
-            context.surface().selectAll(utilEntityOrMemberSelector([entity.id], context.graph()))
+            context.surface().selectAll(utilEntityOrMemberSelector([entity.id], graph))
                 .classed('hover', true);
         }
     }

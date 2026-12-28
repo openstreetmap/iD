@@ -264,7 +264,7 @@ export function coreUploader(context: coreContext) {
                     .text(d);
             }
             function entityName(entity: OsmEntity) {
-                return utilDisplayName(entity) || (utilDisplayType(entity.id) + ' ' + entity.id);
+                return utilDisplayName(entity) || (utilDisplayType(entity.id) + ' ' + entity.osmId());
             }
 
             function sameVersions(local: OsmEntity, remote: OsmEntity) {
