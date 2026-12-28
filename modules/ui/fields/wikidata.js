@@ -181,6 +181,10 @@ export function uiFieldWikidata(field, context) {
     function change() {
         var syncTags = {};
         syncTags[field.key] = _qid;
+        // delete secondary wikipedia tags that been removed from id-tagging-schema
+        if (!_wikipediaKey && field.key.endsWith(':wikidata')) {
+            syncTags[field.key.replace(/:wikidata$/, ':wikipedia')] = undefined;
+        }
         dispatch.call('change', this, syncTags);
 
         // attempt asynchronous update of wikidata tag..
