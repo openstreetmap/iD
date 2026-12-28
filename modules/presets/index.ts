@@ -136,7 +136,9 @@ export function presetIndex() {
   //   featureCollection: {}
   //}
   _this.merge = (d) => {
-    let newLocationSets: (presetField | presetPreset)[] = [];
+    type LocationTarget = Pick<presetField, 'locationSet' | 'locationSetID'>;
+    const newLocationSets: LocationTarget[] = [];
+    const newOptionLocationSets: { field: presetField; value: string; wrapper: LocationTarget }[] = [];
 
     // Merge Fields
     if (d.fields) {
@@ -145,6 +147,14 @@ export function presetIndex() {
         if (rawField) {   // add or replace
           const f = presetField(fieldID, rawField);
           if (f.locationSet) newLocationSets.push(f);
+          if (f.optionsLocationSet) {
+            f.optionsLocationSetID = {};
+            Object.entries(f.optionsLocationSet).forEach(([value, locationSet]) => {
+              const wrapper = { locationSet };
+              newLocationSets.push(wrapper);
+              newOptionLocationSets.push({ field: f, value: value, wrapper: wrapper });
+            });
+          }
           _fields[fieldID] = f;
 
         } else {   // remove
@@ -230,6 +240,11 @@ export function presetIndex() {
     if (newLocationSets.length) {
       locationManager.registerLocationSets(newLocationSets);
     }
+
+    // Copy each option's resolved locationSetID back onto its field.
+    newOptionLocationSets.forEach(({ field, value, wrapper }) => {
+      if (wrapper.locationSetID) field.optionsLocationSetID![value] = wrapper.locationSetID;
+    });
 
     return _this;
   };
