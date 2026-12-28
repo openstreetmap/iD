@@ -33,11 +33,17 @@ path.line.stroke.tag-railway.tag-oneway {
 }
 
 path.line.casing.tag-railway.tag-railway-platform {
-    stroke-width: 0;
+    stroke-width: 6;
+    stroke: #766;
 }
 path.line.stroke.tag-railway.tag-railway-platform_edge,
 path.line.stroke.tag-railway.tag-railway-platform {
     stroke-dasharray: none;
+}
+path.line.stroke.tag-railway.tag-railway-platform {
+    stroke: #dca;
+    stroke-width: 3;
+    stroke-linecap: round;
 }
 
 /* platform edges are usually on the outline of platform areas,
