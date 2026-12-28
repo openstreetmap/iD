@@ -193,6 +193,7 @@ export function svgPanoramaxImages(projection: Projection, context: coreContext,
     }
 
     function editOff() {
+        throttledRedraw.cancel();
         layer.selectAll('.viewfield-group').remove();
         layer.style('display', 'none');
     }
@@ -242,6 +243,10 @@ export function svgPanoramaxImages(projection: Projection, context: coreContext,
 
         images = await filterImages(images);
         sequences = await filterSequences(sequences);
+
+        if (~~context.map().zoom() < lineMinZoom) {
+            return;
+        }
 
         let traces = layer.selectAll('.sequences').selectAll<SVGPathElement, RawPanoramaxSequence>('.sequence')
             .data(sequences, function(d) { return d.properties.id; });
