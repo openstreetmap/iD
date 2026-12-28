@@ -1,5 +1,6 @@
 import { dispatch as d3_dispatch } from 'd3-dispatch';
-import type { Feature, LineString, Point } from 'geojson';
+import turf_bboxClip from '@turf/bbox-clip';
+import type { Feature, LineString, MultiLineString, Point } from 'geojson';
 import { PbfReader } from 'pbf';
 import RBush from 'rbush';
 import { VectorTile } from '@mapbox/vector-tile';
@@ -52,7 +53,7 @@ type RawPanoramaxImage = Feature<Point, {
     account_id: string;
     heading: string;
 }>
-export type RawPanoramaxSequence = Feature<LineString, {
+export type RawPanoramaxSequence = Feature<LineString | MultiLineString, {
     type: 'equirectangular' | 'flat';
     id: string;
     date: string;
@@ -286,9 +287,14 @@ function loadTileDataToCache(data: ArrayBuffer, tile: Tile, zoom?: number) {
         if (typeof zoom === 'number' && zoom >= lineMinZoom && zoom < imageMinZoom) cache = _cache.mockSequences;
 
         const layer = vectorTile.layers[sequenceLayer];
+        const bounds = tile.extent.rectangle();
 
         for (let i = 0; i < layer.length; i++) {
             const feature = layer.feature(i).toGeoJSON(tile.xyz[0], tile.xyz[1], tile.xyz[2]) as RawPanoramaxSequence;
+            // Adjacent vector tiles include overlapping buffers around their edges.
+            feature.geometry = turf_bboxClip(feature, bounds).geometry as LineString | MultiLineString;
+            if (!feature.geometry.coordinates.length) continue;
+
             if (cache.lineString[feature.properties.id]) {
                 cache.lineString[feature.properties.id].push(feature);
             } else {

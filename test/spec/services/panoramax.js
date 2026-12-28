@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { fn } from '@vitest/spy';
 import fetchMock from 'fetch-mock';
 import { setTimeout } from 'node:timers/promises';
@@ -91,6 +92,20 @@ describe('iD.servicePanoramax', function() {
     });
 
     describe('#loadImages', function() {
+        it('clips sequence fragments to the tile and skips those entirely in the buffer', async () => {
+            // MVT with two vertical segments from y = -256 to y = 2048 and -24, respectively.
+            const tile = Buffer.from('Gjx4AgoJc2VxdWVuY2VzGgJpZCIDCgFhEhESAgAAGAIiCQmAIP8DCgCAJBIREgIAABgCIgkJgCD/AwoA0AM=', 'base64');
+            fetchMock.reset();
+            fetchMock.mock(/api\.panoramax\.xyz/, new Response(tile));
+
+            panoramax.loadImages(context.projection);
+            await new Promise(resolve => { panoramax.on('loadedImages', resolve); });
+
+            const fragments = panoramax.cache().sequences.lineString.a;
+            expect(fragments).toHaveLength(1);
+            expect(fragments[0].geometry.coordinates[0][1]).toEqual(0);  // northern edge at the equator
+        });
+
         it('does not load images around null island', async () => {
             const spy = fn();
             fetchMock.reset();
