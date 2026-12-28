@@ -182,12 +182,14 @@ export function actionCircularize(wayId: WayId, projection: Projection) {
                         var insertAt = endIndex2;
                         if (wayDirection2 < -1) { wayDirection2 = 1; }
 
+                        // copy the list, because it is reused for the other shared ways
+                        const nodesToAdd = [...inBetweenNodes];
                         if (wayDirection1 !== wayDirection2) {
-                            inBetweenNodes.reverse();
+                            nodesToAdd.reverse();
                             insertAt = startIndex2;
                         }
-                        for (k = 0; k < inBetweenNodes.length; k++) {
-                            sharedWay = sharedWay.addNode(inBetweenNodes[k], insertAt + k);
+                        for (k = 0; k < nodesToAdd.length; k++) {
+                            sharedWay = sharedWay.addNode(nodesToAdd[k], insertAt + k);
                         }
                         graph = graph.replace(sharedWay);
                     }
