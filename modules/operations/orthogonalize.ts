@@ -11,6 +11,8 @@ import type { EntityId } from '../osm';
 export const operationOrthogonalize: CreateOperation = (context, selectedIDs) => {
     var _extent: geoExtent | undefined;
     var _type: 'feature' | 'corner' | undefined;
+    // ids of the ways being squared, in the same order as `_actions`
+    const _wayIDs: EntityId[] = [];
     var _actions = selectedIDs.map(chooseAction).filter(Boolean);
     var _amount = _actions.length === 1 ? 'single' : 'multiple';
     var _coords = utilGetAllNodes(selectedIDs, context.graph())
@@ -32,6 +34,7 @@ export const operationOrthogonalize: CreateOperation = (context, selectedIDs) =>
         if (entity.type === 'way' && new Set(entity.nodes).size > 2 ) {
             if (_type && _type !== 'feature') return null;
             _type = 'feature';
+            _wayIDs.push(entity.id);
             return actionOrthogonalize(entity.id, context.projection);
 
         // square a single vertex
@@ -43,6 +46,7 @@ export const operationOrthogonalize: CreateOperation = (context, selectedIDs) =>
             if (parents.length === 1) {
                 var way = parents[0];
                 if (way.nodes.indexOf(entity.id) !== -1) {
+                    _wayIDs.push(way.id);
                     return actionOrthogonalize(way.id, context.projection, entityID);
                 }
             }
@@ -125,7 +129,7 @@ export const operationOrthogonalize: CreateOperation = (context, selectedIDs) =>
         return _actions.map((action, idx) => {
             if (!action.disabled?.(graph)) {
                 const previewGraph = action(graph);
-                const way = previewGraph.hasEntity(selectedIDs[idx])!;
+                const way = previewGraph.entity(_wayIDs[idx]);
                 const getPath = svgPath(context.projection, previewGraph, false);
                 return {
                     id: way.id,
