@@ -312,6 +312,11 @@ iD is available under the [ISC License](https://opensource.org/licenses/ISC).
 Some of the libraries it uses are under different licenses. If you're contributing
 to iD, you're contributing ISC Licensed code.
 
+### Avoiding noise
+
+If issue was just opened, hours ago it is better to give time people to react to it rather than to rush opening pull request. Often initial idea from the issue should be handled a bit differently. Especially for more complex cases.
+
+Note that there is no need to ask "is this issue open/available" for open issues before sending a pull request. All open issues are open (but if pull request solving one exists already sending second one makes sense only if it is clearly better). Please do not ask whether can you be assigned to an issue, just send a pull request. And if you select one that was not posted in last day or two it is vanishingly unlikely that someone will implement it at the same time as you.
 
 ## Submitting Changes
 
