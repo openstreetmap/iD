@@ -1,3 +1,4 @@
+import serviceOsmi from './osmi';
 import serviceOsmose from './osmose';
 import serviceMapillary from './mapillary';
 import serviceNominatim from './nominatim';
@@ -18,6 +19,7 @@ import servicePanoramax from './panoramax';
 export let services = {
   geocoder: serviceNominatim,
   osmose: serviceOsmose,
+  osmi: serviceOsmi,
   mapillary: serviceMapillary,
   nsi: serviceNsi,
   kartaview: serviceKartaview,
@@ -34,6 +36,7 @@ export let services = {
 };
 
 export {
+  serviceOsmi,
   serviceOsmose,
   serviceMapillary,
   serviceNominatim,

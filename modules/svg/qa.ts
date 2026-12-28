@@ -1,6 +1,7 @@
 import { throttle } from 'es-toolkit';
 import { select as d3_select } from 'd3-selection';
 
+import { t } from '../core/localizer';
 import { modeBrowse } from '../modes/browse';
 import { svgPointTransform } from './helpers';
 import { services } from '../services';
@@ -10,16 +11,15 @@ import type { Dispatch } from 'd3';
 import type { QAItem } from '../osm';
 import { getSet } from '../util/class';
 
-let _layerEnabled = false;
-let _qaService: typeof services.osmose | null = null;
-
 type EventMap = {
     change: [];
 }
 
-export function svgOsmose(projection: Projection, context: coreContext, dispatch: Dispatch<object, EventMap>) {
+export function svgQA(id: 'osmose' | 'osmi', projection: Projection, context: coreContext, dispatch: Dispatch<object, EventMap>) {
   const throttledRedraw = throttle(() => dispatch.call('change'), 1000);
-  const minZoom = 12;
+  const minZoom = id === 'osmi' ? 14 : 12;
+  let _layerEnabled = false;
+  let _qaService: typeof services[typeof id] | null = null;
 
   let touchLayer: d3.Selection<SVGGElement> = d3_select(null!);
   let drawLayer: d3.Selection<SVGGElement> = d3_select(null!);
@@ -32,12 +32,18 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
       .attr('points', '16,3 4,3 1,6 1,17 4,20 7,20 10,27 13,20 16,20 19,17.033 19,6');
   }
 
-  // Loosely-coupled osmose service for fetching issues
   function getService() {
-    if (services.osmose && !_qaService) {
-      _qaService = services.osmose;
-      _qaService.on('loaded', throttledRedraw);
-    } else if (!services.osmose && _qaService) {
+    if (services[id] && !_qaService) {
+      _qaService = services[id];
+      if (id === 'osmi') {
+        services.osmi.on('loaded', throttledRedraw);
+        services.osmi.on('error', throttle(() => {
+          if (_layerEnabled) context.ui().flash.duration(4000).label(t.append('QA.osmi.load_error'))();
+        }, 30000, { edges: ['leading'] }));
+      } else {
+        services.osmose.on('loaded', throttledRedraw);
+      }
+    } else if (!services[id] && _qaService) {
       _qaService = null;
     }
 
@@ -56,12 +62,13 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
   // Immediately remove the markers and their touch targets
   function editOff() {
     if (layerVisible) {
+      if (id === 'osmi') services.osmi?.reset();
       layerVisible = false;
       drawLayer
         .style('display', 'none');
-      drawLayer.selectAll('.qaItem.osmose')
+      drawLayer.selectAll('.qaItem.' + id)
         .remove();
-      touchLayer.selectAll('.qaItem.osmose')
+      touchLayer.selectAll('.qaItem.' + id)
         .remove();
     }
   }
@@ -82,7 +89,7 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
   function layerOff() {
     throttledRedraw.cancel();
     drawLayer.interrupt();
-    touchLayer.selectAll('.qaItem.osmose')
+    touchLayer.selectAll('.qaItem.' + id)
       .remove();
 
     drawLayer
@@ -105,7 +112,7 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
     const getTransform = svgPointTransform(projection);
 
     // Draw markers..
-    const markers = drawLayer.selectAll<SVGGElement, QAItem>('.qaItem.osmose')
+    const markers = drawLayer.selectAll<SVGGElement, QAItem>('.qaItem.' + id)
       .data(data, d => d.id);
 
     // exit
@@ -153,7 +160,7 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
     if (touchLayer.empty()) return;
     const fillClass = context.getDebug('target') ? 'pink' : 'nocolor';
 
-    const targets = touchLayer.selectAll<SVGRectElement, QAItem>('.qaItem.osmose')
+    const targets = touchLayer.selectAll<SVGRectElement, QAItem>('.qaItem.' + id)
       .data(data, d => d.id);
 
     // exit
@@ -179,8 +186,8 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
     }
   }
 
-  // Draw the Osmose layer and schedule loading issues and updating markers.
-  function drawOsmose(selection: d3.Selection<SVGGElement>) {
+  // Draw the QA layer and schedule loading issues and updating markers.
+  function drawQA(selection: d3.Selection<SVGGElement>) {
     const service = getService();
 
     const surface = context.surface();
@@ -188,7 +195,7 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
       touchLayer = surface.selectAll('.data-layer.touch .layer-touch.markers');
     }
 
-    drawLayer = selection.selectAll<SVGGElement, 0>('.layer-osmose')
+    drawLayer = selection.selectAll<SVGGElement, 0>('.layer-' + id)
       .data(service ? [0] : []);
 
     drawLayer.exit()
@@ -196,7 +203,7 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
 
     drawLayer = drawLayer.enter()
       .append('g')
-        .attr('class', 'layer-osmose')
+        .attr('class', 'layer-' + id)
         .style('display', _layerEnabled ? 'block' : 'none')
       .merge(drawLayer);
 
@@ -212,20 +219,23 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
   }
 
   // Toggles the layer on and off
-  drawOsmose.enabled = getSet(drawOsmose, () => _layerEnabled, val => {
+  drawQA.enabled = getSet(drawQA, () => _layerEnabled, val => {
     _layerEnabled = val;
-    if (_layerEnabled) {
+    if (_layerEnabled && id === 'osmi') {
+      layerOn();
+    } else if (_layerEnabled) {
       // Strings supplied by Osmose fetched before showing layer for first time
       // NOTE: Currently no way to change locale in iD at runtime, would need to re-call this method if that's ever implemented
       // Also, If layer is toggled quickly multiple requests are sent
-      getService()!.loadStrings()
+      services.osmose.loadStrings()
         .then(layerOn)
         .catch(err => {
           console.error(err);
         });
     } else {
       layerOff();
-      if (context.selectedErrorID()) {
+      const selected = context.selectedErrorID();
+      if (selected && getService()?.getError(selected)) {
         context.enter(modeBrowse(context));
       }
     }
@@ -233,7 +243,7 @@ export function svgOsmose(projection: Projection, context: coreContext, dispatch
     dispatch.call('change');
   });
 
-  drawOsmose.supported = () => !!getService();
+  drawQA.supported = () => !!getService();
 
-  return drawOsmose;
+  return drawQA;
 }

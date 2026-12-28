@@ -5,7 +5,7 @@ import { svgData } from './data';
 import { svgLocalPhotos} from './local_photos';
 import { svgDebug } from './debug';
 import { svgGeolocate } from './geolocate';
-import { svgOsmose } from './osmose';
+import { svgQA } from './qa';
 import { svgStreetside } from './streetside';
 import { svgVegbilder} from './vegbilder';
 import { svgMapillaryImages } from './mapillary_images';
@@ -46,7 +46,8 @@ export function svgLayers(projection: Projection, context: iD.Context) {
         { id: 'osm', layer: svgOsm(projection, context, dispatch) },
         { id: 'notes', layer: svgNotes(projection, context, dispatch) },
         { id: 'data', layer: svgData(projection, context, dispatch) },
-        { id: 'osmose', layer: svgOsmose(projection, context, dispatch) },
+        { id: 'osmose', layer: svgQA('osmose', projection, context, dispatch) },
+        { id: 'osmi', layer: svgQA('osmi', projection, context, dispatch) },
         { id: 'streetside', layer: svgStreetside(projection, context, dispatch)},
         { id: 'mapillary', layer: svgMapillaryImages(projection, context, dispatch) },
         { id: 'mapillary-position', layer: svgMapillaryPosition(projection, context) },
