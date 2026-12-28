@@ -139,6 +139,8 @@ export function rendererFeatures(context) {
         );
     });
 
+    defineRule('underground', tags => tags.location === 'underground');
+
     defineRule('landuse', function isLanduse(tags, geometry) {
         if (geometry !== 'area') return false;
         let hasLanduseTag = false;
@@ -453,7 +455,7 @@ export function rendererFeatures(context) {
                             //
                             var pkey = osmIdManager.key(parents[0]);
                             if (_cache[pkey] && _cache[pkey].matches) {
-                                matches = Object.assign({}, _cache[pkey].matches);  // shallow copy
+                                Object.assign(matches, _cache[pkey].matches);
                                 continue;
                             }
                         }
@@ -462,7 +464,8 @@ export function rendererFeatures(context) {
 
                 if (_rules[_keys[i]].filter(entity.tags, geometry)) {
                     matches[_keys[i]] = true;
-                    hasMatch = true;
+                    // Location is independent of the feature type, including 'others'.
+                    if (_keys[i] !== 'underground') hasMatch = true;
                 }
             }
             _cache[ent].matches = matches;
@@ -499,8 +502,9 @@ export function rendererFeatures(context) {
         if (!preset.tags) return false;
 
         var test = preset.setTags({...preset.tags}, geometry);
+        if (features.hidden('underground') && _rules.underground.filter(test)) return 'underground';
         for (var key in _rules) {
-            if (_rules[key].filter(test, geometry)) {
+            if (key !== 'underground' && _rules[key].filter(test, geometry)) {
                 if (_hidden.indexOf(key) !== -1) {
                     return key;
                 }
@@ -516,8 +520,16 @@ export function rendererFeatures(context) {
         if (!entity.version) return false;
         if (_forceVisible[entity.id]) return false;
 
-        var matches = Object.keys(features.getMatches(entity, resolver, geometry));
-        return matches.length && matches.every(function(k) { return features.hidden(k); });
+        const matches = features.getMatches(entity, resolver, geometry);
+        if (matches.underground && features.hidden('underground')) return true;
+
+        let hasCategory = false;
+        for (const key in matches) {
+            if (key === 'underground') continue;
+            if (!features.hidden(key)) return false;
+            hasCategory = true;
+        }
+        return hasCategory;
     };
 
 
