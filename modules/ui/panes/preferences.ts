@@ -1,8 +1,9 @@
+import type { coreContext } from '../../core';
 import { t } from '../../core/localizer';
 import { uiPane } from '../pane';
 import { uiSectionPrivacy } from '../sections/privacy';
 
-export function uiPanePreferences(context) {
+export function uiPanePreferences(context: coreContext) {
 
   let preferencesPane = uiPane('preferences', context)
     .key(t('preferences.key'))
