@@ -170,13 +170,12 @@ export function uiConflicts(context) {
         conflictEnter
             .append('a')
             .attr('class', 'conflict-description')
-            .attr('target', '_blank')
-            .attr('href', function(d) {
-                // use the base graph, because the entity might be deleted in the current one
-                const entity = context.history().base().entity(d.id);
-                return context.connection().entityURL(entity);
-            })
-            .text(function(d) { return d.name; });
+            .attr('href', '#')
+            .text(function(d) { return d.name; })
+            .on('click', function(d3_event, d) {
+                d3_event.preventDefault();
+                zoomToEntity(d.id);
+            });
 
         var details = conflictEnter
             .append('div')
@@ -298,14 +297,17 @@ export function uiConflicts(context) {
         context.surface().selectAll('.hover')
             .classed('hover', false);
 
-        var entity = context.graph().hasEntity(id);
+        // fall back to the base graph if the entity is deleted in the current one
+        const graph = context.graph().hasEntity(id) ? context.graph() : context.history().base();
+        const entity = graph.hasEntity(id);
         if (entity) {
-            if (extent) {
+            // the extent is empty (infinite) if the entity was already deleted
+            if (extent && isFinite(extent.area())) {
                 context.map().trimmedExtent(extent);
             } else {
-                context.map().zoomToEase(entity);
+                context.map().zoomToEase(entity.extent(graph));
             }
-            context.surface().selectAll(utilEntityOrMemberSelector([entity.id], context.graph()))
+            context.surface().selectAll(utilEntityOrMemberSelector([entity.id], graph))
                 .classed('hover', true);
         }
     }
