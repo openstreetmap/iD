@@ -63,8 +63,7 @@ export function svgAreas(projection, context) {
             .append('path')
             .merge(targets)
             .attr('d', getPath)
-            .attr('class', function(d) { return 'way area target target-allowed ' + targetClass + d.id; })
-            .classed('segment-edited', segmentWasEdited);
+            .attr('class', function(d) { return 'way area target target-allowed ' + targetClass + d.id; });
 
 
         // NOPE
@@ -82,8 +81,21 @@ export function svgAreas(projection, context) {
             .append('path')
             .merge(nopes)
             .attr('d', getPath)
-            .attr('class', function(d) { return 'way area target target-nope ' + nopeClass + d.id; })
-            .classed('segment-edited', segmentWasEdited);
+            .attr('class', function(d) { return 'way area target target-nope ' + nopeClass + d.id; });
+
+        var editedData = targetData.concat(nopeData).filter(segmentWasEdited);
+        var edited = selection.selectAll('.area.segment-edited')
+            .filter(function(d) { return filter(d.properties.entity); })
+            .data(editedData, function key(d) { return d.id; });
+
+        edited.exit()
+            .remove();
+
+        edited.enter()
+            .append('path')
+            .merge(edited)
+            .attr('d', getPath)
+            .attr('class', function(d) { return 'way area segment-edited ' + d.id; });
     }
 
 
