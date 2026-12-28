@@ -67,7 +67,7 @@ export function uiPhotoviewer(context) {
                 buildResizeListener(selection, 'resize', dispatch, { resizeOnY: true })
             );
 
-        // update sett_photo_from_viewer button on selection change and when tags change
+        // update setPhotoFromViewer button on selection change and when tags change
         context.features().on('change.setPhotoFromViewer', function() {
             setPhotoTagButton();
         });
