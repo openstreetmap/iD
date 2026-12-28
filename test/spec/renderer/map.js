@@ -123,6 +123,34 @@ describe('iD.Map', function() {
         });
     });
 
+    describe('#rotation', function() {
+        it('sets and normalizes the rotation while preserving the map center', function() {
+            map.centerZoom([8, 47], 16);
+            const center = map.center();
+
+            expect(map.rotation(45)).toEqual(map);
+            expect(map.rotation()).toEqual(45);
+            expect(map.center()[0]).toBeCloseTo(center[0], 6);
+            expect(map.center()[1]).toBeCloseTo(center[1], 6);
+            expect(context.projection.rotation()).toEqual(45);
+
+            map.rotation(375);
+            expect(map.rotation()).toBeCloseTo(15, 8);
+            expect(context.projection.rotation()).toBeCloseTo(15, 8);
+        });
+
+        it('keeps projected coordinates invertible after rotation', function() {
+            const loc = [8, 47];
+            map.rotation(45);
+
+            const projected = context.projection(loc);
+            const inverted = context.projection.invert(projected);
+
+            expect(inverted[0]).toBeCloseTo(loc[0], 6);
+            expect(inverted[1]).toBeCloseTo(loc[1], 6);
+        });
+    });
+
     describe('#extent', function() {
         it('gets and sets extent', function() {
             map.dimensions([100, 100])

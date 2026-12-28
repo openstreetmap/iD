@@ -25,6 +25,10 @@ en:
     recent: Recent
     favorites: Favorites
     add_feature: Add Feature
+  map_rotation:
+    counterclockwise: Rotate map counterclockwise
+    clockwise: Rotate map clockwise
+    reset: Reset map to north
   title:
     format:
       context: "{base} – {context}"

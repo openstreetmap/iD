@@ -70,6 +70,9 @@ async function buildData() {
     'fas-user-cog',
     'fas-calendar-days',
     'fas-rotate',
+    'fas-rotate-left',
+    'fas-rotate-right',
+    'fas-compass',
     'fas-eye-dropper'
   ]);
   // add icons for QA integrations
