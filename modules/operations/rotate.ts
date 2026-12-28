@@ -78,7 +78,6 @@ export const operationRotate: CreateOperation = (context, selectedIDs) => {
     operation.title = t.append('operations.rotate.title');
     operation.behavior = behaviorOperation(context).which(operation);
 
-    operation.mouseOnly = true;
 
     return operation;
 };

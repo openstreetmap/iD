@@ -45,9 +45,7 @@ export function uiEditMenu(context) {
 
         var isTouchMenu = _triggerType.includes('touch') || _triggerType.includes('pen');
 
-        var ops = _operations.filter(function(op) {
-            return !isTouchMenu || !op.mouseOnly;
-        });
+        var ops = _operations;
 
         if (!ops.length) return;
 
