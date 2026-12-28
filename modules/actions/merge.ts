@@ -3,8 +3,7 @@ import type { Action } from '../core/history';
 import type { EntityId, osmNode } from '../osm';
 import { osmWay, osmRelation } from '../osm';
 import { osmTagSuggestingArea } from '../osm/tags';
-import { utilArrayGroupBy, utilArrayUniq, utilCompareIDs } from '../util';
-
+import { utilArrayGroupBy, utilArrayIdentical, utilArrayUniq, utilCompareIDs } from '../util';
 
 export function actionMerge(ids: EntityId[]): Action {
 
@@ -142,8 +141,23 @@ export function actionMerge(ids: EntityId[]): Action {
             geometries.relation.length !== 0) {
             return 'not_eligible';
         }
-    };
 
+        var target = geometries.area[0] || geometries.line[0];
+        var targetRelations = graph.parentRelations(target)
+            .filter(rel => !rel.isMultipolygon())
+            .sort((a, b) => a.id.localeCompare(b.id));
+
+        for (var i = 0; i < geometries.point.length; i++) {
+            var pointRelations = graph.parentRelations(geometries.point[i])
+                .filter(rel => rel !== target)
+                .sort((a, b) => a.id.localeCompare(b.id));
+
+            if (pointRelations.length && targetRelations.length &&
+                !utilArrayIdentical(pointRelations, targetRelations)) {
+                return 'conflicting_relations';
+            }
+        }
+    };
 
     return action;
 }

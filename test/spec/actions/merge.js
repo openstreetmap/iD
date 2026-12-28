@@ -209,4 +209,54 @@ describe('iD.actionMerge', function () {
         expect(graph.entity('n0').loc[0]).not.toEqual(0);
         expect(graph.entity('n0').loc[1]).not.toEqual(0);
     });
+
+    it('allows merging point in relation with target in no relations', function () {
+        var graph = new iD.coreGraph([
+            new iD.osmNode({id: 'a', tags: {a: 'a'}}),
+            new iD.osmWay({id: 'w'}),
+            new iD.osmRelation({id: 'r', members: [{id: 'a', role: '', type: 'node'}]})
+        ]);
+        var action = iD.actionMerge(['a', 'w']);
+        expect(action.disabled(graph)).toBeFalsy();
+    });
+
+    it('allows merging point and target in the same relation', function () {
+        var graph = new iD.coreGraph([
+            new iD.osmNode({id: 'a', tags: {a: 'a'}}),
+            new iD.osmWay({id: 'w'}),
+            new iD.osmRelation({id: 'r', members: [
+                {id: 'a', role: '', type: 'node'},
+                {id: 'w', role: '', type: 'way'}
+            ]})
+        ]);
+        var action = iD.actionMerge(['a', 'w']);
+        expect(action.disabled(graph)).toBeFalsy();
+    });
+
+    it('ignores multipolygon relations on target when checking relation conflicts', function () {
+        var graph = new iD.coreGraph([
+            new iD.osmNode({id: 'a', tags: {a: 'a'}}),
+            new iD.osmWay({id: 'w'}),
+            new iD.osmRelation({id: 'r1', members: [
+                {id: 'a', role: '', type: 'node'},
+                {id: 'w', role: '', type: 'way'}
+            ]}),
+            new iD.osmRelation({id: 'r2', tags: {type: 'multipolygon'}, members: [
+                {id: 'w', role: 'outer', type: 'way'}
+            ]})
+        ]);
+        var action = iD.actionMerge(['a', 'w']);
+        expect(action.disabled(graph)).toBeFalsy();
+    });
+
+    it('disables merging when point and target have conflicting relations', function () {
+        var graph = new iD.coreGraph([
+            new iD.osmNode({id: 'a', tags: {a: 'a'}}),
+            new iD.osmWay({id: 'w'}),
+            new iD.osmRelation({id: 'r1', members: [{id: 'a', role: '', type: 'node'}]}),
+            new iD.osmRelation({id: 'r2', members: [{id: 'w', role: '', type: 'way'}]})
+        ]);
+        var action = iD.actionMerge(['a', 'w']);
+        expect(action.disabled(graph)).toBe('conflicting_relations');
+    });
 });
