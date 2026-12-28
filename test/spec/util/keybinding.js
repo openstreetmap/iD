@@ -82,6 +82,54 @@ describe('iD.utilKeybinding', function() {
             expect(spy).not.toHaveBeenCalled();
         });
 
+        it('dispatches modified character shortcuts from radio inputs', function () {
+            input.attr('type', 'radio');
+            input.node().focus();
+            d3_select(document).call(keybinding.on(['Alt+W', 'Ctrl+B', '⌘+B'], spy));
+
+            for (const options of [
+                { key: 'w', altKey: true },
+                { key: '∑', keyCode: 87, altKey: true },
+                { key: 'b', ctrlKey: true },
+                { key: 'b', metaKey: true }
+            ]) {
+                input.node().dispatchEvent(new KeyboardEvent('keydown', { ...options, bubbles: true }));
+            }
+            expect(spy).toHaveBeenCalledTimes(4);
+        });
+
+        it('keeps native radio navigation and activation keys available', function () {
+            input.attr('type', 'radio');
+            input.node().focus();
+            d3_select(document).call(keybinding.on(['←', 'space', 'Alt+←', 'W'], spy));
+
+            for (const [key, altKey] of [['ArrowLeft', false], [' ', false], ['ArrowLeft', true], ['w', false]]) {
+                input.node().dispatchEvent(new KeyboardEvent('keydown', { key, altKey, bubbles: true }));
+            }
+            expect(spy).not.toHaveBeenCalled();
+        });
+
+        it('does not dispatch modified character shortcuts from text inputs', function () {
+            input.node().focus();
+            d3_select(document).call(keybinding.on('Alt+W', spy));
+
+            input.node().dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'w', altKey: true, bubbles: true
+            }));
+            expect(spy).not.toHaveBeenCalled();
+        });
+
+        it('does not interpret AltGr as a global shortcut on radio inputs', function () {
+            input.attr('type', 'radio');
+            input.node().focus();
+            d3_select(document).call(keybinding.on('W', spy));
+
+            input.node().dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'w', altKey: true, ctrlKey: true, bubbles: true
+            }));
+            expect(spy).not.toHaveBeenCalled();
+        });
+
         it('dispatches when focus is in input elements when the capture flag was passed', function () {
             d3_select(document).call(keybinding.on('A', spy, true));
 

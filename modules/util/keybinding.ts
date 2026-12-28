@@ -112,9 +112,17 @@ export function utilKeybinding(namespace: string) {
 
 
     function bubble(d3_event: KeyboardEvent) {
-        var tagName = d3_select(d3_event.target as HTMLElement).node()!.tagName;
+        const target = d3_event.target as HTMLElement;
+        const tagName = target.tagName;
         if (tagName === 'INPUT' || tagName === 'SELECT' || tagName === 'TEXTAREA') {
-            return;
+            // Allow modified character shortcuts on radio controls, while preserving
+            // native navigation, activation keys, and AltGr.
+            const isRadioShortcut = tagName === 'INPUT' &&
+                (target as HTMLInputElement).type === 'radio' &&
+                (d3_event.ctrlKey || d3_event.altKey || d3_event.metaKey) &&
+                !(d3_event.ctrlKey && d3_event.altKey) &&
+                d3_event.key?.length === 1 && d3_event.key !== ' ';
+            if (!isRadioShortcut) return;
         }
         testBindings(d3_event, false);
     }
