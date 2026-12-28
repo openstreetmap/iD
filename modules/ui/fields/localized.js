@@ -288,11 +288,24 @@ export function uiFieldLocalized(field, context) {
         });
         if (language) lang = language.code;
 
+        var newKey = lang && context.cleanTagKey(key(lang));
+
+        if (Array.isArray(d.value) && d.lang && d.lang !== lang && newKey) {
+            var oldKey = key(d.lang);
+            d.lang = lang;
+            dispatch.call('change', this, function(tags) {
+                if (oldKey in tags) {
+                    tags[newKey] = tags[oldKey];
+                    delete tags[oldKey];
+                }
+                return tags;
+            });
+            return;
+        }
+
         if (d.lang && d.lang !== lang) {
             tags[key(d.lang)] = undefined;
         }
-
-        var newKey = lang && context.cleanTagKey(key(lang));
 
         var value = utilGetSetValue(d3_select(this.parentNode).selectAll('.localized-value'));
 
