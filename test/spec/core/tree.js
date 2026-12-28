@@ -235,6 +235,73 @@ describe('iD.coreTree', function() {
             expect(tree.intersects(extent, graph)).toEqual([]);
         });
 
+        it('doesn\'t include removed entities after force rebase', function() {
+            var base = new iD.coreGraph(),
+                tree = iD.coreTree(base),
+                node = new iD.osmNode({id: 'n', loc: [1, 1]}),
+                extent = iD.geoExtent([0, 0], [2, 2]);
+
+            base.rebase([node], [base]);
+            tree.rebase([node]);
+
+            var graph = base.remove(node);
+            expect(tree.intersects(extent, graph)).toEqual([]);
+
+            base.rebase([node], [base, graph], true);
+            tree.rebase([node], true);
+            expect(tree.intersects(extent, graph)).toEqual([]);
+            expect(tree.intersects(extent, base)).toEqual([node]);
+        });
+
+        it('keeps head modification bbox after force rebase and uses updated base on revert', function() {
+            var base = new iD.coreGraph(),
+                tree = iD.coreTree(base),
+                node = new iD.osmNode({id: 'n', loc: [1, 1]}),
+                moved = node.move([10, 10]),
+                rebased = node.move([5, 5]);
+
+            base.rebase([node], [base]);
+            tree.rebase([node]);
+
+            var graph = base.replace(moved);
+            expect(tree.intersects(iD.geoExtent([9, 9], [11, 11]), graph)).toEqual([moved]);
+
+            base.rebase([rebased], [base, graph], true);
+            tree.rebase([rebased], true);
+            expect(tree.intersects(iD.geoExtent([0, 0], [2, 2]), graph)).toEqual([]);
+            expect(tree.intersects(iD.geoExtent([4, 4], [6, 6]), graph)).toEqual([]);
+            expect(tree.intersects(iD.geoExtent([9, 9], [11, 11]), graph)).toEqual([moved]);
+            expect(tree.intersects(iD.geoExtent([4, 4], [6, 6]), base)).toEqual([rebased]);
+        });
+
+        it('keeps waySegments synced across force rebase for deleted and modified ways', function() {
+            var base = new iD.coreGraph(),
+                tree = iD.coreTree(base),
+                n1 = new iD.osmNode({id: 'n1', loc: [0, 0]}),
+                n2 = new iD.osmNode({id: 'n2', loc: [2, 2]}),
+                n3 = new iD.osmNode({id: 'n3', loc: [10, 10]}),
+                way = new iD.osmWay({id: 'w1', nodes: ['n1', 'n2']}),
+                modifiedWay = way.update({nodes: ['n1', 'n3']}),
+                rebasedWay = way.update({nodes: ['n2', 'n3']});
+
+            base.rebase([n1, n2, n3, way], [base]);
+            tree.rebase([n1, n2, n3, way]);
+
+            var deletedGraph = base.remove(way);
+            expect(tree.waySegments(iD.geoExtent([-1, -1], [3, 3]), deletedGraph)).toEqual([]);
+            base.rebase([way], [base, deletedGraph], true);
+            tree.rebase([way], true);
+            expect(tree.waySegments(iD.geoExtent([-1, -1], [3, 3]), deletedGraph)).toEqual([]);
+
+            var modifiedGraph = base.replace(modifiedWay);
+            expect(tree.waySegments(iD.geoExtent([-1, -1], [11, 11]), modifiedGraph).map(function(s) { return s.id; })).toEqual(['w1-0']);
+            base.rebase([rebasedWay], [base, modifiedGraph], true);
+            tree.rebase([rebasedWay], true);
+            expect(tree.waySegments(iD.geoExtent([-1, -1], [1, 1]), modifiedGraph).map(function(s) { return s.id; })).toEqual(['w1-0']);
+            expect(tree.waySegments(iD.geoExtent([-1, -1], [1, 1]), base)).toEqual([]);
+            expect(tree.waySegments(iD.geoExtent([9, 9], [11, 11]), base).map(function(s) { return s.id; })).toEqual(['w1-0']);
+        });
+
         it('handles recursive relations', function() {
             var base = new iD.coreGraph(),
                 tree = iD.coreTree(base),
