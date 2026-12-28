@@ -138,6 +138,15 @@ li.list-item-photos.active:after {
     text-wrap: nowrap;
 }
 
+/* let long author names wrap onto more lines, so the whole attribution stays visible */
+.photo-attribution .captured_by {
+    display: inline-block;
+    max-width: 100%;
+    box-sizing: border-box;
+    text-wrap: wrap;
+    overflow-wrap: break-word;
+}
+
 /* markers and sequences */
 .viewfield-group {
     pointer-events: none;
