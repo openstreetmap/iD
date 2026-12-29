@@ -56,7 +56,7 @@ export function uiSplash(context) {
         website: selection => selection
           .append('a')
           .attr('target', '_blank')
-          .attr('href', 'https://github.com/openstreetmap/iD/blob/develop/CHANGELOG.md#whats-new')
+          .attr('href', `https://github.com/openstreetmap/iD/releases/tag/v${context.version}`)
           .call(t.addOrUpdate('splash.changelog')),
         github: selection => selection
           .append('a')
