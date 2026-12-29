@@ -7,6 +7,7 @@ import { utilBindDispatch } from '../util/rebind';
 import { utilArrayGroupBy, utilArrayUnion, utilStringQs } from '../util';
 import { isAddressPoint } from '../svg/labels';
 import { patchHash } from '../behavior';
+import { getSet } from '../util/class';
 
 
 export function rendererFeatures(context) {
@@ -53,6 +54,7 @@ export function rendererFeatures(context) {
     var _stats = {};
     var _keys = [];
     var _hidden = [];
+    /** @type {Record<import('../osm').EntityId, true>} */
     var _forceVisible = {};
 
 
@@ -592,9 +594,7 @@ export function rendererFeatures(context) {
     };
 
 
-    features.forceVisible = function(entityIDs) {
-        if (!arguments.length) return Object.keys(_forceVisible);
-
+    features.forceVisible = getSet(features, () => Object.keys(_forceVisible), entityIDs => {
         _forceVisible = {};
         for (var i = 0; i < entityIDs.length; i++) {
             _forceVisible[entityIDs[i]] = true;
@@ -606,8 +606,7 @@ export function rendererFeatures(context) {
                 }
             }
         }
-        return features;
-    };
+    });
 
 
     features.init = function() {

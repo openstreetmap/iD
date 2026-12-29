@@ -7,6 +7,7 @@ import { utilExpandLocaleCode, utilStringQs } from '../util';
 import { utilArrayUniq } from '../util/array';
 import { presetsCdnUrl } from '../../config/id.js';
 import { utilSanitizeHTML } from '../util/sanitize';
+import { getSet } from '../util/class';
 
 export type LanguagesJSON = {
     [localeCode: string]: {
@@ -143,8 +144,7 @@ export class coreLocalizer {
     // The client app may want to manually set the locale, regardless of the
     // settings provided by the browser
     private _preferredLocaleCodes: string[] = [];
-    preferredLocaleCodes(codes: string | string[]) {
-        if (!arguments.length) return this._preferredLocaleCodes;
+    preferredLocaleCodes = getSet<this, string | string[]>(this, () => this._preferredLocaleCodes, codes => {
         if (typeof codes === 'string') {
             // be generous and accept delimited strings as input
             this._preferredLocaleCodes = codes.split(/,|;| /gi).filter(Boolean);
@@ -152,8 +152,7 @@ export class coreLocalizer {
             this._preferredLocaleCodes = codes;
         }
         this._loadPromise = undefined;
-        return this;
-    }
+    });
 
 
     private _loadPromise?: Promise<this>;

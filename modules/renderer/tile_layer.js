@@ -265,23 +265,16 @@ export function rendererTileLayer(context) {
 
     background.projection = getSet(background, () => _projection, _ => _projection = _);
 
-
-    background.dimensions = function(val) {
-        if (!arguments.length) return tiler.size();
+    background.dimensions = getSet(background, () => tiler.size(), val => {
         tiler.size(val);
-        return background;
-    };
+    });
 
-
-    background.source = function(val) {
-        if (!arguments.length) return _source;
+    background.source = getSet(background, () => _source, val => {
         _source = val;
         _tileSize = _source.tileSize;
         _cache = {};
         tiler.tileSize(_source.tileSize).zoomExtent(_source.zoomExtent);
-        return background;
-    };
-
+    });
 
     background.underzoom = getSet(background, () => _underzoom, _ => _underzoom = _);
 
