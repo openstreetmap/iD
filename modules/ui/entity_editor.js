@@ -273,25 +273,21 @@ export function uiEntityEditor(context) {
 
     entityEditor.state = getSet(entityEditor, () => _state, _ => _state = _);
 
-
-    entityEditor.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
-
+    entityEditor.entityIDs = getSet(entityEditor, () => _entityIDs, val => {
         // always reload these even if the entityIDs are unchanged, since we
         // could be reselecting after something like dragging a node
         _base = context.graph();
         _coalesceChanges = false;
 
-        if (val && _entityIDs && utilArrayIdentical(_entityIDs, val)) return entityEditor;  // exit early if no change
+        if (val && _entityIDs && utilArrayIdentical(_entityIDs, val)) return;  // exit early if no change
 
         _entityIDs = val || [];
 
         loadActivePresets(true);
 
-        return entityEditor
+        entityEditor
             .modified(false);
-    };
-
+    });
 
     entityEditor.newFeature = getSet(entityEditor, () => _newFeature, _ => _newFeature = _);
 
@@ -330,15 +326,12 @@ export function uiEntityEditor(context) {
         entityEditor.presets(matches);
     }
 
-    entityEditor.presets = function(val) {
-        if (!arguments.length) return _activePresets;
-
+    entityEditor.presets = getSet(entityEditor, () => _activePresets, val => {
         // don't reload the same preset
         if (!utilArrayIdentical(val, _activePresets)) {
             _activePresets = val;
         }
-        return entityEditor;
-    };
+    });
 
     entityEditor.on = utilBindDispatch(entityEditor, dispatch);
     return entityEditor;

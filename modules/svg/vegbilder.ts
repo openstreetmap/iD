@@ -7,6 +7,7 @@ import type { Dispatch } from 'd3-dispatch';
 import type { VegbilderImage, VegbilderLineString } from '../services/vegbilder';
 import type { geoExtent } from '../geo';
 import type { coreContext } from '../core';
+import { getSet } from '../util/class';
 
 
 export function svgVegbilder(projection: Projection, context: coreContext, dispatch: Dispatch<object>) {
@@ -364,8 +365,7 @@ export function svgVegbilder(projection: Projection, context: coreContext, dispa
   /**
    * drawImages.enabled().
    */
-  drawImages.enabled = function (_: boolean) {
-    if (!arguments.length) return svgVegbilder.enabled;
+  drawImages.enabled = getSet(drawImages, () => svgVegbilder.enabled, _ => {
     svgVegbilder.enabled = _;
     if (svgVegbilder.enabled) {
       showLayer();
@@ -375,8 +375,7 @@ export function svgVegbilder(projection: Projection, context: coreContext, dispa
       context.photos().on('change.vegbilder', null);
     }
     dispatch.call('change');
-    return this;
-  };
+  });
 
   /**
    * drawImages.supported().

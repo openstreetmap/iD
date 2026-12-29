@@ -292,9 +292,7 @@ export function uiField(context, presetField, entityIDs, options) {
 
     field.state = getSet(field, () => _state, _ => _state = _);
 
-
-    field.tags = function(val) {
-        if (!arguments.length) return _tags;
+    field.tags = getSet(field, () => _tags, val => {
         _tags = val;
 
         if (tagsContainFieldKey() && !_show) {
@@ -304,10 +302,7 @@ export function uiField(context, presetField, entityIDs, options) {
                 createField();
             }
         }
-
-        return field;
-    };
-
+    });
 
     field.locked = getSet(field, () => _locked, _ => _locked = _);
 
