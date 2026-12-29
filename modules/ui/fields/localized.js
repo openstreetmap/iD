@@ -10,6 +10,7 @@ import { uiTooltip } from '../tooltip';
 import { uiCombobox } from '../combobox';
 import { utilArrayUniq, utilGetSetValue, utilNoAuto, utilBindDispatch, utilTotalExtent, utilUniqueDomId } from '../../util';
 import { uiLengthIndicator } from '../length_indicator';
+import { getSet } from '../../util/class';
 
 var _languagesArray = [];
 
@@ -506,13 +507,11 @@ export function uiFieldLocalized(field, context) {
     };
 
 
-    localized.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
+    localized.entityIDs = getSet(localized, () => _entityIDs, val => {
         _entityIDs = val;
         _multilingual = [];
         loadCountryCode();
-        return localized;
-    };
+    });
 
     function loadCountryCode() {
         var extent = combinedEntityExtent();

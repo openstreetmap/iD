@@ -322,12 +322,10 @@ export function uiEditMenu(context) {
         dispatch.call('toggled', this, false);
     };
 
-    editMenu.anchorLoc = function(val) {
-        if (!arguments.length) return _anchorLoc;
+    editMenu.anchorLoc = getSet(editMenu, () => _anchorLoc, val => {
         _anchorLoc = val;
         _anchorLocLonLat = context.projection.invert(_anchorLoc);
-        return editMenu;
-    };
+    });
 
     editMenu.triggerType = getSet(editMenu, () => _triggerType, _ => _triggerType = _);
 

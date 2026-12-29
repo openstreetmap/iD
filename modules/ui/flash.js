@@ -84,15 +84,13 @@ export function uiFlash(context) {
 
     flash.duration = getSet(flash, () => _duration, _ => _duration = _);
 
-    flash.label = function(_) {
-        if (!arguments.length) return _label;
+    flash.label = getSet(flash, () => _label, _ => {
         if (typeof _ !== 'function') {
             _label = selection => selection.text(_);
         } else {
             _label = selection => selection.text('').call(_);
         }
-        return flash;
-    };
+    });
 
     flash.iconName = getSet(flash, () => _iconName, _ => _iconName = _);
 

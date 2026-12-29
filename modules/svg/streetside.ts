@@ -6,6 +6,7 @@ import { services } from '../services';
 import type { Projection } from '../geo/raw_mercator';
 import type { coreContext } from '../core';
 import type { Bubble, BubbleSequence } from '../services/streetside';
+import { getSet } from '../util/class';
 
 
 export function svgStreetside(projection: Projection, context: coreContext, dispatch: Dispatch<object>) {
@@ -369,8 +370,7 @@ export function svgStreetside(projection: Projection, context: coreContext, disp
     /**
      * drawImages.enabled().
      */
-    drawImages.enabled = function(_: boolean) {
-        if (!arguments.length) return svgStreetside.enabled;
+    drawImages.enabled = getSet(drawImages, () => svgStreetside.enabled, _ => {
         svgStreetside.enabled = _;
         if (svgStreetside.enabled) {
             showLayer();
@@ -380,8 +380,7 @@ export function svgStreetside(projection: Projection, context: coreContext, disp
             context.photos().on('change.streetside', null);
         }
         dispatch.call('change');
-        return this;
-    };
+    });
 
     /**
      * drawImages.supported().

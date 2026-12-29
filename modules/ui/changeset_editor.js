@@ -9,6 +9,7 @@ import { uiField } from './field';
 import { uiFormFields } from './form_fields';
 import { utilArrayUniqBy, utilCleanOsmString, utilBindDispatch, utilTriggerEvent, utilUnicodeCharsCount } from '../util';
 import { getIncompatibleSources } from '../validations/incompatible_source';
+import { getSet } from '../util/class';
 
 
 export function uiChangesetEditor(context) {
@@ -168,21 +169,16 @@ export function uiChangesetEditor(context) {
     }
 
 
-    changesetEditor.tags = function(_) {
-        if (!arguments.length) return _tags;
+    changesetEditor.tags = getSet(changesetEditor, () => _tags, _ => {
         _tags = _;
         // Don't reset _fieldsArr here.
-        return changesetEditor;
-    };
+    });
 
-
-    changesetEditor.changesetID = function(_) {
-        if (!arguments.length) return _changesetID;
-        if (_changesetID === _) return changesetEditor;
+    changesetEditor.changesetID = getSet(changesetEditor, () => _changesetID, _ => {
+        if (_changesetID === _) return;
         _changesetID = _;
         _fieldsArr = null;
-        return changesetEditor;
-    };
+    });
 
 
     changesetEditor.on = utilBindDispatch(changesetEditor, dispatch);

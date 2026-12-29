@@ -6,6 +6,7 @@ import { localizer, t } from '../../core/localizer';
 import { uiField } from '../field';
 import { utilArrayUnion, utilBindDispatch } from '../../util';
 import { formatTag } from './tag_title';
+import { getSet } from '../../util/class';
 
 
 export { uiFieldRadio as uiFieldStructureRadio };
@@ -414,12 +415,10 @@ export function uiFieldRadio(field, context) {
     };
 
 
-    radio.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
+    radio.entityIDs = getSet(radio, () => _entityIDs, val => {
         _entityIDs = val;
         _oldType = {};
-        return radio;
-    };
+    });
 
 
     radio.isAllowed = function() {

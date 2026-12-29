@@ -6,6 +6,7 @@ import {svgPath, svgPointTransform} from './helpers';
 import type { Projection } from '../geo/raw_mercator';
 import type { PanoramaxImage, RawPanoramaxSequence } from '../services/panoramax';
 import type { coreContext } from '../core';
+import { getSet } from '../util/class';
 
 
 export function svgPanoramaxImages(projection: Projection, context: coreContext, dispatch: Dispatch<object>) {
@@ -398,8 +399,7 @@ export function svgPanoramaxImages(projection: Projection, context: coreContext,
     /**
      * @returns if layer is active
      */
-    drawImages.enabled = function(_: boolean) {
-        if (!arguments.length) return svgPanoramaxImages.enabled;
+    drawImages.enabled = getSet(drawImages, () => svgPanoramaxImages.enabled, _ => {
         svgPanoramaxImages.enabled = _;
         if (svgPanoramaxImages.enabled) {
             showLayer();
@@ -409,8 +409,7 @@ export function svgPanoramaxImages(projection: Projection, context: coreContext,
             context.photos().on('change.panoramax_images', null);
         }
         dispatch.call('change');
-        return this;
-    };
+    });
 
 
     drawImages.supported = function() {
