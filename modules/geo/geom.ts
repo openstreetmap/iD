@@ -39,12 +39,17 @@ export function geoRotate(points: Vec2[], angle: number, around: Vec2): Vec2[] {
     });
 }
 
+export interface GeoEdge {
+    index: number;
+    distance: number;
+    loc: Vec2 | undefined;
+}
 
 // Choose the edge with the minimal distance from `point` to its orthogonal
 // projection onto that edge, if such a projection exists, or the distance to
 // the closest vertex on that edge. Returns an object with the `index` of the
 // chosen edge, the chosen `loc` on that edge, and the `distance` to to it.
-export function geoChooseEdge(nodes: OsmNode[], point: Vec2, projection: Projection, activeID?: EntityId) {
+export function geoChooseEdge(nodes: OsmNode[], point: Vec2, projection: Projection, activeID?: EntityId): GeoEdge | null {
     var dist = geoVecLength;
     var points = nodes.map(function(n) { return projection(n.loc); });
     var ids = nodes.map(function(n) { return n.id; });

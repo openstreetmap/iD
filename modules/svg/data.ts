@@ -14,7 +14,7 @@ import { utilDetect } from '../util/detect';
 import { utilArrayFlatten, utilArrayUnion, utilHashcode } from '../util';
 import { handleApiErrors } from '../util/error';
 
-interface Feature extends GeoJsonFeature {
+export interface VectorFeature extends GeoJsonFeature {
     /** property added by iD */
     __featurehash__?: number;
     /** property added by iD */
@@ -24,7 +24,7 @@ interface Feature extends GeoJsonFeature {
 
 var _initialized = false;
 var _enabled = false;
-var _geojson: FeatureCollection | Feature | null;
+var _geojson: FeatureCollection | VectorFeature | null;
 
 
 export function svgData(projection: Projection, context: coreContext, dispatch: Dispatch<object>) {
@@ -125,7 +125,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
 
 
     // ensure that all geojson features in a collection have IDs
-    function ensureIDs(gj: FeatureCollection | Feature) {
+    function ensureIDs(gj: FeatureCollection | VectorFeature) {
         if (!gj) return null;
 
         if (gj.type === 'FeatureCollection') {
@@ -140,7 +140,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
 
 
     // ensure that each single Feature object has a unique ID
-    function ensureFeatureID(feature: Feature) {
+    function ensureFeatureID(feature: VectorFeature) {
         if (!feature) return;
         feature.__featurehash__ = utilHashcode(stringify(feature));
         return feature;
@@ -148,7 +148,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
 
 
     // Prefer an array of Features instead of a FeatureCollection
-    function getFeatures(gj: FeatureCollection | Feature | null) {
+    function getFeatures(gj: FeatureCollection | VectorFeature | null) {
         if (!gj) return [];
 
         if (gj.type === 'FeatureCollection') {
@@ -159,22 +159,22 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
     }
 
 
-    function featureKey(d: Feature) {
+    function featureKey(d: VectorFeature) {
         return d.__featurehash__!;
     }
 
 
-    function isPolygon(d: Feature) {
+    function isPolygon(d: VectorFeature) {
         return d.geometry.type === 'Polygon' || d.geometry.type === 'MultiPolygon';
     }
 
 
-    function clipPathID(d: Feature) {
+    function clipPathID(d: VectorFeature) {
         return 'ideditor-data-' + d.__featurehash__ + '-clippath';
     }
 
 
-    function featureClasses(d: Feature) {
+    function featureClasses(d: VectorFeature) {
         return [
             'data' + d.__featurehash__,
             d.geometry.type,
@@ -219,7 +219,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
 
 
         // Draw clip paths for polygons
-        var clipPaths = surface.selectAll('defs').selectAll<SVGClipPathElement, Feature>('.clipPath-data')
+        var clipPaths = surface.selectAll('defs').selectAll<SVGClipPathElement, VectorFeature>('.clipPath-data')
            .data(polygonData, featureKey);
 
         clipPaths.exit()
@@ -251,14 +251,14 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
 
 
         // Draw paths
-        var pathData: Record<DataGroup, Feature[]> = {
+        var pathData: Record<DataGroup, VectorFeature[]> = {
             fill: polygonData,
             shadow: geoData,
             stroke: geoData
         };
 
         var paths = datagroups
-            .selectAll<SVGPathElement, Feature>('path')
+            .selectAll<SVGPathElement, VectorFeature>('path')
             .data(function(layer) { return pathData[layer]; }, featureKey);
 
         // exit
@@ -289,13 +289,13 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
             .call(drawLabels, 'label', geoData);
 
 
-        function drawLabels(selection: d3.Selection<SVGGElement>, textClass: string, data: Feature[]) {
+        function drawLabels(selection: d3.Selection<SVGGElement>, textClass: string, data: VectorFeature[]) {
             var labelPath = d3_geoPath(projection);
             var labelData = data.filter(function(d) {
                 return _showLabels && d.properties && (d.properties.desc || d.properties.name);
             });
 
-            var labels = selection.selectAll<SVGTextElement, Feature>('text.' + textClass)
+            var labels = selection.selectAll<SVGTextElement, VectorFeature>('text.' + textClass)
                 .data(labelData, featureKey);
 
             // exit
@@ -336,7 +336,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
     }
 
 
-    function stringifyGeojsonProperties(feature: Feature) {
+    function stringifyGeojsonProperties(feature: VectorFeature) {
         const properties = feature.properties;
         for (const key in properties) {
             const property = properties[key];

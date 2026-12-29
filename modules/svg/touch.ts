@@ -10,5 +10,7 @@ export function svgTouch(): SvgLayer {
             .attr('class', function(d) { return 'layer-touch ' + d; });
     }
 
+    drawTouch.enabled = () => true;
+
     return drawTouch;
 }

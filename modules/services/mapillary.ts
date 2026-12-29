@@ -16,6 +16,7 @@ import type { Tile } from '../util/tiler';
 import type { Vec2 } from '../geo/vector';
 import type { Feature, LineString, Point } from 'geojson';
 import type { coreContext } from '../core';
+import type { IStreetSide } from './streetside.def';
 
 const accessToken = 'MLY|4100327730013843|5bb78b81720791946a9a7b956c57b7cf';
 const apiUrl = 'https://graph.mapillary.com/';
@@ -311,8 +312,10 @@ function loadData<T>(url: string): Promise<T[]> {
         });
 }
 
-export default new class {
+
+export default new class Mapillary implements IStreetSide {
     event!: Pick<typeof dispatch, 'on'>;
+    on!: typeof dispatch['on'];
 
     // Initialize Mapillary
     init() {

@@ -410,7 +410,7 @@ export function uiFeatureList(context) {
             } else if (d.geometry  === 'note') {
                 // note
                 // get number part 'note12345'
-                const noteId = d.id.replace(/\D/g, '');
+                const noteId = +d.id.replace(/\D/g, '');
 
                 // load note
                 context.moveToNote(noteId);

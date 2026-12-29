@@ -35,6 +35,7 @@ export function rendererMap(context) {
     );
     var projection = context.projection;
     var curtainProjection = context.curtainProjection;
+    /** @type {svgLayers} */
     var drawLayers;
     var drawPoints;
     var drawVertices;

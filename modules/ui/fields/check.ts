@@ -177,8 +177,7 @@ export function uiFieldCheck(field: any, context: iD.Context) {
                     d3_event.preventDefault();
                     d3_event.stopPropagation();
                     context.perform(
-
-                        function(graph: iD.Graph) {
+                        function(graph) {
                             for (var i in _entityIDs) {
                                 graph = actionReverse(_entityIDs[i])(graph);
                             }

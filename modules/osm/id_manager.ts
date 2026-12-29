@@ -12,6 +12,7 @@ export type WayId = `w${number}`;
 export type RelationId = `r${number}`;
 export type ChangesetId = `c${number}`;
 export type NoteId = number;
+export type UserId = string;
 
 
 /**

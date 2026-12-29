@@ -30,7 +30,8 @@ export type LayerDispatch = Dispatch<object, {
 
 export interface SvgLayer {
     (selection: d3.Selection<SVGGElement>): void;
-    enabled?(position: GeolocationPosition | boolean, enabled: boolean): boolean | SvgLayer;
+    enabled(position?: GeolocationPosition | boolean, enabled?: boolean): boolean | SvgLayer;
+    supported?(): boolean;
 }
 
 export interface SvgLayerItem {
@@ -141,3 +142,5 @@ export function svgLayers(projection: Projection, context: iD.Context) {
     drawLayers.on = utilBindDispatch(drawLayers, dispatch);
     return drawLayers;
 }
+
+export interface svgLayers extends ReturnType<typeof svgLayers> {}

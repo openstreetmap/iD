@@ -5,15 +5,15 @@ import { dispatch as d3_dispatch, type Dispatch } from 'd3-dispatch';
 import { select as d3_select } from 'd3-selection';
 
 import packageJSON from '../../package.json';
-import type { EntityId, NodeId, NoteId, osmChangeset, OsmEntity } from '../osm';
-import { t, localizer } from './localizer';
+import type { EntityId, NodeId, NoteId, osmChangeset, OsmEntity, WayId } from '../osm';
+import { t, localizer, type LocalizedTextRenderer } from './localizer';
 import { fileFetcher, type AssetMap } from './file_fetcher';
 import { coreHistory } from './history';
 import { coreValidator } from './validator';
 import { coreUploader } from './uploader';
 import { geoRawMercator, type Projection } from '../geo/raw_mercator';
 import { modeSelect, modeSelectNote } from '../modes';
-import { presetManager } from '../presets';
+import { presetManager, type presetPreset } from '../presets';
 import { rendererBackground, rendererFeatures, rendererMap, rendererPhotos } from '../renderer';
 import { services } from '../services';
 import { uiInit } from '../ui/init';
@@ -21,6 +21,7 @@ import { utilKeybinding, utilRebind, utilStringQs, utilCleanOsmString } from '..
 import { ApiError } from '../util/error';
 import type { coreGraph } from '.';
 import type { Vec2 } from '../geo/vector';
+import type { svgLayers } from '../svg';
 import { getSet } from '../util/class';
 
 type Theme = 'light' | 'dark';
@@ -33,23 +34,54 @@ type EventMap = {
 
 export interface Mode {
     id: string;
+    title?: LocalizedTextRenderer;
+    button?: string;
+    description?: LocalizedTextRenderer;
+    key?: string;
+    wayID?: WayId;
     enter(): void;
     exit(): void;
     selectedIDs?(): EntityId[];
     activeID?(): NodeId | undefined;
+    zoomToSelected?(): void;
+    disabled?(): boolean;
+    isContinuing?: boolean;
+    preset?: presetPreset;
 }
 
-export interface Behaviour extends d3.Selector {
+export interface Behaviour {
+    (this: any, selection: d3.Selection): void;
     off: d3.Selector;
 }
 
-interface HashParams {
+export interface HashParams {
     theme?: Theme;
     presets?: string;
     locale?: string;
     comment?: string;
     source?: string;
     hashtags?: string;
+    walkthrough?: string;
+    /** comma-separated list of {@link EntityId} and/or `note/${number}` */
+    id?: string;
+    map?: string;
+    photo?: string;
+    background?: string;
+    layer?: string;
+    overlays?: string;
+    offset?: string;
+    gpx?: string;
+    disable_features?: string;
+    notes?: string;
+    photo_dates?: string;
+    photo_overlay?: string;
+    photo_type?: string;
+    photo_username?: string;
+    rtl?: string;
+    validationDisable?: string;
+    validationSuggestion?: string;
+    validationWarning?: string;
+    validationError?: string;
 }
 
 type DebugFlags =
@@ -136,7 +168,7 @@ export interface coreContext extends Pick<Dispatch<object, EventMap>, 'on'> {
 
 
     map(): ReturnType<typeof rendererMap>;
-    layers(): any;
+    layers(): svgLayers;
     surface(): d3.Selection;
     editableDataEnabled(): boolean;
     surfaceRect(): DOMRect;
@@ -148,8 +180,8 @@ export interface coreContext extends Pick<Dispatch<object, EventMap>, 'on'> {
     setDebug(flag: DebugFlags): coreContext;
     setDebug(flag: DebugFlags, val: boolean): coreContext;
 
-    container: GetSet<coreContext, d3.Selection>;
-    containerNode: GetSet<coreContext, HTMLElement>;
+    container: GetSet<coreContext, d3.Selection<HTMLDivElement>>;
+    containerNode: GetSet<coreContext, HTMLDivElement>;
 
 
     theme: GetSet<coreContext, Theme>;
@@ -359,7 +391,7 @@ export function coreContext(this: object): coreContext {
         context.map().center(note.loc);
       }
       // open note layer
-      const noteLayer = context.layers().layer('notes');
+      const noteLayer = context.layers().layer('notes')!;
       noteLayer.enabled(true);
       // select the note
       context.enter(modeSelectNote(context, noteId));
@@ -540,7 +572,7 @@ export function coreContext(this: object): coreContext {
 
 
   /* Container */
-  let _container = d3_select<HTMLElement, void>(null!);
+  let _container = d3_select<HTMLDivElement, void>(null!);
   let _theme: Theme;
 
   context.container = getSet(context, () => _container, val => {

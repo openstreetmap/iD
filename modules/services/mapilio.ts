@@ -18,6 +18,7 @@ import { searchLimited, type WithBbox } from '../util/partition';
 import { localeDateString } from '../util/date';
 import type { coreContext } from '../core';
 import { patchHash } from '../behavior';
+import type { IStreetSide } from './streetside.def';
 
 const apiUrl = 'https://end.mapilio.com';
 const imageBaseUrl = 'https://cdn.mapilio.com/im';
@@ -264,8 +265,9 @@ function getUserData(userId: string) {
 }
 
 
-export default new class {
+export default new class Mapilio implements IStreetSide {
     event!: Pick<typeof dispatch, 'on'>;
+    on!: typeof dispatch['on'];
 
     // Initialize Mapilio
     init() {

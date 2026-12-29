@@ -1,6 +1,6 @@
 import type { Geometry } from '@openstreetmap/id-tagging-schema';
 import type { GeoJSON } from 'geojson';
-import { debug, createEntity, osmIdManager, type OsmType, type EntityId } from '../index';
+import { debug, createEntity, osmIdManager, type OsmType, type EntityId, type osmChangeset, type UserId } from '../index';
 import { osmIsInterestingTag } from './tags';
 import { utilArrayUnion } from '../util/array';
 import { utilUnicodeCharsTruncated } from '../util/util';
@@ -17,11 +17,11 @@ export interface OsmEntityProps {
     id: EntityId;
     visible: boolean;
     tags: Tags;
-    version?: number;
+    version?: string;
     changeset?: string;
     user?: string;
-    uid?: number;
-    timestamp?: number;
+    uid?: UserId;
+    timestamp?: string;
 }
 
 
@@ -30,11 +30,11 @@ export abstract class OsmAbstractEntity implements OsmEntityProps {
     readonly id!: EntityId;
     readonly visible: boolean;
     readonly tags: Readonly<Tags> = {};
-    readonly version?: number;
+    readonly version?: string;
     readonly user?: string;
     readonly changeset?: string;
-    readonly uid?: number;
-    readonly timestamp?: number;
+    readonly uid?: UserId;
+    readonly timestamp?: string;
 
     readonly v?: number;
 
@@ -91,8 +91,9 @@ export abstract class OsmAbstractEntity implements OsmEntityProps {
     update(this: osmNode, attrs: Partial<osmNode>): this;
     update(this: osmWay, attrs: Partial<osmWay>): this;
     update(this: osmRelation, attrs: Partial<osmRelation>): this;
+    update(this: osmChangeset, attrs: Partial<osmChangeset>): this;
     update(this: OsmAbstractEntity, attrs: Partial<OsmAbstractEntity>): this;
-    update(attrs: Partial<OsmAbstractEntity | OsmEntity>): this {
+    update(attrs: Partial<OsmAbstractEntity | OsmEntity | osmChangeset>): this {
         return <never>createEntity(this, <OsmAbstractEntity>{ ...attrs, v: 1 + (this.v || 0) });
     }
 
