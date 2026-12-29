@@ -490,6 +490,7 @@ export function coreValidator(context) {
 
     // If we get here, its time to start validating stuff.
     _headCache.graph = currGraph;  // take snapshot
+    _headIsCurrent = true;
     _completeDiff = context.history().difference().complete();
     const incrementalDiff = coreDifference(prevGraph, currGraph);
     const diff = Object.keys(incrementalDiff.complete());
@@ -529,7 +530,9 @@ export function coreValidator(context) {
 
     _headPromise = validateEntitiesAsync(entityIDs, _headCache)
       .then(() => updateResolvedIssues(entityIDs))
-      .then(() => dispatch.call('validated'))
+      .then(() => {
+          if (_headIsCurrent) dispatch.call('validated');
+      })
       .catch(console.error)
       .then(() => {
         _headPromise = null;
@@ -797,7 +800,7 @@ export function coreValidator(context) {
         _deferredRIC[handle] = rejectPromise;
       })
       .then(() => { // dispatch an event sometimes to redraw various UI things
-        if (cache.queue.length % 25 === 0) dispatch.call('validated');
+        if (cache.queue.length % 25 === 0 && _headIsCurrent) dispatch.call('validated');
       })
       .then(() => processQueue(cache));
   }
