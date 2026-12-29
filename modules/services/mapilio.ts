@@ -26,6 +26,7 @@ const pointLayer = 'map_points';
 const lineLayer = 'map_roads_line';
 const tileStyle = '&STYLE=&TILEMATRIX=EPSG:900913:{z}&TILEMATRIXSET=EPSG:900913&FORMAT=application/vnd.mapbox-vector-tile&TILECOL={x}&TILEROW={y}';
 
+const tileRetryDelay = 30000;
 const minZoom = 14;
 const dispatch = d3_dispatch('loadedImages', 'loadedLines');
 const imgZoom = d3_zoom<HTMLDivElement, 0>()
@@ -164,6 +165,7 @@ function loadTile(which: Which, url: string, tile: Tile) {
                 cache.loaded[tileId] = true;
             } else {
                 console.error(e);
+                setTimeout(() => { delete cache.inflight[tileId]; }, tileRetryDelay);
             }
         });
 }
