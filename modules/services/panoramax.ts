@@ -22,7 +22,6 @@ import type { IStreetSide } from './streetside.def';
 const apiUrl = 'https://api.panoramax.xyz/';
 const tileUrl = apiUrl + 'api/map/{z}/{x}/{y}.mvt';
 const imageDataUrl = apiUrl + 'api/collections/{collectionId}/items/{itemId}';
-const sequenceDataUrl = apiUrl + 'api/collections/{collectionId}/items?limit=1000';
 const userIdUrl = apiUrl + 'api/users/search?q={username}';
 const usernameURL = apiUrl + 'api/users/{userId}';
 const viewerUrl = apiUrl;
@@ -653,25 +652,9 @@ export default new class Panoramax implements IStreetSide {
                 .find(d => d.id === imageId);
             if (cached) return cached;
         } else {
-            // prime the cache with data from sequence
-            const response = await fetch(sequenceDataUrl
-                .replace('{collectionId}', collectionId),
-                { method: 'GET' });
-
-            if (!response.ok) {
-                throw new Error(response.status + ' ' + response.statusText);
-            }
-            const data = (await response.json()).features;
-            cache[collectionId] = data;
+            cache[collectionId] = [];
         }
 
-        const result = cache[collectionId]
-            .find(d => d.id === imageId);
-        if (result) return result;
-
-        // not found in sequence: retry to load single item data
-        // ideally, we'd use the `withPicture` parameter, but it is buggy:
-        // https://gitlab.com/panoramax/server/api/-/issues/268
         const itemResponse = await fetch(imageDataUrl
             .replace('{collectionId}', collectionId)
             .replace('{itemId}', imageId),
