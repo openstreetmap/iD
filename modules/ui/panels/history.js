@@ -17,11 +17,11 @@ export function uiPanelHistory(context) {
     }
 
 
-    function displayUser(selection, userName, missingUserKey = 'info_panels.history.unknown') {
+    function displayUser(selection, userName, missingUserLabel) {
         if (!userName) {
             selection
                 .append('span')
-                .call(t.append(missingUserKey));
+                .call(missingUserLabel);
             return;
         }
 
@@ -165,7 +165,7 @@ export function uiPanelHistory(context) {
             list
                 .append('li')
                 .call(t.append('info_panels.history.note_created_user', { suffix: ':' }))
-                .call(displayUser, note.comments[0].user, 'note.anonymous');
+                .call(displayUser, note.comments[0].user, t.append('note.anonymous'));
         }
 
         if (osm) {
@@ -227,7 +227,7 @@ export function uiPanelHistory(context) {
         list
             .append('li')
             .call(t.append('info_panels.history.edited_by', { suffix: ':' }))
-            .call(displayUser, entity.user);
+            .call(displayUser, entity.user, t.append('info_panels.history.unknown'));
 
         list
             .append('li')
