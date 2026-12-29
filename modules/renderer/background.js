@@ -14,6 +14,7 @@ import { rendererTileLayer } from './tile_layer';
 import { utilAesDecrypt, utilStringQs } from '../util';
 import { utilBindDispatch } from '../util/rebind';
 import { patchHash } from '../behavior';
+import { getSet } from '../util/class';
 
 
 let _imageryIndex = null;
@@ -311,12 +312,10 @@ export function rendererBackground(context) {
   };
 
 
-  background.baseLayerSource = function(d) {
-    if (!arguments.length) return baseLayer.source();
-
+  background.baseLayerSource = getSet(background, () => baseLayer.source(), d => {
     // test source against OSM imagery blocklists..
     const osm = context.connection();
-    if (!osm) return background;
+    if (!osm) return;
 
     const blocklists = osm.imageryBlocklists();
     const template = d.template();
@@ -340,8 +339,7 @@ export function rendererBackground(context) {
     baseLayer.source(!fail ? d : background.findSource('none'));
     dispatch.call('change');
     background.updateImagery();
-    return background;
-  };
+  });
 
 
   background.findSource = (id) => {
@@ -410,57 +408,43 @@ export function rendererBackground(context) {
   };
 
 
-  background.offset = function(d) {
+  background.offset = getSet(background, () => {
     const currSource = baseLayer.source();
-    if (!arguments.length) {
       return (currSource && currSource.offset()) || [0, 0];
-    }
+  }, d => {
+    const currSource = baseLayer.source();
     if (currSource) {
       currSource.offset(d);
       dispatch.call('change');
       background.updateImagery();
     }
-    return background;
-  };
+  });
 
 
-  background.brightness = function(d) {
-    if (!arguments.length) return _brightness;
+  background.brightness = getSet(background, () => _brightness, d => {
     _brightness = d;
     if (context.mode()) dispatch.call('change');
-    return background;
-  };
+  });
 
-
-  background.contrast = function(d) {
-    if (!arguments.length) return _contrast;
+  background.contrast = getSet(background, () => _contrast, d => {
     _contrast = d;
     if (context.mode()) dispatch.call('change');
-    return background;
-  };
+  });
 
-
-  background.saturation = function(d) {
-    if (!arguments.length) return _saturation;
+  background.saturation = getSet(background, () => _saturation, d => {
     _saturation = d;
     if (context.mode()) dispatch.call('change');
-    return background;
-  };
+  });
 
-
-  background.sharpness = function(d) {
-    if (!arguments.length) return _sharpness;
+  background.sharpness = getSet(background, () => _sharpness, d => {
     _sharpness = d;
     if (context.mode()) dispatch.call('change');
-    return background;
-  };
+  });
 
-  background.invert = function(d) {
-    if (!arguments.length) return _invert;
+  background.invert = getSet(background, () => _invert, d => {
     _invert = d;
     if (context.mode()) dispatch.call('change');
-    return background;
-  };
+  });
 
   let _loadPromise;
 

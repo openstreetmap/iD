@@ -46,34 +46,21 @@ export function geoRawMercator() {
     };
 
 
-    /** @type {GetSet<typeof projection, number>} */
-    projection.scale = function(_) {
-        if (!arguments.length) return k;
-        k = +_;
-        return projection;
-    };
-
+    projection.scale = getSet(projection, () => k, _ => k = +_);
 
     /** @type {GetSet<typeof projection, Vec2>} */
-    projection.translate = function(_) {
-        if (!arguments.length) return [x, y];
+    projection.translate = getSet(projection, () => [x, y], _ => {
         x = +_[0];
         y = +_[1];
-        return projection;
-    };
-
+    });
 
     projection.clipExtent = getSet(projection, () => clipExtent, _ => clipExtent = _);
 
-
-    /** @type {GetSet<typeof projection, ZoomTransform>} */
-    projection.transform = function(obj) {
-        if (!arguments.length) return d3_zoomIdentity.translate(x, y).scale(k);
+    projection.transform = getSet(projection, () => d3_zoomIdentity.translate(x, y).scale(k), obj => {
         x = +obj.x;
         y = +obj.y;
         k = +obj.k;
-        return projection;
-    };
+    });
 
 
     projection.stream = d3_geoTransform({

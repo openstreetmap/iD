@@ -13,6 +13,7 @@ import { presetCollection } from './collection';
 import { presetField } from './field';
 import { presetPreset } from './preset';
 import { utilArrayUniq } from '../util';
+import { getSet } from '../util/class';
 
 export { presetCategory };
 export { presetCollection };
@@ -462,9 +463,7 @@ export function presetIndex() {
   };
 
   // pass a Set of addable preset ids
-  _this.addablePresetIDs = function(val) {
-    if (!arguments.length) return _addablePresetIDs;
-
+  _this.addablePresetIDs = getSet(_this, () => _addablePresetIDs, val => {
     // accept and convert arrays
     if (Array.isArray(val)) val = new Set(val);
 
@@ -479,9 +478,7 @@ export function presetIndex() {
         if (p.addable) p.addable(true);
       });
     }
-
-    return _this;
-  } as presetIndex['addablePresetIDs'];
+  });
 
 
   _this.recent = () => {

@@ -804,10 +804,7 @@ export function rendererMap(context) {
     };
 
 
-    /** @type {GetSet<unknown, Vec2>} */
-    map.dimensions = function(val) {
-        if (!arguments.length) return _dimensions;
-
+    map.dimensions = getSet(map, () => _dimensions, val => {
         _dimensions = val;
         drawLayers.dimensions(_dimensions);
         context.background().dimensions(_dimensions);
@@ -815,8 +812,7 @@ export function rendererMap(context) {
         _getMouseCoords = utilFastMouse(supersurface.node());
 
         scheduleRedraw();
-        return map;
-    };
+    });
 
 
     function zoomIn(delta) {
@@ -835,18 +831,13 @@ export function rendererMap(context) {
     map.zoomOutFurther = function() { zoomOut(4); };
     map.canZoomOut = function() { return map.zoom() > minZoom; };
 
-    map.center = function(loc2) {
-        if (!arguments.length) {
-            return projection.invert(pxCenter());
-        }
-
+    map.center = getSet(map, () => projection.invert(pxCenter()), loc2 => {
         if (setCenterZoom(loc2, map.zoom())) {
-            dispatch.call('move', this, map);
+            dispatch.call('move', map, map);
         }
 
         scheduleRedraw();
-        return map;
-    };
+    });
 
     function trimmedCenter(loc, zoom) {
         var offset = [paneWidth() / 2, (footerHeight() - toolbarHeight()) / 2];
@@ -880,25 +871,19 @@ export function rendererMap(context) {
         return footer.node().offsetHeight;
     }
 
-    /** @type {GetSet<typeof map, number>} */
-    map.zoom = function(z2) {
-        if (!arguments.length) {
-            return Math.max(geoScaleToZoom(projection.scale(), TILESIZE), 0);
-        }
-
+    map.zoom = getSet(map, () => Math.max(geoScaleToZoom(projection.scale(), TILESIZE), 0), z2 => {
         if (z2 < _minzoom) {
             surface.interrupt();
-            dispatch.call('hitMinZoom', this, map);
+            dispatch.call('hitMinZoom', map, map);
             z2 = context.minEditableZoom();
         }
 
         if (setCenterZoom(map.center(), z2)) {
-            dispatch.call('move', this, map);
+            dispatch.call('move', map, map);
         }
 
         scheduleRedraw();
-        return map;
-    };
+    });
 
 
     map.centerZoom = function(loc2, z2) {
@@ -984,23 +969,18 @@ export function rendererMap(context) {
     };
 
 
-    /** @type {GetSet<typeof map, geoExtent>} */
-    map.extent = function(val) {
-        if (!arguments.length) {
+    map.extent = getSet(map, () => {
             return new geoExtent(
                 projection.invert([0, _dimensions[1]]),
                 projection.invert([_dimensions[0], 0])
             );
-        } else {
+    }, val => {
             var extent = geoExtent(val);
             map.centerZoom(extent.center(), map.extentZoom(extent));
-        }
-    };
+    });
 
 
-    /** @type {GetSet<typeof map, geoExtent>} */
-    map.trimmedExtent = function(val) {
-        if (!arguments.length) {
+    map.trimmedExtent = getSet(map, () => {
             var headerY = 71;
             var footerY = 30;
             var pad = 10;
@@ -1008,11 +988,10 @@ export function rendererMap(context) {
                 projection.invert([pad, _dimensions[1] - footerY - pad]),
                 projection.invert([_dimensions[0] - pad, headerY + pad])
             );
-        } else {
+    }, val => {
             var extent = geoExtent(val);
             map.centerZoom(extent.center(), map.trimmedExtentZoom(extent));
-        }
-    };
+    });
 
 
     function calcExtentZoom(extent, dim) {
@@ -1085,18 +1064,15 @@ export function rendererMap(context) {
     /** @type import('../ui/sections/map_style_options').MapStyle[] */
     map.areaFillOptions = ['wireframe', 'partial', 'full'];
 
-    map.activeAreaFill = function(val) {
-        if (!arguments.length) return prefs('area-fill') || 'partial';
-
+    map.activeAreaFill = getSet(map, () => prefs('area-fill') || 'partial', val => {
         prefs('area-fill', val);
         if (val !== 'wireframe') {
             prefs('area-fill-toggle', val);
         }
         updateAreaFill();
         map.pan([0,0]);  // trigger a redraw
-        dispatch.call('changeAreaFill', this);
-        return map;
-    };
+        dispatch.call('changeAreaFill', map);
+    });
 
     map.toggleWireframe = function() {
 

@@ -13,6 +13,7 @@ import { svgPath } from './helpers';
 import { utilDetect } from '../util/detect';
 import { utilArrayFlatten, utilArrayUnion, utilHashcode } from '../util';
 import { handleApiErrors } from '../util/error';
+import { getSet } from '../util/class';
 
 interface Feature extends GeoJsonFeature {
     /** property added by iD */
@@ -388,17 +389,9 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
     };
 
 
-    drawData.showLabels = function(val: boolean) {
-        if (!arguments.length) return _showLabels;
+    drawData.showLabels = getSet(drawData, () => _showLabels, _ => _showLabels = _);
 
-        _showLabels = val;
-        return this;
-    };
-
-
-    drawData.enabled = function(val: boolean) {
-        if (!arguments.length) return _enabled;
-
+    drawData.enabled = getSet(drawData, () => _enabled, val => {
         _enabled = val;
         if (_enabled) {
             showLayer();
@@ -407,8 +400,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
         }
 
         dispatch.call('change');
-        return this;
-    };
+    });
 
 
     drawData.hasData = function() {
@@ -463,15 +455,13 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
     };
 
 
-    drawData.fileList = function(fileList: FileList) {
-        if (!arguments.length) return _fileList;
-
+    drawData.fileList = getSet(drawData, () => _fileList, fileList => {
         _template = null;
         _geojson = null;
         _src = null;
         _fileList = fileList;
 
-        if (!fileList || !fileList.length) return this;
+        if (!fileList || !fileList.length) return;
         var f = fileList[0];
         var extension = getExtension(f.name);
         var reader = new FileReader();
@@ -482,9 +472,7 @@ export function svgData(projection: Projection, context: coreContext, dispatch: 
         })();
 
         reader.readAsText(f);
-
-        return this;
-    };
+    });
 
 
     drawData.url = function(url: string, defaultExtension?: string) {
