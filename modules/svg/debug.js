@@ -1,4 +1,5 @@
 import { svgPath } from './helpers';
+import { getSet } from '../util/class';
 
 
 export function svgDebug(projection, context) {
@@ -126,17 +127,15 @@ export function svgDebug(projection, context) {
 
   // This looks strange because `enabled` methods on other layers are
   // chainable getter/setters, and this one is just a getter.
-  drawDebug.enabled = function() {
-    if (!arguments.length) {
+  drawDebug.enabled = getSet(drawDebug, () => {
       return context.getDebug('tile') ||
         context.getDebug('collision') ||
         context.getDebug('imagery') ||
         context.getDebug('target') ||
         context.getDebug('downloaded');
-    } else {
-        return this;
-    }
-  };
+  }, () => {
+    // no assign
+  });
 
 
   return drawDebug;

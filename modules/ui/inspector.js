@@ -167,17 +167,13 @@ export function uiInspector(context) {
 
     };
 
-    inspector.state = function(val) {
-        if (!arguments.length) return _state;
+    inspector.state = getSet(inspector, () => _state, val => {
         _state = val;
         entityEditor.state(_state);
 
         // remove any old field help overlay that might have gotten attached to the inspector
         context.container().selectAll('.field-help-body').remove();
-
-        return inspector;
-    };
-
+    });
 
     inspector.entityIDs = getSet(inspector, () => _entityIDs, _ => _entityIDs = _);
 

@@ -116,9 +116,7 @@ export function uiSectionFeatureType(context) {
 
     section.entityIDs = getSet(section, () => _entityIDs, _ => _entityIDs = _);
 
-    section.presets = function(val) {
-        if (!arguments.length) return _presets;
-
+    section.presets = getSet(section, () => _presets, val => {
         // don't reload the same preset
         if (!utilArrayIdentical(val, _presets)) {
             _presets = val;
@@ -128,9 +126,7 @@ export function uiSectionFeatureType(context) {
                     .showing(false);
             }
         }
-
-        return section;
-    };
+    });
 
     function entityGeometries() {
 

@@ -607,18 +607,14 @@ export function uiSectionRawTagEditor(id, context) {
     }
 
 
-    section.state = function(val) {
-        if (!arguments.length) return _state;
+    section.state = getSet(section, () => _state, val => {
         if (_state !== val) {
             _orderedKeys = [];
             _state = val;
         }
-        return section;
-    };
+    });
 
-
-    section.presets = function(val) {
-        if (!arguments.length) return _presets;
+    section.presets = getSet(section, () => _presets, val => {
         _presets = val;
         if (_presets && _presets.length && _presets[0].isFallback()) {
             section.disclosureExpanded(true);
@@ -627,21 +623,16 @@ export function uiSectionRawTagEditor(id, context) {
         } else if (!_didInteract) {
             section.disclosureExpanded(null);
         }
-        return section;
-    };
-
+    });
 
     section.tags = getSet(section, () => _tags, _ => _tags = _);
 
-
-    section.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
+    section.entityIDs = getSet(section, () => _entityIDs, val => {
         if (!_entityIDs || !val || !utilArrayIdentical(_entityIDs, val)) {
             _entityIDs = val;
             _orderedKeys = [];
         }
-        return section;
-    };
+    });
 
 
     // pass an array of regular expressions to test against the tag key

@@ -472,9 +472,7 @@ export function uiPresetList(context) {
 
     presetList.autofocus = getSet(presetList, () => _autofocus, _ => _autofocus = _);
 
-    presetList.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
-
+    presetList.entityIDs = getSet(presetList, () => _entityIDs, val => {
         _entityIDs = val;
         _currLoc = null;
 
@@ -492,9 +490,7 @@ export function uiPresetList(context) {
             });
             presetList.presets(presets);
         }
-
-        return presetList;
-    };
+    });
 
     presetList.presets = getSet(presetList, () => _currentPresets, _ => _currentPresets = _);
 

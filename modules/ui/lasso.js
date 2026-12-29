@@ -1,6 +1,7 @@
 import { select as d3_select } from 'd3-selection';
 import { geoExtent } from '../geo';
 import { uiToggle } from './toggle';
+import { getSet } from '../util/class';
 
 
 export function uiLasso(context) {
@@ -40,12 +41,10 @@ export function uiLasso(context) {
     };
 
 
-    lasso.p = function(_) {
-        if (!arguments.length) return lasso;
+    lasso.p = getSet(lasso, () => lasso, _ => {
         lasso.coordinates.push(_);
         draw();
-        return lasso;
-    };
+    });
 
 
     lasso.close = function() {

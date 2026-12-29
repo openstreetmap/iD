@@ -20,6 +20,7 @@ import { utilArrayGroupBy, utilArrayIntersection } from '../../util/array';
 import { utilDisplayName, utilNoAuto, utilHighlightEntities, utilUniqueDomId } from '../../util';
 import { prefs } from '../../core';
 import { idMatch } from '../feature_list';
+import { getSet } from '../../util/class';
 
 
 export function uiSectionRawMembershipEditor(context) {
@@ -743,16 +744,14 @@ export function uiSectionRawMembershipEditor(context) {
     }
 
 
-    section.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
+    section.entityIDs = getSet(section, () => _entityIDs, val => {
         const didChange = _entityIDs.join(',') !== val.join(',');
         _entityIDs = val;
         _showBlank = false;
         if (didChange) {
             recentlyAdded.clear(); // reset when the selected feature changes
         }
-        return section;
-    };
+    });
 
 
     return section;

@@ -125,32 +125,26 @@ export function uiSectionPresetFields(context) {
             );
     }
 
-    section.presets = function(val) {
-        if (!arguments.length) return _presets;
+    section.presets = getSet(section, () => _presets, val => {
         if (!_presets || !val || !utilArrayIdentical(_presets, val)) {
             _presets = val;
             _fieldsArr = null;
         }
-        return section;
-    };
+    });
 
     section.state = getSet(section, () => _state, _ => _state = _);
 
-    section.tags = function(val) {
-        if (!arguments.length) return _tags;
+    section.tags = getSet(section, () => _tags, val => {
         _tags = val;
         // Don't reset _fieldsArr here.
-        return section;
-    };
+    });
 
-    section.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
+    section.entityIDs = getSet(section, () => _entityIDs, val => {
         if (!val || !_entityIDs || !utilArrayIdentical(_entityIDs, val)) {
             _entityIDs = val;
             _fieldsArr = null;
         }
-        return section;
-    };
+    });
 
     section.on = utilBindDispatch(section, dispatch);
     return section;

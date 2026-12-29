@@ -8,6 +8,7 @@ import { utilHighlightEntities } from '../../util';
 import { uiSection } from '../section';
 import { validationIssue } from '../../core/validation';
 import { uiTooltip } from '../tooltip';
+import { getSet } from '../../util/class';
 
 
 export function uiSectionEntityIssues(context) {
@@ -267,15 +268,13 @@ export function uiSectionEntityIssues(context) {
             });
     }
 
-    section.entityIDs = function(val) {
-        if (!arguments.length) return _entityIDs;
+    section.entityIDs = getSet(section, () => _entityIDs, val => {
         if (!_entityIDs || !val || !utilArrayIdentical(_entityIDs, val)) {
             _entityIDs = val;
             _activeIssueID = null;
             reloadIssues();
         }
-        return section;
-    };
+    });
 
     return section;
 }
