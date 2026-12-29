@@ -97,13 +97,11 @@ export function rendererBackgroundSource(data) {
     };
 
 
-    source.template = function(val) {
-        if (!arguments.length) return _template;
+    source.template = getSet(source, () => _template, val => {
         if (source.id === 'custom' || source.id === 'Bing') {
             _template = val;
         }
-        return source;
-    };
+    });
 
 
     source.url = function(coord) {
