@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-this-alias */
 import { dispatch as d3_dispatch } from 'd3-dispatch';
 
 import {
@@ -7,12 +8,31 @@ import {
 
 import { geoVecLength } from '../geo';
 import { osmNote } from '../osm';
-import { utilBindDispatch } from '../util/rebind';
-import { utilFastMouse, utilPrefixCSSProperty, utilPrefixDOMProperty } from '../util';
+import { utilBindDispatch, type On } from '../util/rebind';
+import { utilFastMouse, utilPrefixCSSProperty } from '../util';
 import { getSet } from '../util/class';
+import type { Behaviour } from '../core/context';
+import type { Vec2 } from '../geo/vector';
 
+type OriginFunc<T> = ((entity: T) => Vec2) | null;
 
-/*
+type EventMap<T> = {
+    start: [event: PointerEvent, targetEntity: T];
+    move: [event: PointerEvent, targetEntity: T, end: Vec2, delta: Vec2];
+    end: [event: PointerEvent, targetEntity: T];
+}
+
+export interface behaviorDrag<T> extends Behaviour {
+    on: On<this, EventMap<T>>;
+    selector: GetSet<this, string>;
+    origin: GetSet<this, OriginFunc<T>>;
+    cancel(): this;
+    targetNode: GetSet<this, HTMLElement | undefined | null>;
+    targetEntity: GetSet<this, T>;
+    surface: GetSet<this, HTMLElement>;
+}
+
+/**
     `behaviorDrag` is like `d3_behavior.drag`, with the following differences:
 
     * The `origin` function is expected to return an [x, y] tuple rather than an
@@ -27,24 +47,24 @@ import { getSet } from '../util/class';
     * An `off` function is available that unbinds the drag's internal event handlers.
  */
 
-export function behaviorDrag() {
-    var dispatch = d3_dispatch('start', 'move', 'end');
+export function behaviorDrag<T>() {
+    var dispatch = d3_dispatch<Window, EventMap<T>>('start', 'move', 'end');
 
     // see also behaviorSelect
     var _tolerancePx = 1; // keep this low to facilitate pixel-perfect micromapping
     var _penTolerancePx = 4; // styluses can be touchy so require greater movement - #1981
 
-    var _origin = null;
+    var _origin: OriginFunc<T> = null;
     var _selector = '';
-    var _targetNode;
-    var _targetEntity;
-    var _surface;
-    var _pointerId;
+    var _targetNode: HTMLElement | undefined | null;
+    var _targetEntity: T;
+    var _surface: HTMLElement;
+    var _pointerId: number | 'mouse' | null;
 
     // use pointer events on supported platforms; fallback to mouse events
     var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
 
-    var d3_event_userSelectProperty = utilPrefixCSSProperty('UserSelect');
+    var d3_event_userSelectProperty = utilPrefixCSSProperty('UserSelect') as string;
     var d3_event_userSelectSuppress = function() {
             var selection = d3_selection();
             var select = selection.style(d3_event_userSelectProperty);
@@ -55,7 +75,7 @@ export function behaviorDrag() {
         };
 
 
-    function pointerdown(d3_event) {
+    function pointerdown(this: HTMLElement, d3_event: PointerEvent) {
 
         if (_pointerId) return;
 
@@ -66,7 +86,7 @@ export function behaviorDrag() {
         // only force reflow once per drag
         var pointerLocGetter = utilFastMouse(_surface || _targetNode.parentNode);
 
-        var offset;
+        var offset: Vec2;
         var startOrigin = pointerLocGetter(d3_event);
         var started = false;
         var selectEnable = d3_event_userSelectSuppress();
@@ -85,7 +105,7 @@ export function behaviorDrag() {
         d3_event.stopPropagation();
 
 
-        function pointermove(d3_event) {
+        function pointermove(this: Window, d3_event: PointerEvent) {
             if (_pointerId !== (d3_event.pointerId || 'mouse')) return;
 
             var p = pointerLocGetter(d3_event);
@@ -114,7 +134,7 @@ export function behaviorDrag() {
         }
 
 
-        function pointerup(d3_event) {
+        function pointerup(this: Window, d3_event: PointerEvent) {
             if (_pointerId !== (d3_event.pointerId || 'mouse')) return;
 
             _pointerId = null;
@@ -134,21 +154,20 @@ export function behaviorDrag() {
     }
 
 
-    function behavior(selection) {
-        var matchesSelector = utilPrefixDOMProperty('matchesSelector');
+    const behavior: behaviorDrag<T> = function(selection) {
         var delegate = pointerdown;
 
         if (_selector) {
             delegate = function(d3_event) {
                 var root = this;
-                var target = d3_event.target;
-                for (; target && target !== root; target = target.parentNode) {
+                var target = d3_event.target as HTMLElement;
+                for (; target && target !== root; target = target.parentNode as HTMLElement) {
                     var datum = target.__data__;
 
                     _targetEntity = datum instanceof osmNote ? datum
                         : datum && datum.properties && datum.properties.entity;
 
-                    if (_targetEntity && target[matchesSelector](_selector)) {
+                    if (_targetEntity && target.matches(_selector)) {
                         return pointerdown.call(target, d3_event);
                     }
                 }
@@ -157,7 +176,7 @@ export function behaviorDrag() {
 
         selection
             .on(_pointerPrefix + 'down.drag' + _selector, delegate);
-    }
+    };
 
 
     behavior.off = function(selection) {
@@ -169,7 +188,6 @@ export function behaviorDrag() {
     behavior.selector = getSet(behavior, () => _selector, _ => _selector = _);
 
     behavior.origin = getSet(behavior, () => _origin, _ => _origin = _);
-
 
     behavior.cancel = function() {
         d3_select(window)
