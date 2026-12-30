@@ -2016,6 +2016,17 @@ input.date-selector {
 .form-field-input-check > .reverser.hide {
     display: none;
 }
+.ideditor .form-field-input-check input.checkbox-menu {
+    width: 30px; /* it's actually 20px, see next block */
+    height: 20px;
+    flex-grow: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.form-field-input-check > .combobox-caret {
+    margin-inline-end: -10px;
+}
 .form-field-input-check:active,
 .form-field-input-check:focus {
     background: var(--active-bg-color);

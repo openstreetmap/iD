@@ -8,7 +8,8 @@ import { utilBindDispatch } from '../../util/rebind';
 import { localizer, t } from '../../core/localizer';
 import { actionReverse } from '../../actions/reverse';
 import { svgIcon } from '../../svg/icon';
-import { utilCheckTagDictionary } from '../../util';
+import { utilCheckTagDictionary, utilGetSetValue } from '../../util';
+import { uiCombobox } from '../combobox';
 import { osmOneWayBackwardTags, osmOneWayBiDirectionalTags, osmOneWayForwardTags, osmOneWayTags } from '../../osm/tags';
 import type { EntityId } from '../../osm';
 import { formatTag } from './tag_title';
@@ -31,6 +32,7 @@ export function uiFieldCheck(field: any, context: iD.Context) {
     let text     = d3_select<HTMLSpanElement, any>(null!);
     let label    = d3_select<HTMLLabelElement, any>(null!);
     let reverser = d3_select<HTMLButtonElement, any>(null!);
+    let menuInput = d3_select<HTMLInputElement, void>(null!);
 
     let _impliedYes: boolean;
     let _entityIDs: EntityId[]  = [];
@@ -60,6 +62,28 @@ export function uiFieldCheck(field: any, context: iD.Context) {
     const backwardValues = Object.keys(field.type === 'onewayCheck' && (osmOneWayBackwardTags[field.key] || {}));
     const bidiValues = Object.keys(field.type === 'onewayCheck' && (osmOneWayBiDirectionalTags[field.key] || {}));
     const forwardValue = forwardValues[0] || 'yes';
+
+    const menuData = values
+        .map((value, i) => {
+            if (!value || !bidiValues.includes(value)) return undefined;
+
+            return {
+                value,
+                display: texts[i],
+                title: formatTag(field.key, value),
+            };
+        })
+        .filter(Boolean);
+
+    const menu = uiCombobox(context, 'checkbox-menu')
+        .canAutocomplete(false)
+        .data(menuData)
+        .on('accept', (d) => {
+            utilGetSetValue(menuInput, '');
+            if (!d) return;
+            dispatch.call('change', undefined, { [field.key]: d.value });
+        })
+        .on('cancel', () => utilGetSetValue(menuInput, ''));
 
 
     // Checks tags to see whether an undefined value is "Assumed to be Yes"
@@ -144,8 +168,16 @@ export function uiFieldCheck(field: any, context: iD.Context) {
                 .attr('class', 'reverser-span');
         }
 
+        if (menuData.length) {
+            enter
+                .append('input')
+                .attr('type', 'text')
+                .attr('class', 'checkbox-menu')
+                .attr('readonly', 'readonly');
+        }
+
         label = label.merge(enter);
-        input = label.selectAll<HTMLInputElement, any>('input');
+        input = label.selectAll<HTMLInputElement, any>('input[type="checkbox"]');
         text = label.selectAll<HTMLSpanElement, any>('span.value');
 
         input
@@ -193,6 +225,18 @@ export function uiFieldCheck(field: any, context: iD.Context) {
                     d3_select(this)
                         .call(reverserSetText);
                 });
+        }
+
+        if (menuData.length) {
+            menuInput = label.selectAll<HTMLInputElement, void>('input.checkbox-menu');
+
+            menuInput
+                .call(menu, label)
+                .on('blur.checkbox-menu', () => utilGetSetValue(menuInput, ''));
+
+            // opening the dropdown cannot bubble up, otherwise it'll toggle the checkbox
+            label.selectAll('.combobox-caret')
+                .on('click.checkbox-menu', (d3_event) => d3_event.preventDefault());
         }
     };
 
