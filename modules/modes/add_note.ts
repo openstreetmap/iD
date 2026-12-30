@@ -5,15 +5,17 @@ import { modeSelectNote } from './select_note';
 import { osmNote } from '../osm';
 import { services } from '../services';
 import { utilIsDrawing } from '../util/util';
+import type { coreContext } from '../core';
+import type { Vec2 } from '../geo/vector';
+import type { Mode } from '../core/context';
 
 
-export function modeAddNote(context) {
-    var mode = {
-        id: 'add-note',
-        button: 'note',
-        description: t.append('modes.add_note.description'),
-        key: t('modes.add_note.key')
-    };
+export function modeAddNote(context: coreContext) {
+    const mode: Mode = function() {};
+    mode.id = 'add-note';
+    mode.button = 'note';
+    mode.description = t.append('modes.add_note.description');
+    mode.key = t('modes.add_note.key');
 
     var behavior = behaviorDraw(context)
         .on('click', add)
@@ -21,7 +23,7 @@ export function modeAddNote(context) {
         .on('finish', cancel);
 
 
-    function add(loc) {
+    function add(loc: Vec2) {
         var osm = services.osm;
         if (!osm) return;
 

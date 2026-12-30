@@ -4,22 +4,29 @@ import { behaviorDrag } from '../behavior/drag';
 import { behaviorEdit } from '../behavior/edit';
 import { geoVecSubtract, geoViewportEdge } from '../geo';
 import { modeSelectNote } from './select_note';
+import type { coreContext } from '../core';
+import type { Mode } from '../core/context';
+import type { osmNote } from '../osm';
+import type { Vec2 } from '../geo/vector';
+
+export interface modeDragNote extends Mode {
+    behavior: behaviorDrag<osmNote>;
+}
 
 
-export function modeDragNote(context) {
-    var mode = {
-        id: 'drag-note',
-        button: 'browse'
-    };
+export function modeDragNote(context: coreContext) {
+    const mode: modeDragNote = function() {};
+    mode.id = 'drag-note';
+    mode.button = 'browse';
 
     var edit = behaviorEdit(context);
 
-    var _nudgeInterval;
-    var _lastLoc;
-    var _note;    // most current note.. dragged note may have stale datum.
+    var _nudgeInterval: number | null;
+    var _lastLoc: Vec2;
+    var _note: osmNote;    // most current note.. dragged note may have stale datum.
 
 
-    function startNudge(d3_event, nudge) {
+    function startNudge(d3_event: PointerEvent, nudge: Vec2) {
         if (_nudgeInterval) window.clearInterval(_nudgeInterval);
         _nudgeInterval = window.setInterval(function() {
             context.map().pan(nudge);
@@ -36,12 +43,12 @@ export function modeDragNote(context) {
     }
 
 
-    function origin(note) {
+    function origin(note: osmNote) {
         return context.projection(note.loc);
     }
 
 
-    function start(d3_event, note) {
+    function start(d3_event: PointerEvent, note: osmNote) {
         _note = note;
         var osm = services.osm;
         if (osm) {
@@ -59,7 +66,7 @@ export function modeDragNote(context) {
     }
 
 
-    function move(d3_event, entity, point) {
+    function move(d3_event: PointerEvent, entity: osmNote, point: Vec2) {
         d3_event.stopPropagation();
         _lastLoc = context.projection.invert(point);
 
@@ -73,7 +80,7 @@ export function modeDragNote(context) {
     }
 
 
-    function doMove(d3_event, nudge) {
+    function doMove(d3_event: PointerEvent, nudge?: Vec2) {
         nudge = nudge || [0, 0];
 
         var currPoint = context.projection(_lastLoc);
@@ -100,9 +107,9 @@ export function modeDragNote(context) {
     }
 
 
-    var drag = behaviorDrag()
+    var drag = behaviorDrag<osmNote>()
         .selector('.layer-touch.markers .target.note.new')
-        .surface(context.container().select('.main-map').node())
+        .surface(context.container().select<HTMLDivElement>('.main-map').node()!)
         .origin(origin)
         .on('start', start)
         .on('move', move)

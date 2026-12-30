@@ -4,10 +4,10 @@ import {
 
 import { t } from '../core/localizer';
 
-import { actionMove } from '../actions/move';
+import { actionMove, type MoveCache } from '../actions/move';
 import { actionNoop } from '../actions/noop';
 import { behaviorEdit } from '../behavior/edit';
-import { geoVecLength, geoVecSubtract } from '../geo/vector';
+import { geoVecLength, geoVecSubtract, type Vec2 } from '../geo/vector';
 import { geoViewportEdge } from '../geo/geom';
 import { modeBrowse } from './browse';
 import { modeSelect } from './select';
@@ -21,20 +21,25 @@ import { operationOrthogonalize } from '../operations/orthogonalize';
 import { operationReflectLong, operationReflectShort } from '../operations/reflect';
 import { operationRotate } from '../operations/rotate';
 import { getSet } from '../util/class';
+import type { coreContext, coreGraph } from '../core';
+import type { Behaviour, Mode } from '../core/context';
+import type { EntityId } from '../osm';
+import type { Action } from '../core/history';
 
-/** @returns {any} */
-export function modeMove(context, entityIDs, baseGraph) {
+export interface modeMove extends Mode {
+    annotation(newValue: string): this;
+}
+
+export function modeMove(context: coreContext, entityIDs: EntityId[], baseGraph?: coreGraph) {
 
     var _tolerancePx = 4; // see also behaviorDrag, behaviorSelect, modeRotate
 
-    /** @type {import('../core/context').Mode} */
-    var mode = {
-        id: 'move',
-        button: 'browse'
-    };
+    const mode: modeMove = function() {};
+    mode.id = 'move';
+    mode.button = 'browse';
 
     var keybinding = utilKeybinding('move');
-    var behaviors = [
+    var behaviors: Behaviour[] = [
         behaviorEdit(context),
         operationCircularize(context, entityIDs).behavior,
         operationDelete(context, entityIDs).behavior,
@@ -47,21 +52,21 @@ export function modeMove(context, entityIDs, baseGraph) {
         t('operations.move.annotation.' + context.graph().geometry(entityIDs[0])) :
         t('operations.move.annotation.feature', { n: entityIDs.length });
 
-    var _prevGraph;
-    var _cache;
-    var _origMouseCoords;
-    var _nudgeInterval;
+    var _prevGraph: coreGraph | null;
+    var _cache: MoveCache;
+    var _origMouseCoords: Vec2;
+    var _nudgeInterval: number | null;
 
     // use pointer events on supported platforms; fallback to mouse events
-    var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
+    const _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
 
 
-    function doMove(nudge) {
+    function doMove(nudge?: Vec2) {
         nudge = nudge || [0, 0];
 
-        let fn;
+        let fn: (action: Action) => void;
         if (_prevGraph !== context.graph()) {
-            _cache = {};
+            _cache = {} as MoveCache;
             _origMouseCoords = context.map().mouseCoordinates();
             fn = context.perform;
         } else {
@@ -81,7 +86,7 @@ export function modeMove(context, entityIDs, baseGraph) {
     }
 
 
-    function startNudge(nudge) {
+    function startNudge(nudge: Vec2) {
         if (_nudgeInterval) window.clearInterval(_nudgeInterval);
         _nudgeInterval = window.setInterval(function() {
             context.map().pan(nudge);
@@ -109,7 +114,7 @@ export function modeMove(context, entityIDs, baseGraph) {
     }
 
 
-    function finish(d3_event) {
+    function finish(d3_event: KeyboardEvent) {
         d3_event.stopPropagation();
         context.replace(actionNoop(), annotation);
         context.enter(modeSelect(context, entityIDs));
@@ -137,13 +142,13 @@ export function modeMove(context, entityIDs, baseGraph) {
     mode.enter = function() {
         _origMouseCoords = context.map().mouseCoordinates();
         _prevGraph = null;
-        _cache = {};
+        _cache = {} as MoveCache;
 
         context.features().forceVisible(entityIDs);
 
         behaviors.forEach(context.install);
 
-        var downEvent;
+        var downEvent: MouseEvent | PointerEvent | null;
 
         context.surface()
             .on(_pointerPrefix + 'down.modeMove', function(d3_event) {
@@ -154,7 +159,7 @@ export function modeMove(context, entityIDs, baseGraph) {
             .on(_pointerPrefix + 'move.modeMove', move, true)
             .on(_pointerPrefix + 'up.modeMove', function(d3_event) {
                 if (!downEvent) return;
-                var mapNode = context.container().select('.main-map').node();
+                var mapNode = context.container().select<HTMLDivElement>('.main-map').node()!;
                 var pointGetter = utilFastMouse(mapNode);
                 var p1 = pointGetter(downEvent);
                 var p2 = pointGetter(d3_event);

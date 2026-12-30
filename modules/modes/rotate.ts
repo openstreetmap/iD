@@ -11,7 +11,7 @@ import { t } from '../core/localizer';
 import { actionRotate } from '../actions/rotate';
 import { actionNoop } from '../actions/noop';
 import { behaviorEdit } from '../behavior/edit';
-import { geoVecInterp, geoVecLength } from '../geo/vector';
+import { geoVecInterp, geoVecLength, type Vec2 } from '../geo/vector';
 import { modeBrowse } from './browse';
 import { modeSelect } from './select';
 
@@ -24,20 +24,22 @@ import { operationReflectLong, operationReflectShort } from '../operations/refle
 import { utilKeybinding } from '../util/keybinding';
 import { utilFastMouse, utilGetAllNodes } from '../util/util';
 import { getSet } from '../util/class';
+import type { coreContext, coreGraph } from '../core';
+import type { EntityId } from '../osm';
+import type { Behaviour, Mode } from '../core/context';
+import type { ZoomTransform } from 'd3';
 
 
-export function modeRotate(context, entityIDs) {
+export function modeRotate(context: coreContext, entityIDs: EntityId[]) {
 
     var _tolerancePx = 4; // see also behaviorDrag, behaviorSelect, modeMove
 
-    /** @type {import('../core/context').Mode} */
-    var mode = {
-        id: 'rotate',
-        button: 'browse'
-    };
+    const mode: Mode = function() {};
+    mode.id = 'rotate';
+    mode.button = 'browse';
 
     var keybinding = utilKeybinding('rotate');
-    var behaviors = [
+    var behaviors: Behaviour[] = [
         behaviorEdit(context),
         operationCircularize(context, entityIDs).behavior,
         operationDelete(context, entityIDs).behavior,
@@ -50,16 +52,16 @@ export function modeRotate(context, entityIDs) {
         t('operations.rotate.annotation.' + context.graph().geometry(entityIDs[0])) :
         t('operations.rotate.annotation.feature', { n: entityIDs.length });
 
-    var _prevGraph;
-    var _prevAngle;
-    var _prevTransform;
-    var _pivot;
+    var _prevGraph: coreGraph | null;
+    var _prevAngle: number | undefined;
+    var _prevTransform: ZoomTransform;
+    var _pivot: Vec2;
 
     // use pointer events on supported platforms; fallback to mouse events
     var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
 
 
-    function doRotate(d3_event) {
+    function doRotate(d3_event: Event) {
         var fn;
         if (context.graph() !== _prevGraph) {
             fn = context.perform;
@@ -95,25 +97,25 @@ export function modeRotate(context, entityIDs) {
         _prevGraph = context.graph();
     }
 
-    function getPivot(points) {
-        var _pivot;
+    function getPivot(points: Vec2[]): Vec2 {
+        var _pivot: Vec2;
         if (points.length === 1) {
             _pivot = points[0];
         } else if (points.length === 2) {
             _pivot = geoVecInterp(points[0], points[1], 0.5);
         } else {
-            var polygonHull = d3_polygonHull(points);
+            var polygonHull = d3_polygonHull(points)!;
             if (polygonHull.length === 2) {
                 _pivot = geoVecInterp(points[0], points[1], 0.5);
             } else {
-                _pivot = d3_polygonCentroid(d3_polygonHull(points));
+                _pivot = d3_polygonCentroid(d3_polygonHull(points)!);
             }
         }
         return _pivot;
     }
 
 
-    function finish(d3_event) {
+    function finish(d3_event: Event) {
         d3_event.stopPropagation();
         context.replace(actionNoop(), annotation);
         context.enter(modeSelect(context, entityIDs));
@@ -137,7 +139,7 @@ export function modeRotate(context, entityIDs) {
 
         behaviors.forEach(context.install);
 
-        var downEvent;
+        var downEvent: MouseEvent | PointerEvent | null;
 
         context.surface()
             .on(_pointerPrefix + 'down.modeRotate', function(d3_event) {
@@ -148,7 +150,7 @@ export function modeRotate(context, entityIDs) {
             .on(_pointerPrefix + 'move.modeRotate', doRotate, true)
             .on(_pointerPrefix + 'up.modeRotate', function(d3_event) {
                 if (!downEvent) return;
-                var mapNode = context.container().select('.main-map').node();
+                var mapNode = context.container().select<HTMLDivElement>('.main-map').node()!;
                 var pointGetter = utilFastMouse(mapNode);
                 var p1 = pointGetter(downEvent);
                 var p2 = pointGetter(d3_event);

@@ -24,31 +24,42 @@ import {
 
 import { modeBrowse } from './browse';
 import { modeSelect } from './select';
-import { osmJoinWays, osmNode } from '../osm';
+import { osmJoinWays, osmNode, osmWay, type EntityId, type NodeId, type OsmEntity } from '../osm';
 import { utilArrayIntersection, utilKeybinding } from '../util';
 import { getSet } from '../util/class';
+import type { coreContext, coreGraph } from '../core';
+import type { Vec2 } from '../geo/vector';
+import type { Mode } from '../core/context';
+import type { Action } from '../core/history';
+import type { GeoEdge } from '../geo/geom';
+import type { Midpoint } from '../svg/midpoints';
 
+export interface modeDragNode extends Mode {
+    behavior: behaviorDrag<osmNode>;
+    selectedIDs(): EntityId[];
+    activeID(): NodeId | undefined;
+    restoreSelectedIDs: GetSet<this, EntityId[]>;
+}
 
+export function modeDragNode(context: coreContext) {
+    const mode: modeDragNode = function() {};
+    mode.id = 'drag-node';
+    mode.button = 'browse';
 
-export function modeDragNode(context) {
-    var mode = {
-        id: 'drag-node',
-        button: 'browse'
-    };
     var hover = behaviorHover(context).altDisables(true)
         .on('hover', context.ui().sidebar.hover);
     var edit = behaviorEdit(context);
 
-    var _nudgeInterval;
-    var _restoreSelectedIDs = [];
+    var _nudgeInterval: number | null;
+    var _restoreSelectedIDs: EntityId[] = [];
     var _wasMidpoint = false;
     var _isCancelled = false;
-    var _activeEntity;
-    var _startLoc;
-    var _lastLoc;
+    var _activeEntity: osmNode | null;
+    var _startLoc: Vec2;
+    var _lastLoc: Vec2;
 
 
-    function startNudge(d3_event, entity, nudge) {
+    function startNudge(d3_event: KeyboardEvent | PointerEvent, entity: osmNode, nudge: Vec2) {
         if (_nudgeInterval) window.clearInterval(_nudgeInterval);
         _nudgeInterval = window.setInterval(function() {
             context.map().pan(nudge);
@@ -65,12 +76,12 @@ export function modeDragNode(context) {
     }
 
 
-    function moveAnnotation(entity) {
+    function moveAnnotation(entity: osmNode) {
         return t('operations.move.annotation.' + entity.geometry(context.graph()));
     }
 
 
-    function connectAnnotation(nodeEntity, targetEntity) {
+    function connectAnnotation(nodeEntity: osmNode, targetEntity: osmNode) {
         var nodeGeometry = nodeEntity.geometry(context.graph());
         var targetGeometry = targetEntity.geometry(context.graph());
         if (nodeGeometry === 'vertex' && targetGeometry === 'vertex') {
@@ -90,19 +101,19 @@ export function modeDragNode(context) {
     }
 
 
-    function shouldSnapToNode(target) {
+    function shouldSnapToNode(target: OsmEntity) {
         if (!_activeEntity) return false;
         return _activeEntity.geometry(context.graph()) !== 'vertex' ||
             (target.geometry(context.graph()) === 'vertex' || presetManager.allowsVertex(target, context.graph()));
     }
 
 
-    function origin(entity) {
+    function origin(entity: osmNode) {
         return context.projection(entity.loc);
     }
 
 
-    function keydown(d3_event) {
+    function keydown(d3_event: KeyboardEvent) {
         if (d3_event.keyCode === utilKeybinding.modifierCodes.alt) {
             if (context.surface().classed('nope')) {
                 context.surface()
@@ -115,7 +126,7 @@ export function modeDragNode(context) {
     }
 
 
-    function keyup(d3_event) {
+    function keyup(d3_event: KeyboardEvent) {
         if (d3_event.keyCode === utilKeybinding.modifierCodes.alt) {
             if (context.surface().classed('nope-suppressed')) {
                 context.surface()
@@ -128,7 +139,7 @@ export function modeDragNode(context) {
     }
 
 
-    function start(d3_event, entity) {
+    function start(d3_event: PointerEvent, entity: Midpoint | osmNode) {
         _wasMidpoint = entity.type === 'midpoint';
         var hasHidden = context.features().hasHiddenConnections(entity, context.graph());
         _isCancelled = !context.editable() || d3_event.shiftKey || hasHidden;
@@ -144,13 +155,13 @@ export function modeDragNode(context) {
             return cancel();
         }
 
-        if (_wasMidpoint) {
+        if (entity.type === 'midpoint') {
             var midpoint = entity;
             entity = new osmNode();
             context.perform(actionAddMidpoint(midpoint, entity));
             entity = context.entity(entity.id);   // get post-action entity
 
-            var vertex = context.surface().selectAll('.' + entity.id);
+            var vertex = context.surface().selectAll<HTMLElement, unknown>('.' + entity.id);
             drag.targetNode(vertex.node())
                 .targetEntity(entity);
 
@@ -172,26 +183,27 @@ export function modeDragNode(context) {
 
     // related code
     // - `behavior/draw.js` `datum()`
-    function datum(d3_event) {
+    function datum(d3_event: KeyboardEvent | PointerEvent) {
         if (!d3_event || d3_event.altKey) {
             return {};
         } else {
             // When dragging, snap only to touch targets..
             // (this excludes area fills and active drawing elements)
-            var d = d3_event.target.__data__;
+            var d = (d3_event.target as HTMLElement).__data__;
             return (d && d.properties && d.properties.target) ? d : {};
         }
     }
 
 
-    function doMove(d3_event, entity, nudge) {
+    function doMove(d3_event: KeyboardEvent | PointerEvent, entity: osmNode, nudge?: Vec2) {
         nudge = nudge || [0, 0];
 
         var currPoint = context.projection(_lastLoc);
         var currMouse = geoVecSubtract(currPoint, nudge);
         var loc = context.projection.invert(currMouse);
 
-        var target, edge;
+        let target: osmNode | osmWay | undefined;
+        let edge: GeoEdge | undefined | null;
 
         if (!_nudgeInterval) {   // If not nudging at the edge of the viewport, try to snap..
             // related code
@@ -200,18 +212,17 @@ export function modeDragNode(context) {
             // - `behavior/draw_way.js`  `move()`
             var d = datum(d3_event);
             target = d && d.properties && d.properties.entity;
-            var targetLoc = target && target.loc;
             var targetNodes = d && d.properties && d.properties.nodes;
 
-            if (targetLoc) {   // snap to node/vertex - a point target with `.loc`
+            if (target?.type === 'node') {   // snap to node/vertex - a point target with `.loc`
                 if (shouldSnapToNode(target)) {
-                    loc = targetLoc;
+                    loc = target.loc;
                 }
 
             } else if (targetNodes) {   // snap to way - a line target with `.nodes`
-                edge = geoChooseEdge(targetNodes, context.map().mouse(), context.projection, end.id);
+                edge = geoChooseEdge(targetNodes, context.map().mouse(), context.projection, entity.id);
                 if (edge) {
-                    loc = edge.loc;
+                    loc = edge.loc!;
                 }
             }
         }
@@ -221,7 +232,7 @@ export function modeDragNode(context) {
         );
 
         // Below here: validations
-        var isInvalid = false;
+        var isInvalid: string | undefined | false = false;
 
         // Check if this connection to `target` could cause relations to break..
         if (target) {
@@ -241,7 +252,7 @@ export function modeDragNode(context) {
                     .duration(4000)
                     .iconName('#iD-icon-no')
                     .label(t.append('operations.connect.' + isInvalid,
-                        { relation: presetManager.item('type/restriction').name() }
+                        { relation: presetManager.item('type/restriction')!.name() }
                     ))();
             }
         } else if (isInvalid) {
@@ -263,10 +274,10 @@ export function modeDragNode(context) {
         if (nopeDisabled) {
             context.surface()
                 .classed('nope', false)
-                .classed('nope-suppressed', isInvalid);
+                .classed('nope-suppressed', !!isInvalid);
         } else {
             context.surface()
-                .classed('nope', isInvalid)
+                .classed('nope', !!isInvalid)
                 .classed('nope-suppressed', false);
         }
 
@@ -275,28 +286,32 @@ export function modeDragNode(context) {
 
 
     // Uses `actionConnect.disabled()` to know whether this connection is ok..
-    function hasRelationConflict(entity, target, edge, graph) {
+    function hasRelationConflict(entity: osmNode, target: osmNode | osmWay, edge: GeoEdge | undefined | null, graph: coreGraph) {
         var testGraph = graph.update();  // copy
 
         // if snapping to way - add midpoint there and consider that the target..
-        if (edge) {
+        let targetNode: osmNode | undefined;
+        if (target instanceof osmNode) targetNode = target;
+
+        if (edge && target instanceof osmWay) {
             var midpoint = new osmNode();
             var action = actionAddMidpoint({
-                loc: edge.loc,
+                loc: edge.loc!,
                 edge: [target.nodes[edge.index - 1], target.nodes[edge.index]]
             }, midpoint);
 
             testGraph = action(testGraph);
-            target = midpoint;
+            targetNode = midpoint;
         }
+        if (!targetNode) return false;
 
         // can we connect to it?
-        var ids = [entity.id, target.id];
-        return actionConnect(ids).disabled(testGraph);
+        const ids: NodeId[] = [entity.id, targetNode.id];
+        return actionConnect(ids).disabled!(testGraph);
     }
 
 
-    function hasInvalidGeometry(entity, graph) {
+    function hasInvalidGeometry(entity: OsmEntity, graph: coreGraph) {
         var parents = graph.parentWays(entity);
         var i, j, k;
 
@@ -331,7 +346,7 @@ export function modeDragNode(context) {
                     if (rings[k].nodes.some(n => n.id === entity.id)) continue;
 
                     // make sure active ring doesn't cross passive rings
-                    if (geoHasLineIntersections(rings[activeIndex].nodes, rings[k].nodes, entity.id)) {
+                    if (geoHasLineIntersections(rings[activeIndex!].nodes, rings[k].nodes, entity.id)) {
                         return 'multipolygonRing';
                     }
                 }
@@ -353,7 +368,7 @@ export function modeDragNode(context) {
     }
 
 
-    function move(d3_event, entity, point) {
+    function move(d3_event: KeyboardEvent | PointerEvent, entity: osmNode, point: Vec2) {
         if (_isCancelled) return;
         d3_event.stopPropagation();
 
@@ -370,7 +385,7 @@ export function modeDragNode(context) {
         }
     }
 
-    function end(d3_event, entity) {
+    function end(d3_event: PointerEvent, entity: osmNode) {
         if (_isCancelled) return;
 
         var wasPoint = entity.geometry(context.graph()) === 'point';
@@ -385,10 +400,10 @@ export function modeDragNode(context) {
             );
 
         } else if (target && target.type === 'way') {
-            var choice = geoChooseEdge(context.graph().childNodes(target), context.map().mouse(), context.projection, entity.id);
+            var choice = geoChooseEdge(context.graph().childNodes(target), context.map().mouse(), context.projection, entity.id)!;
             context.replace(
                 actionAddMidpoint({
-                    loc: choice.loc,
+                    loc: choice.loc!,
                     edge: [target.nodes[choice.index - 1], target.nodes[choice.index]]
                 }, entity),
                 connectAnnotation(entity, target)
@@ -430,9 +445,9 @@ export function modeDragNode(context) {
     }
 
 
-    function _actionBounceBack(nodeID, toLoc) {
+    function _actionBounceBack(nodeID: NodeId, toLoc: Vec2) {
         var moveNode = actionMoveNode(nodeID, toLoc);
-        var action = function(graph, t) {
+        var action: Action = function(graph, t) {
             // last time through, pop off the bounceback perform.
             // it will then overwrite the initial perform with a moveNode that does nothing
             if (t === 1) context.pop();
@@ -449,9 +464,9 @@ export function modeDragNode(context) {
     }
 
 
-    var drag = behaviorDrag()
+    var drag = behaviorDrag<osmNode>()
         .selector('.layer-touch.points .target')
-        .surface(context.container().select('.main-map').node())
+        .surface(context.container().select<HTMLDivElement>('.main-map').node()!)
         .origin(origin)
         .on('start', start)
         .on('move', move)
@@ -500,7 +515,7 @@ export function modeDragNode(context) {
         // no assign
     });
 
-    mode.activeID = getSet(mode, () => _activeEntity && _activeEntity.id, () => {
+    mode.activeID = getSet(mode, () => _activeEntity?.id, () => {
         // no assign
     });
 
