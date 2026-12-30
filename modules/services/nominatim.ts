@@ -13,6 +13,11 @@ interface NominatimResult {
     osm_id?: number;
     address?: {
         country_code?: string;
+        town?: string;
+        city?: string;
+        county?: string;
+        state?: string;
+        country?: string;
         // there are other properties, they can
         // be defined in the future, if required.
     };

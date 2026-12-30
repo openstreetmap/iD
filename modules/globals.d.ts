@@ -24,17 +24,14 @@ declare global {
   };
 
   declare namespace iD {
+    /** @deprecated - import coreContext directly */
     export type Context = ReturnType<typeof iD.coreContext>;
 
+    /** @deprecated - import coreGraph directly */
     export type Graph = import('./core/graph').coreGraph;
 
-    export type OsmNode = import('./osm/node').osmNode;
-    export type OsmWay = import('./osm/way').osmWay;
-    export type OsmRelation = import('./osm/relation').osmRelation;
+    /** @deprecated - import OsmEntity directly */
     export type OsmEntity = import('./osm/abstract-entity').OsmEntity;
-    export type OsmAbstractEntity = import('./osm/abstract-entity').OsmAbstractEntity;
-
-    export type Projection = import('./geo/raw_mercator').Projection;
   }
 
   declare namespace d3 {
@@ -50,7 +47,7 @@ declare global {
 
     interface ObjectConstructor {
         // custom overload so that `Object.keys(Record<T, …>)` returns `T[]`
-        keys<T>(o: T extends Record<infer K, unknown> ? [K] extends [string] ? T : never : never): (keyof T)[];
+        keys<T>(o: T extends Partial<Record<infer K, unknown>> ? [K] extends [string] ? T : never : never): (keyof T)[];
     }
 
     // override to make Array#filter(Boolean) work,

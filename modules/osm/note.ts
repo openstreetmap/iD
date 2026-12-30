@@ -1,11 +1,11 @@
 import { geoExtent } from '../geo';
 import type { Vec2 } from '../geo/vector';
-import type { NoteId } from './id_manager';
+import type { NoteId, UserId } from './id_manager';
 
 export interface OsmNoteComment {
   action: 'opened' | 'closed' | 'commented' | 'reopened' | 'hidden';
   /** undefined for anonymous note comments */
-  uid?: number;
+  uid?: UserId;
   user?: string;
   user_url?: string;
   date?: string;

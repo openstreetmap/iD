@@ -1,3 +1,4 @@
+import type { osmNode } from '../osm';
 import type { Vec2 } from './vector';
 
 // constants
@@ -70,7 +71,7 @@ export function geoZoomToScale(z: number, tileSize?: number) {
 
 
 // returns info about the node from `nodes` closest to the given `point`
-export function geoSphericalClosestNode(nodes: iD.OsmNode[], point: Vec2) {
+export function geoSphericalClosestNode(nodes: osmNode[], point: Vec2) {
     var minDistance = Infinity, distance;
     var indexOfMin;
 

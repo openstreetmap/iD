@@ -1,4 +1,4 @@
-import { debug, type EntityId, type OsmEntity } from '../index';
+import { debug, type EntityId, type OsmAbstractEntity, type OsmEntity } from '../index';
 import type { NodeId, RelationId, WayId } from '../osm/id_manager';
 import type { osmNode } from '../osm/node';
 import type { osmRelation } from '../osm/relation';
@@ -91,7 +91,7 @@ export class coreGraph {
         return parents && parents.size > 1;
     }
 
-    parentRelations(entity: iD.OsmAbstractEntity) {
+    parentRelations(entity: OsmAbstractEntity) {
         var parents = this._parentRels[entity.id];
         var result: osmRelation[] = [];
         if (parents) {

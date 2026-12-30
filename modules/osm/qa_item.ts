@@ -4,10 +4,12 @@ import type { EntityId } from './id_manager';
 
 type Props = Partial<Pick<QAItem, 'item' | 'icon' | 'elems' | 'detail' | 'newStatus'>>;
 
+export type QAServiceName = 'osmose';
+
 export class QAItem {
   static nextId: number;
   loc: Vec2;
-  service: string;
+  service: QAServiceName;
   itemType: string;
   id: string;
   icon?: string;

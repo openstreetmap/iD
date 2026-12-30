@@ -142,7 +142,7 @@ class Osmose {
     event!: Pick<typeof dispatch, 'on'>;
     on!: typeof dispatch['on'];
 
-    title = 'osmose';
+    title = <const>'osmose';
 
   init() {
     fileFetcher.get('qa_data')

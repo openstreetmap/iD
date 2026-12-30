@@ -44,7 +44,7 @@ export function uiSuccess(context: coreContext) {
     const MAX_EVENTS = 4;
     const dispatch = d3_dispatch('cancel');
     let _changeset: osmChangeset;
-    let _location: string;
+    let _location: string | null;
     const loc: Vec2 = context.map().center();
     // start fetching the data
     ensureOSMCommunityIndex();
@@ -86,7 +86,7 @@ export function uiSuccess(context: coreContext) {
     }
 
 
-    function success(selection: d3.Selection<HTMLElement>) {
+    function success<T extends HTMLElement>(selection: d3.Selection<T>) {
         const header = selection
             .append('div')
             .classed('header fillL', true);
@@ -455,3 +455,5 @@ export function uiSuccess(context: coreContext) {
     success.on = utilBindDispatch(success, dispatch);
     return success;
 }
+
+export interface uiSuccess extends ReturnType<typeof uiSuccess> {};

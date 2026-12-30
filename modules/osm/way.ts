@@ -21,6 +21,8 @@ export interface Segment {
     extent(this: Segment, graph: coreGraph): geoExtent | undefined;
 }
 
+export type Affix = 'prefix' | 'suffix' | undefined;
+
 export class osmWay extends OsmAbstractEntity {
   declare readonly type: 'way';
   declare readonly id: WayId;
@@ -82,7 +84,7 @@ export class osmWay extends OsmAbstractEntity {
         return this.nodes.indexOf(node) >= 0;
     }
 
-    affix(node: NodeId) {
+    affix(node: NodeId): Affix {
         if (this.nodes[0] === node) return 'prefix';
         if (this.nodes[this.nodes.length - 1] === node) return 'suffix';
     }

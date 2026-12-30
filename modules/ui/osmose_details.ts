@@ -170,7 +170,7 @@ export function uiOsmoseDetails(context: coreContext) {
 
                   utilHighlightEntities([entityID], false, context);
 
-                  const osmlayer = context.layers().layer('osm');
+                  const osmlayer = context.layers().layer('osm')!;
                   if (!osmlayer.enabled()) {
                     osmlayer.enabled(true);
                   }
