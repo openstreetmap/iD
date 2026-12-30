@@ -181,7 +181,7 @@ export function behaviorHash(context) {
                 });
                 if (ids.length && ['browse', 'select-note', 'select'].includes(mode.id)) {
                     if (ids.length === 1 && ids[0].startsWith('note/')) {
-                        context.enter(modeSelectNote(context, ids[0]));
+                        context.enter(modeSelectNote(context, +ids[0].replace('note/', '')));
                     } else if (!utilArrayIdentical(mode.selectedIDs(), ids)) {
                         context.enter(modeSelect(context, ids));
                     }
