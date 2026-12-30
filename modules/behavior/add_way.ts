@@ -1,3 +1,4 @@
+// @ts-nocheck -- will be converted in the next PR
 import { dispatch as d3_dispatch } from 'd3-dispatch';
 
 import { behaviorDraw } from './draw';

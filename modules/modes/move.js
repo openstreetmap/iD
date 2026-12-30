@@ -22,7 +22,7 @@ import { operationReflectLong, operationReflectShort } from '../operations/refle
 import { operationRotate } from '../operations/rotate';
 import { getSet } from '../util/class';
 
-
+/** @returns {any} */
 export function modeMove(context, entityIDs, baseGraph) {
 
     var _tolerancePx = 4; // see also behaviorDrag, behaviorSelect, modeRotate

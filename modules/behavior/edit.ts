@@ -1,9 +1,12 @@
-export function behaviorEdit(context: iD.Context) {
+import type { coreContext } from '../core';
+import type { Behaviour } from '../core/context';
 
-    function behavior() {
+export function behaviorEdit(context: coreContext) {
+
+    const behavior: Behaviour = function behavior() {
         context.map()
             .minzoom(context.minEditableZoom());
-    }
+    };
 
 
     behavior.off = function() {

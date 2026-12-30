@@ -6,7 +6,7 @@ import {
 
 import { presetManager } from '../presets';
 import { t } from '../core/localizer';
-import { actionAddMidpoint } from '../actions/add_midpoint';
+import { actionAddMidpoint, type Edge } from '../actions/add_midpoint';
 import { actionMoveNode } from '../actions/move_node';
 import { actionNoop } from '../actions/noop';
 import { behaviorDraw } from './draw';
@@ -14,34 +14,63 @@ import { geoChooseEdge, geoHasSelfIntersections } from '../geo';
 import { modeBrowse } from '../modes/browse';
 import { modeSelect } from '../modes/select';
 import { osmNode } from '../osm/node';
-import { utilBindDispatch } from '../util/rebind';
+import { utilBindDispatch, type On } from '../util/rebind';
 import { utilKeybinding } from '../util';
 import { getSet } from '../util/class';
+import type { coreContext, coreGraph } from '../core';
+import type { NodeId, OsmEntity, osmWay, WayId } from '../osm';
+import type { Behaviour, Mode } from '../core/context';
+import type { Geometry } from '@openstreetmap/id-tagging-schema';
+import type { Vec2 } from '../geo/vector';
+import type { Feature, Point } from 'geojson';
 
-export function behaviorDrawWay(context, wayID, mode, startGraph) {
+interface DatumProperties {
+    target: boolean;
+    entity: OsmEntity;
+    nodes?: osmNode[];
+    nope?: boolean;
+}
+export type DrawDatum = Partial<Feature<Point, DatumProperties>>;
+
+type EventMap = {
+    rejectedSelfIntersection: [];
+}
+
+export interface behaviorDrawWay extends Behaviour {
+    activeID(): NodeId | undefined;
+    nodeIndex: GetSet<this, number | undefined>;
+    on: On<this, EventMap>;
+    finish(): void;
+    cancel(resetToStartGraph?: boolean): void;
+    add(loc: Vec2, d: DrawDatum): void;
+    addWay(loc: Vec2, edge: Edge, d: DrawDatum): void;
+    addNode(node: osmNode, d: DrawDatum): void;
+}
+
+export function behaviorDrawWay(context: coreContext, wayID: WayId, mode: Mode, startGraph: coreGraph) {
     const keybinding = utilKeybinding('drawWay');
 
-    var dispatch = d3_dispatch('rejectedSelfIntersection');
+    var dispatch = d3_dispatch<object, EventMap>('rejectedSelfIntersection');
 
     var behavior = behaviorDraw(context);
 
     // Must be set by `drawWay.nodeIndex` before each install of this behavior.
-    var _nodeIndex;
+    var _nodeIndex: number | undefined;
 
-    var _origWay;
-    var _wayGeometry;
-    var _headNodeID;
-    var _annotation;
+    var _origWay: osmWay;
+    var _wayGeometry: Geometry;
+    var _headNodeID: NodeId;
+    var _annotation: string;
 
     var _pointerHasMoved = false;
 
     // The osmNode to be placed.
     // This is temporary and just follows the mouse cursor until an "add" event occurs.
-    var _drawNode;
+    var _drawNode: osmNode | undefined;
 
     var _didResolveTempEdit = false;
 
-    function createDrawNode(loc) {
+    function createDrawNode(loc: Vec2) {
         // don't make the draw node until we actually need it
         _drawNode = new osmNode({ loc: loc });
 
@@ -50,12 +79,13 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
             // add the draw node to the graph and insert it into the way
             var way = graph.entity(wayID);
             return graph
-                .replace(_drawNode)
-                .replace(way.addNode(_drawNode.id, _nodeIndex));
+                .replace(_drawNode!)
+                .replace(way.addNode(_drawNode!.id, _nodeIndex));
         }, _annotation);
         context.resumeChangeDispatch();
 
         setActiveElements();
+        return _drawNode;
     }
 
     function removeDrawNode() {
@@ -65,8 +95,8 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
             function actionDeleteDrawNode(graph) {
                var way = graph.entity(wayID);
                return graph
-                   .replace(way.removeNode(_drawNode.id))
-                   .remove(_drawNode);
+                   .replace(way.removeNode(_drawNode!.id))
+                   .remove(_drawNode!);
            },
             _annotation
         );
@@ -75,7 +105,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     }
 
 
-    function keydown(d3_event) {
+    function keydown(d3_event: KeyboardEvent) {
         if (d3_event.keyCode === utilKeybinding.modifierCodes.alt) {
             if (context.surface().classed('nope')) {
                 context.surface()
@@ -88,7 +118,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     }
 
 
-    function keyup(d3_event) {
+    function keyup(d3_event: KeyboardEvent) {
         if (d3_event.keyCode === utilKeybinding.modifierCodes.alt) {
             if (context.surface().classed('nope-suppressed')) {
                 context.surface()
@@ -101,7 +131,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     }
 
 
-    function allowsVertex(d) {
+    function allowsVertex(d: OsmEntity): d is osmNode {
         return d.geometry(context.graph()) === 'vertex' || presetManager.allowsVertex(d, context.graph());
     }
 
@@ -110,11 +140,11 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     // - `mode/drag_node.js`     `doMove()`
     // - `behavior/draw.js`      `click()`
     // - `behavior/draw_way.js`  `move()`
-    function move(d3_event, datum) {
+    function move(d3_event: KeyboardEvent | PointerEvent, datum: DrawDatum) {
 
         var loc = context.map().mouseCoordinates();
 
-        if (!_drawNode) createDrawNode(loc);
+        _drawNode ||= createDrawNode(loc);
 
         context.surface().classed('nope-disabled', d3_event.altKey);
 
@@ -141,7 +171,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     // Check whether this edit causes the geometry to break.
     // If so, class the surface with a nope cursor.
     // `includeDrawNode` - Only check the relevant line segments if finishing drawing
-    function checkGeometry(includeDrawNode) {
+    function checkGeometry(includeDrawNode?: boolean) {
         var nopeDisabled = context.surface().classed('nope-disabled');
         var isInvalid = isInvalidGeometry(includeDrawNode);
 
@@ -157,7 +187,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     }
 
 
-    function isInvalidGeometry(includeDrawNode) {
+    function isInvalidGeometry(includeDrawNode?: boolean) {
 
         var testNode = _drawNode;
 
@@ -183,7 +213,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
             }
         }
 
-        return testNode && geoHasSelfIntersections(nodes, testNode.id);
+        return !!testNode && geoHasSelfIntersections(nodes, testNode.id);
     }
 
 
@@ -229,7 +259,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     }
 
 
-    var drawWay = function(surface) {
+    const drawWay: behaviorDrawWay = function(surface) {
         _drawNode = undefined;
         _didResolveTempEdit = false;
         _origWay = context.entity(wayID);
@@ -259,12 +289,12 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
             .initialNodeID(_headNodeID);
 
         behavior
-            .on('move', function() {
+            .on('move', (event, d) => {
                 _pointerHasMoved = true;
-                move.apply(this, arguments);
+                move(event, d);
             })
-            .on('down', function() {
-                move.apply(this, arguments);
+            .on('down', (event, d) => {
+                move(event, d);
             })
             .on('downcancel', function() {
                 if (_drawNode) removeDrawNode();
@@ -328,7 +358,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     };
 
 
-    function attemptAdd(d, loc, doAdd) {
+    function attemptAdd(this: any, d: DrawDatum, loc: Vec2, doAdd: () => void) {
 
         if (_drawNode) {
             // move the node to the final loc in case move wasn't called
@@ -371,7 +401,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
     drawWay.addWay = function(loc, edge, d) {
         attemptAdd(d, loc, function() {
             context.replace(
-                actionAddMidpoint({ loc: loc, edge: edge }, _drawNode),
+                actionAddMidpoint({ loc: loc, edge: edge }, _drawNode!),
                 _annotation
             );
         });
@@ -396,8 +426,8 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
                     // at the same index
 
                     graph = graph
-                        .replace(graph.entity(wayID).removeNode(_drawNode.id))
-                        .remove(_drawNode);
+                        .replace(graph.entity(wayID).removeNode(_drawNode!.id))
+                        .remove(_drawNode!);
                     return graph
                         .replace(graph.entity(wayID).addNode(node.id, _nodeIndex));
                 },
@@ -406,18 +436,14 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
         });
     };
 
-    /**
-     * @param {(typeof osmWay)[]} ways
-     * @returns {"line" | "area" | "generic"}
-     */
-    function getFeatureType(ways) {
+    function getFeatureType(ways: osmWay[]) {
         if (ways.every(way => way.isClosed())) return 'area';
         if (ways.every(way => !way.isClosed())) return 'line';
         return 'generic';
     }
 
     /** see PR #8671 and #9340 */
-    function followMode(d3_event) {
+    function followMode(d3_event: KeyboardEvent) {
         if (_didResolveTempEdit) return;
 
         d3_event.preventDefault();
@@ -548,7 +574,7 @@ export function behaviorDrawWay(context, wayID, mode, startGraph) {
 
 
     // Cancel the draw operation, delete everything, and return to browse mode.
-    drawWay.cancel = function(resetToStartGraph) {
+    drawWay.cancel = function(resetToStartGraph?: boolean) {
         context.pauseChangeDispatch();
         if (resetToStartGraph) {
             while (context.graph() !== startGraph) {
