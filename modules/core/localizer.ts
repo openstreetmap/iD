@@ -143,8 +143,12 @@ export class coreLocalizer {
     // The client app may want to manually set the locale, regardless of the
     // settings provided by the browser
     private _preferredLocaleCodes: string[] = [];
-    preferredLocaleCodes(codes: string | string[]) {
-        if (!arguments.length) return this._preferredLocaleCodes;
+
+    preferredLocaleCodes(): string[];
+    preferredLocaleCodes(codes: string | string[]): this;
+    preferredLocaleCodes(...args: [codes: string | string[]] | []) {
+        if (!args.length) return this._preferredLocaleCodes;
+        const [codes] = args;
         if (typeof codes === 'string') {
             // be generous and accept delimited strings as input
             this._preferredLocaleCodes = codes.split(/,|;| /gi).filter(Boolean);

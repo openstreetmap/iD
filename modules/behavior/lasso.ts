@@ -5,18 +5,21 @@ import { modeSelect } from '../modes/select';
 import { uiLasso } from '../ui/lasso';
 import { utilArrayIntersection } from '../util/array';
 import { utilGetAllNodes } from '../util/util';
+import type { coreContext } from '../core';
+import type { Behaviour } from '../core/context';
+import type { Vec2 } from '../geo/vector';
+import type { osmNode } from '../osm';
 
-
-export function behaviorLasso(context) {
+export function behaviorLasso(context: coreContext) {
 
     // use pointer events on supported platforms; fallback to mouse events
     var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
 
-    var behavior = function(selection) {
-        var lasso;
+    const behavior: Behaviour = function(selection) {
+        var lasso: uiLasso | null;
 
 
-        function pointerdown(d3_event) {
+        function pointerdown(d3_event: PointerEvent) {
             var button = 0;  // left
             if (d3_event.button === button && d3_event.shiftKey === true) {
                 lasso = null;
@@ -40,7 +43,7 @@ export function behaviorLasso(context) {
         }
 
 
-        function normalize(a, b) {
+        function normalize(a: Vec2, b: Vec2): [min: Vec2, max: Vec2] {
             return [
                 [Math.min(a[0], b[0]), Math.min(a[1], b[1])],
                 [Math.max(a[0], b[0]), Math.max(a[1], b[1])]
@@ -52,7 +55,7 @@ export function behaviorLasso(context) {
             if (!lasso) return [];
 
             var graph = context.graph();
-            var limitToNodes;
+            var limitToNodes: Set<osmNode>;
 
             if (context.map().editableDataEnabled(true /* skipZoomCheck */) && context.map().isInWideSelection()) {
                 // only select from the visible nodes
@@ -61,13 +64,13 @@ export function behaviorLasso(context) {
                 return [];
             }
 
-            var bounds = lasso.extent().map(context.projection.invert);
+            const bounds: Vec2[] = lasso.extent().map(context.projection.invert);
             var extent = geoExtent(normalize(bounds[0], bounds[1]));
 
-            var intersects = context.history().intersects(extent).filter(function(entity) {
+            var intersects = context.history().intersects(extent).filter(function(entity): entity is osmNode {
                 return entity.type === 'node' &&
                     (!limitToNodes || limitToNodes.has(entity)) &&
-                    geoPointInPolygon(context.projection(entity.loc), lasso.coordinates) &&
+                    geoPointInPolygon(context.projection(entity.loc), lasso!.coordinates) &&
                     !context.features().isHidden(entity, graph, entity.geometry(graph));
             });
 

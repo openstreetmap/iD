@@ -11,34 +11,48 @@ import { utilArrayIdentical } from '../util/array';
 import { utilDisplayLabel } from '../util/utilDisplayLabel';
 import { localizer, t } from '../core/localizer';
 import { prefs } from '../core/preferences';
+import type { Behaviour, coreContext, HashParams } from '../core/context';
+import type { EntityId } from '../osm';
+import type { On } from '../util/rebind';
+
+type EventMap = {
+    change: [];
+}
+const dispatch = d3_dispatch<object, EventMap>('change');
 
 
-const dispatch = d3_dispatch('change');
+type HashParamsWithNull = {
+    [P in keyof HashParams]: HashParams[P] | null | undefined;
+}
 
-function getNewHash(arg) {
-    const original = utilStringQs(window.location.hash);
+type HashUpdater = HashParamsWithNull | ((old: HashParams) => HashParamsWithNull | null);
+
+
+function getNewHash(arg: HashUpdater) {
+    const original: HashParams = utilStringQs(window.location.hash);
     const update = typeof arg === 'function' ? arg(original) : arg;
     if (!update || typeof update !== 'object') return;
 
-    const updated = { ...original, ...update };
+    const updated: HashParamsWithNull = { ...original, ...update };
     Object.keys(update)
         .filter(key => update[key] === null || update[key] === undefined)
         .forEach(key => delete updated[key]);
 
-    return '#' + utilQsString(updated, true);
+    return '#' + utilQsString(updated as Record<string, string>, true);
 }
+
 
 /**
  * Updates the URL hash by applying a partial patch.
  *
  * Keys with nullish values will be removed from the hash.
  *
- * @param {(?Object<string, any>|function (Object<string, any>): Object<string, any>)} updater Either
+ * @param updater Either
  * - a plain object of key/value pairs to merge into the hash, or
  * - a function `(currentHash) => patchObject` that returns such an object.
- * @returns {boolean} Whether the hash was updated.
+ * @returns Whether the hash was updated.
  */
-export function patchHash(updater) {
+export function patchHash(updater: HashUpdater): boolean {
     if (!updater || !['function', 'object'].includes(typeof updater)) return false;
 
     const latestHash = getNewHash(updater);
@@ -58,7 +72,13 @@ export function patchHash(updater) {
     return true;
 }
 
-export function behaviorHash(context) {
+export interface behaviorHash extends Behaviour {
+    hadLocation?: boolean;
+    startWalkthrough?: boolean;
+    on: On<this, EventMap>;
+}
+
+export function behaviorHash(context: coreContext) {
 
     // allowable latitude range
     var _latitudeLimit = 90 - 1e-8;
@@ -70,7 +90,7 @@ export function behaviorHash(context) {
         var center = map.center();
         var zoom = map.zoom();
         var precision = Math.max(0, Math.ceil(Math.log(zoom) / Math.LN2));
-        const newParams = {
+        const newParams: HashParamsWithNull = {
             comment: null,
             source: null,
             hashtags: null,
@@ -94,7 +114,7 @@ export function behaviorHash(context) {
         return newParams;
     }
 
-    function computedTitle(includeChangeCount) {
+    function computedTitle(includeChangeCount?: boolean) {
 
         var baseTitle = context.documentTitleBase() || 'iD';
         var contextual;
@@ -151,7 +171,7 @@ export function behaviorHash(context) {
     var _throttledUpdateTitle = throttle(updateTitle, 500);
 
     function hashchange() {
-        var q = utilStringQs(window.location.hash);
+        var q = utilStringQs(window.location.hash) as HashParams;
 
         if (q.theme) {
           context.theme(q.theme);
@@ -177,13 +197,13 @@ export function behaviorHash(context) {
 
             if (q.id && mode) {
                 var ids = q.id.split(',').filter(function(id) {
-                    return context.hasEntity(id) || id.startsWith('note/');
+                    return context.hasEntity(id as EntityId) || id.startsWith('note/');
                 });
                 if (ids.length && ['browse', 'select-note', 'select'].includes(mode.id)) {
                     if (ids.length === 1 && ids[0].startsWith('note/')) {
                         context.enter(modeSelectNote(context, +ids[0].replace('note/', '')));
-                    } else if (!utilArrayIdentical(mode.selectedIDs(), ids)) {
-                        context.enter(modeSelect(context, ids));
+                    } else if (!utilArrayIdentical(mode.selectedIDs!(), ids)) {
+                        context.enter(modeSelect(context, ids as EntityId[]));
                     }
                     return;
                 }
@@ -202,12 +222,12 @@ export function behaviorHash(context) {
         }
     }
 
-    function behavior() {
+    const behavior: behaviorHash = () => {
         context.map()
             .on('move.behaviorHash', _throttledUpdate);
 
         context.history()
-            .on('change.behaviorHash', _throttledUpdateTitle);
+            .on('change.behaviorHash', () => _throttledUpdateTitle(true));
 
         context
             .on('enter.behaviorHash', _throttledUpdate);
@@ -226,7 +246,7 @@ export function behaviorHash(context) {
             } else {
                 context.zoomToEntities(
                     // convert ids to short form id: node/123 -> n123
-                    selectIds.map(id => id.replace(/([nwr])[^/]*\//, '$1')),
+                    selectIds.map(id => id.replace(/([nwr])[^/]*\//, '$1') as EntityId),
                     !q.map);
             }
         }
@@ -239,7 +259,7 @@ export function behaviorHash(context) {
             behavior.hadLocation = true;
         } else if (!q.id && prefs('map-location')) {
             // center map at last visited map location
-            const mapArgs = prefs('map-location').split('/').map(Number);
+            const mapArgs = prefs('map-location')!.split('/').map(Number);
             context.map().centerZoom([mapArgs[2], Math.min(_latitudeLimit, Math.max(-_latitudeLimit, mapArgs[1]))], mapArgs[0]);
 
             patchHash(computeHashUpdate);
@@ -250,7 +270,7 @@ export function behaviorHash(context) {
         hashchange();
 
         updateTitle(false /* includeChangeCount */);
-    }
+    };
 
     behavior.off = function() {
         _throttledUpdate.cancel();

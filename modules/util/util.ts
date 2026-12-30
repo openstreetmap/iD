@@ -500,26 +500,6 @@ export function utilQsString(obj: {[k: string]: string | number | boolean}, soft
 }
 
 
-export function utilPrefixDOMProperty(property: string): string | false {
-    const prefixes = ['webkit', 'ms', 'moz', 'o'];
-    let i = -1;
-    const n = prefixes.length;
-    const s = document.body;
-
-    if (property in s) return property;
-
-    property = property.slice(0, 1).toUpperCase() + property.slice(1);
-
-    while (++i < n) {
-        if (prefixes[i] + property in s) {
-            return prefixes[i] + property;
-        }
-    }
-
-    return false;
-}
-
-
 export function utilPrefixCSSProperty(property: string): string | false {
     const prefixes = ['webkit', 'ms', 'Moz', 'O'];
     let i = -1;

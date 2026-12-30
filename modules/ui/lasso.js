@@ -6,9 +6,7 @@ import { uiToggle } from './toggle';
 export function uiLasso(context) {
     var group, polygon;
 
-    lasso.coordinates = [];
-
-    function lasso(selection) {
+    const lasso = function lasso(selection) {
         context.container()
             .classed('lasso', true);
 
@@ -22,7 +20,9 @@ export function uiLasso(context) {
 
         group
             .call(uiToggle(true));
-    }
+    };
+
+    lasso.coordinates = [];
 
 
     function draw() {
@@ -33,6 +33,7 @@ export function uiLasso(context) {
     }
 
 
+    /** @returns {geoExtent} */
     lasso.extent = function () {
         return lasso.coordinates.reduce(function(extent, point) {
             return extent.extend(geoExtent(point));
@@ -60,3 +61,5 @@ export function uiLasso(context) {
 
     return lasso;
 }
+
+/** @typedef {ReturnType<typeof uiLasso>} uiLasso */
