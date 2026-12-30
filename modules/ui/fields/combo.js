@@ -808,9 +808,9 @@ export function uiFieldCombo(field, context) {
             if (!showsValue(value)) return false; // e.g. mixed multiselection, typecombo default
             if (field.options && !field.options.includes(value)) return true; // invalid option
             // otherwise: return true for an option for which we have a translation string
-            return field.hasTextForStringId(`options.${value}`)
-                && field.hasTextForStringId(`options.${value}.title`)
-                && (osmIsoCountryKeys.has(field.key) && value in buildCountry());
+            return !field.hasTextForStringId(`options.${value}`)
+                && !field.hasTextForStringId(`options.${value}.title`)
+                && !(osmIsoCountryKeys.has(field.key) && value in buildCountry());
         };
         var isKnownValue = value => showsValue(value) && !isRawValue(value);
         var isReadOnly = !_allowCustomValues;
