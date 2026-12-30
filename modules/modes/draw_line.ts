@@ -1,9 +1,12 @@
 import { t } from '../core/localizer';
 import { behaviorDrawWay } from '../behavior/draw_way';
+import type { coreContext, coreGraph } from '../core';
+import type { WayId } from '../osm';
+import type { Mode } from '../core/context';
+import type { Affix } from '../osm/way';
 
-
-export function modeDrawLine(context, wayID, startGraph, button, affix, continuing) {
-    var mode = {};
+export function modeDrawLine(context: coreContext, wayID: WayId, startGraph: coreGraph, button?: string, affix?: Affix, continuing?: boolean) {
+    const mode: Mode = function() {};
     mode.button = button;
     mode.id = 'draw-line';
 
