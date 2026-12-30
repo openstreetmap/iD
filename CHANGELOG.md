@@ -39,6 +39,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 
 #### :sparkles: Usability & Accessibility
 * Use `from` / `to` tags instead of fabricated `name` to label public transport route relations ([#13095], thanks [@matkoniecz])
+* Create a UI to select other oneway values like alternating/reversible ([#13500], thanks [@k-yle])
 * Add loading indicators to buttons that call network API ([#13392], thanks [@k-yle])
 * Allow to open external link on `opening_hours` field even when the tag is still empty ([#13385], thanks [@maxwellward])
 #### :scissors: Operations
@@ -61,6 +62,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#13385]: https://github.com/openstreetmap/iD/pull/13385
 [#13392]: https://github.com/openstreetmap/iD/pull/13392
 [#13401]: https://github.com/openstreetmap/iD/pull/13401
+[#13500]: https://github.com/openstreetmap/iD/pull/13500
 [@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
 [@maxwellward]: https://github.com/maxwellward
 
