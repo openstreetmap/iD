@@ -47,6 +47,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :bug: Bugfixes
 * Do not render oneway-arrows on roads with `junction=circular` tag ([#13355], thanks [@Hirdyansh-bh])
 * Fix every language from s-z not available in the name:* dropdown ([#13401], thanks [@k-yle])
+* Fix a moved or selected point being drawn twice after leaving wireframe mode ([#10719], thanks [@xecanto])
 #### :earth_asia: Localization
 * Don't show postcode and city for the address field in Belgium ([thread](https://community.openstreetmap.org/t/hide-postcode-and-city-fields-in-id-in-belgium/149493)) ([#13229])
 #### :hourglass: Performance
@@ -54,6 +55,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 #### :hammer: Development
 * Replace loading animation GIFs with animated SVGs ([#12787], thanks [@hlfan])
 
+[#10719]: https://github.com/openstreetmap/iD/issues/10719
 [#12787]: https://github.com/openstreetmap/iD/pull/12787
 [#13095]: https://github.com/openstreetmap/iD/pull/13095
 [#13229]: https://github.com/openstreetmap/iD/pull/13229
@@ -63,6 +65,7 @@ _Breaking developer changes, which may affect downstream projects or sites that 
 [#13401]: https://github.com/openstreetmap/iD/pull/13401
 [@Hirdyansh-bh]: https://github.com/Hirdyansh-bh
 [@maxwellward]: https://github.com/maxwellward
+[@xecanto]: https://github.com/xecanto
 
 
 
