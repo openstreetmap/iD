@@ -1,19 +1,30 @@
-// @ts-nocheck -- will be converted in the next PR
 import { dispatch as d3_dispatch } from 'd3-dispatch';
 
 import { behaviorDraw } from './draw';
 import { modeBrowse } from '../modes/browse';
-import { utilBindDispatch } from '../util/rebind';
+import { utilBindDispatch, type On } from '../util/rebind';
+import type { Behaviour, coreContext } from '../core/context';
+
+type EventMap = {
+    start: behaviorDraw.EventMap['click'];
+    startFromWay: behaviorDraw.EventMap['clickWay'];
+    startFromNode: behaviorDraw.EventMap['clickNode'];
+};
+
+interface behaviorAddWay extends Behaviour {
+    on: On<this, EventMap>;
+    cancel(): void;
+}
 
 
-export function behaviorAddWay(context) {
-    var dispatch = d3_dispatch('start', 'startFromWay', 'startFromNode');
+export function behaviorAddWay(context: coreContext) {
+    var dispatch = d3_dispatch<behaviorAddWay, EventMap>('start', 'startFromWay', 'startFromNode');
     var draw = behaviorDraw(context);
 
-    function behavior(surface) {
-        draw.on('click', function() { dispatch.apply('start', this, arguments); })
-            .on('clickWay', function() { dispatch.apply('startFromWay', this, arguments); })
-            .on('clickNode', function() { dispatch.apply('startFromNode', this, arguments); })
+    const behavior: behaviorAddWay = function(surface) {
+        draw.on('click', (...args) => dispatch.apply('start', this, args))
+            .on('clickWay', (...args) => dispatch.apply('startFromWay', this, args))
+            .on('clickNode', (...args) => dispatch.apply('startFromNode', this, args))
             .on('cancel', behavior.cancel)
             .on('finish', behavior.cancel);
 
@@ -21,7 +32,7 @@ export function behaviorAddWay(context) {
             .dblclickZoomEnable(false);
 
         surface.call(draw);
-    }
+    };
 
 
     behavior.off = function(surface) {

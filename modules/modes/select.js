@@ -29,6 +29,7 @@ import {
 } from '../util';
 import { getSet } from '../util/class';
 
+/** @typedef {import('../osm').osmNote | iD.OsmEntity | import('../svg/midpoints').Midpoint | import('../svg/data').VectorFeature | import('../osm').QAItem | { service: 'photo' }} DatumEntity */
 
 export function modeSelect(context, selectedIDs) {
     /** @type {any} */
@@ -207,7 +208,7 @@ export function modeSelect(context, selectedIDs) {
             .filter(operation => !operation.available())
             .forEach(operation => {
                 if (operation.behavior) {
-                    operation.behavior.on();
+                    operation.behavior.keybindingOn();
                 }
             });
 

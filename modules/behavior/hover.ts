@@ -5,9 +5,25 @@ import {
 } from 'd3-selection';
 
 import { presetManager } from '../presets';
-import { OsmAbstractEntity, osmNote, QAItem } from '../osm';
+import { OsmAbstractEntity, osmNote, QAItem, type NodeId, type OsmEntity, type osmNode } from '../osm';
 import { utilKeybinding, utilBindDispatch } from '../util';
 import { getSet } from '../util/class';
+import type { coreContext } from '../core';
+import type { Behaviour } from '../core/context';
+import type { Feature, Geometry } from 'geojson';
+import type { On } from '../util/rebind';
+import type { DatumEntity } from '../modes/select';
+
+type EventMap = {
+    hover: [false | null | DatumEntity[]];
+}
+
+export interface BehaviourHover extends Behaviour {
+    on: On<this, EventMap>;
+    altDisables: GetSet<this, boolean | undefined>;
+    ignoreVertex: GetSet<this, boolean | undefined>;
+    initialNodeID(nodeId: NodeId): this;
+}
 
 /*
    The hover behavior adds the `.hover` class on pointerover to all elements to which
@@ -18,20 +34,20 @@ import { getSet } from '../util/class';
    Only one of these elements can have the :hover pseudo-class, but all of them will
    have the .hover class.
  */
-export function behaviorHover(context) {
-    var dispatch = d3_dispatch('hover');
-    var _selection = d3_select(null);
-    var _newNodeId = null;
-    var _initialNodeID = null;
-    var _altDisables;
-    var _ignoreVertex;
-    var _targets = [];
+export function behaviorHover(context: coreContext) {
+    var dispatch = d3_dispatch<BehaviourHover, EventMap>('hover');
+    var _selection = d3_select<any, unknown>(null!);
+    var _newNodeId: NodeId | null | undefined = null;
+    var _initialNodeID: NodeId | null = null;
+    var _altDisables: boolean | undefined;
+    var _ignoreVertex: boolean | undefined;
+    var _targets: DatumEntity[] = [];
 
     // use pointer events on supported platforms; fallback to mouse events
     var _pointerPrefix = 'PointerEvent' in window ? 'pointer' : 'mouse';
 
 
-    function keydown(d3_event) {
+    function keydown(this: any, d3_event: KeyboardEvent) {
         if (_altDisables && d3_event.keyCode === utilKeybinding.modifierCodes.alt) {
             _selection.selectAll('.hover')
                 .classed('hover-suppressed', true)
@@ -45,7 +61,7 @@ export function behaviorHover(context) {
     }
 
 
-    function keyup(d3_event) {
+    function keyup(this: any, d3_event: KeyboardEvent) {
         if (_altDisables && d3_event.keyCode === utilKeybinding.modifierCodes.alt) {
             _selection.selectAll('.hover-suppressed')
                 .classed('hover-suppressed', false)
@@ -59,7 +75,7 @@ export function behaviorHover(context) {
     }
 
 
-    function behavior(selection) {
+    const behavior: BehaviourHover = function(selection) {
         _selection = selection;
 
         _targets = [];
@@ -83,8 +99,8 @@ export function behaviorHover(context) {
             .on('keyup.hover', keyup);
 
 
-        function eventTarget(d3_event) {
-            var datum = d3_event.target && d3_event.target.__data__;
+        function eventTarget(d3_event: MouseEvent): DatumEntity | null {
+            var datum: Feature<Geometry, { entity: OsmEntity; }> = d3_event.target && (d3_event.target as HTMLElement).__data__;
             if (typeof datum !== 'object') return null;
             if (!(datum instanceof OsmAbstractEntity) && datum.properties && (datum.properties.entity instanceof OsmAbstractEntity)) {
                 return datum.properties.entity;
@@ -92,7 +108,7 @@ export function behaviorHover(context) {
             return datum;
         }
 
-        function pointerover(d3_event) {
+        function pointerover(d3_event: PointerEvent) {
             // ignore mouse hovers with buttons pressed unless dragging
             if (context.mode().id.indexOf('drag') === -1 &&
                 (!d3_event.pointerType || d3_event.pointerType === 'mouse') &&
@@ -105,30 +121,30 @@ export function behaviorHover(context) {
             }
         }
 
-        function pointerout(d3_event) {
+        function pointerout(d3_event: PointerEvent) {
 
             var target = eventTarget(d3_event);
-            var index = _targets.indexOf(target);
+            var index = target ? _targets.indexOf(target) : -1;
             if (index !== -1) {
                 _targets.splice(index);
                 updateHover(d3_event, _targets);
             }
         }
 
-        function allowsVertex(d) {
+        function allowsVertex(d: osmNode) {
             return d.geometry(context.graph()) === 'vertex' || presetManager.allowsVertex(d, context.graph());
         }
 
-        function modeAllowsHover(target) {
+        function modeAllowsHover(target: OsmEntity) {
             var mode = context.mode();
             if (mode.id === 'add-point') {
-                return mode.preset.matchGeometry('vertex') ||
+                return mode.preset!.matchGeometry('vertex') ||
                     (target.type !== 'way' && target.geometry(context.graph()) !== 'vertex');
             }
             return true;
         }
 
-        function updateHover(d3_event, targets) {
+        function updateHover(this: any, d3_event: MouseEvent, targets: DatumEntity[]) {
 
             _selection.selectAll('.hover')
                 .classed('hover', false);
@@ -160,7 +176,7 @@ export function behaviorHover(context) {
                 var datum = targets[i];
 
                 // What are we hovering over?
-                if (datum.__featurehash__) {
+                if (datum && '__featurehash__' in datum && datum.__featurehash__) {
                     // hovering custom data
                     selector += ', .data' + datum.__featurehash__;
 
@@ -191,7 +207,7 @@ export function behaviorHover(context) {
 
             dispatch.call('hover', this, !suppressed && targets);
         }
-    }
+    };
 
 
     behavior.off = function(selection) {

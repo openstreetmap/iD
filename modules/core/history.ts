@@ -18,6 +18,7 @@ import type { geoExtent } from '../geo';
 import { EventDispatcher } from '../util/class';
 import type { Vec2 } from '../geo/vector';
 import type { coreContext } from './context';
+import type { BehaviourOperation } from '../behavior/operation';
 import type { LocalizedTextRenderer } from './localizer';
 
 export interface Action<T = never> {
@@ -38,7 +39,7 @@ export interface Operation {
     id: string;
     keys: string[];
     title: LocalizedTextRenderer;
-    behavior?: unknown;
+    behavior: BehaviourOperation;
     mouseOnly?: boolean;
     relatedEntityIds?(): EntityId[];
     point?(point: Vec2 | null): unknown;
