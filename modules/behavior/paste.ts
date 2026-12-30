@@ -5,16 +5,18 @@ import { modeMove } from '../modes/move';
 import { operationPaste } from '../operations';
 import { t } from '../core/localizer';
 import { uiCmd } from '../ui/cmd';
+import type { coreContext } from '../core';
+import type { EntityId } from '../osm';
 
 // see also `operationPaste`
-export function behaviorPaste(context) {
+export function behaviorPaste(context: coreContext) {
 
-    function doPaste(d3_event) {
+    function doPaste(d3_event: KeyboardEvent) {
         // prevent paste during low zoom selection
         if (!context.map().withinEditableZoom()) return;
 
         // prevent paste if the pasted object would be invisible (see #10000)
-        const isOsmLayerEnabled = context.layers().layer('osm').enabled();
+        const isOsmLayerEnabled = context.layers().layer('osm')!.enabled();
         if (!isOsmLayerEnabled) return;
 
         d3_event.preventDefault();
@@ -38,7 +40,7 @@ export function behaviorPaste(context) {
 
         var extent = geoExtent();
         var oldGraph = context.copyGraph();
-        var newIDs = [];
+        var newIDs: EntityId[] = [];
 
         var action = actionCopyEntities(oldIDs, oldGraph);
         context.perform(action);
@@ -47,7 +49,8 @@ export function behaviorPaste(context) {
         var originals = new Set();
         Object.values(copies).forEach(function(entity) { originals.add(entity.id); });
 
-        for (var id in copies) {
+        for (const _id in copies) {
+            const id = <EntityId>_id;
             var oldEntity = oldGraph.entity(id);
             var newEntity = copies[id];
 
@@ -65,7 +68,8 @@ export function behaviorPaste(context) {
         }
 
         // Put pasted objects where mouse pointer is..
-        var copyPoint = (context.copyLonLat() && projection(context.copyLonLat())) || projection(extent.center());
+        const raw = context.copyLonLat();
+        var copyPoint = (raw && projection(raw)) || projection(extent.center());
         var delta = geoVecSubtract(mouse, copyPoint);
 
         context.perform(actionMove(newIDs, delta, projection));
