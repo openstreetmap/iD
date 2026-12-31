@@ -45,11 +45,14 @@ describe('iD.utilCleanTags', function() {
         });
     });
 
-    it('does not clean description, note, fixme', function() {
+    it('does not clean description, note, fixme, wheelchair:description, description:en, defibrillator:location', function() {
         var t = {
             'description': '   value',
             'note': 'value  ',
-            'fixme': '   value  '
+            'fixme': '   value  ',
+            'wheelchair:description': 'something with sign "a ; b"',
+            'description:en': 'something with sign "a ; b"',
+            'defibrillator:location': 'something with sign "a ; b"'
         };
         var result = iD.utilCleanTags(t);
         expect(result).toEqual(t);
