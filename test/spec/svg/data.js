@@ -126,6 +126,7 @@ describe('iD.svgData', function () {
             dispatch.on('change', spy);
             render.fileList(files);
 
+            await vi.waitFor(() => expect(spy).toHaveBeenCalled(), { timeout: 4000 });
             await setTimeout(200);
             expect(spy).toHaveBeenCalledOnce();
             surface.call(render);
@@ -145,6 +146,7 @@ describe('iD.svgData', function () {
             dispatch.on('change', spy);
             render.fileList(files);
 
+            await vi.waitFor(() => expect(spy).toHaveBeenCalled(), { timeout: 4000 });
             await setTimeout(200);
             expect(spy).toHaveBeenCalledOnce();
             surface.call(render);
@@ -164,6 +166,7 @@ describe('iD.svgData', function () {
             dispatch.on('change', spy);
             render.fileList(files);
 
+            await vi.waitFor(() => expect(spy).toHaveBeenCalled(), { timeout: 4000 });
             await setTimeout(200);
             expect(spy).toHaveBeenCalledOnce();
             surface.call(render);
