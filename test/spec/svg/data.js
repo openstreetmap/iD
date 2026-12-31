@@ -1,5 +1,4 @@
 import { fn } from '@vitest/spy';
-import { setTimeout } from 'node:timers/promises';
 import { select as d3_select } from 'd3-selection';
 import { dispatch as d3_dispatch } from 'd3-dispatch';
 
@@ -126,8 +125,7 @@ describe('iD.svgData', function () {
             dispatch.on('change', spy);
             render.fileList(files);
 
-            await setTimeout(200);
-            expect(spy).toHaveBeenCalledOnce();
+            await vi.waitFor(() => expect(spy).toHaveBeenCalledOnce(), { timeout: 4000 });
             surface.call(render);
             var path;
             path = surface.selectAll('path.shadow');
@@ -145,8 +143,7 @@ describe('iD.svgData', function () {
             dispatch.on('change', spy);
             render.fileList(files);
 
-            await setTimeout(200);
-            expect(spy).toHaveBeenCalledOnce();
+            await vi.waitFor(() => expect(spy).toHaveBeenCalledOnce(), { timeout: 4000 });
             surface.call(render);
             var path;
             path = surface.selectAll('path.shadow');
@@ -164,8 +161,7 @@ describe('iD.svgData', function () {
             dispatch.on('change', spy);
             render.fileList(files);
 
-            await setTimeout(200);
-            expect(spy).toHaveBeenCalledOnce();
+            await vi.waitFor(() => expect(spy).toHaveBeenCalledOnce(), { timeout: 4000 });
             surface.call(render);
             var path;
             path = surface.selectAll('path.shadow');
