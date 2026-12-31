@@ -2286,6 +2286,14 @@ input.date-selector {
 .ideditor[dir='rtl'] .addr-row:last-of-type input:last-of-type {
     border-radius: 0 0 0 4px;
 }
+.addr-tag {
+    width: 100%;
+    padding: 2px 8px;
+    border-top: 1px solid var(--border-color);
+    font-size: 12px;
+    color: var(--text-color);
+    text-align: end;
+}
 .combobox-address-street-place .combobox-option.address-street,
 .combobox-address-street-place .combobox-option.address-place {
     padding-right: 20px;

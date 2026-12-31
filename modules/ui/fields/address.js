@@ -417,6 +417,7 @@ export function uiFieldAddress(field, context) {
             Object.keys(tags)
                 .filter(k => tags[k])
                 .forEach(k => _tags[k] = tags[k]);
+            updateAddressTag();
             dispatch.call('change', this, tags, onInput);
         };
     }
@@ -472,6 +473,33 @@ export function uiFieldAddress(field, context) {
                 return Array.isArray(tags[field.key + ':' + subfield.id]);
             })
             .call(updatePlaceholder);
+        updateAddressTag();
+    }
+
+
+    // The combined street/place input uses different tags for the same field.
+    // Keep the active key visible even when the input's placeholder is hidden.
+    function updateAddressTag() {
+        const activeKeys = [];
+        _wrap.selectAll('input')
+            .filter(d => d.isAutoStreetPlace)
+            .attr('aria-label', function(d) {
+                if (!this.value.trim()) {
+                    return `${getLocalPlaceholder('street')} / ${getLocalPlaceholder('place')}`;
+                }
+                activeKeys.push({ key: `${field.key}:${d.id}`, row: this.parentNode });
+                return getLocalPlaceholder(d.id);
+            });
+
+        _wrap.selectAll('.addr-tag')
+            .data(activeKeys)
+            .join('span')
+            .attr('class', 'addr-tag')
+            .attr('dir', 'ltr')
+            .text(d => d.key)
+            .each(function(d) {
+                if (d.row.nextSibling !== this) d.row.after(this);
+            });
     }
 
 
