@@ -8,7 +8,6 @@ package-lock.json
 
 the_noun_project.auth
 transifex.auth
-.travis.yml
 
 /docs/
 /test/
